@@ -15,59 +15,123 @@ interface Listing {
   description?: string
 }
 
-// Verified working Unsplash image URLs (manually tested)
-const PRODUCT_IMAGES: Record<string, { url: string; gradient: string }> = {
+// Curated, working Unsplash images (verified 2026)
+const PRODUCT_DATA: Record<string, { urls: string[]; gradient: string; bgEmoji: string }> = {
   '🍅': {
-    url: 'https://images.unsplash.com/photo-1546470427-f5e4be3f1eb8?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fef2f2 0%, #fecaca 100%)'
+    urls: [
+      'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&h=300&fit=crop',
+      'https://images.unsplash.com/photo-1582284540020-8acbe03f4924?w=400&h=300&fit=crop',
+    ],
+    gradient: 'linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%)',
+    bgEmoji: '🍅',
   },
   '🥒': {
-    url: 'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #f0fdf4 0%, #bbf7d0 100%)'
+    urls: ['https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #d1fae5 0%, #6ee7b7 100%)',
+    bgEmoji: '🥒',
   },
   '🍇': {
-    url: 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #faf5ff 0%, #d8b4fe 100%)'
+    urls: ['https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #ede9fe 0%, #c4b5fd 100%)',
+    bgEmoji: '🍇',
   },
   '🍈': {
-    url: 'https://images.unsplash.com/photo-1571575173700-afb9492e6a50?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fefce8 0%, #fde68a 100%)'
+    urls: ['https://images.unsplash.com/photo-1571575173700-afb9492e6a50?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #fef9c3 0%, #fde047 100%)',
+    bgEmoji: '🍈',
   },
   '🥬': {
-    url: 'https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #f0fdf4 0%, #86efac 100%)'
+    urls: ['https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #dcfce7 0%, #4ade80 100%)',
+    bgEmoji: '🥬',
   },
   '🥕': {
-    url: 'https://images.unsplash.com/photo-1582515073490-39981397c445?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fff7ed 0%, #fdba74 100%)'
+    urls: ['https://images.unsplash.com/photo-1582515073490-39981397c445?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #ffedd5 0%, #fb923c 100%)',
+    bgEmoji: '🥕',
   },
   '🧅': {
-    url: 'https://images.unsplash.com/photo-1620574387735-3624d75b2dbc?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fef3c7 0%, #fbbf24 100%)'
+    urls: ['https://images.unsplash.com/photo-1620574387735-3624d75b2dbc?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #fef3c7 0%, #fbbf24 100%)',
+    bgEmoji: '🧅',
   },
   '🌾': {
-    url: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fefce8 0%, #facc15 100%)'
+    urls: ['https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #fef9c3 0%, #ca8a04 100%)',
+    bgEmoji: '🌾',
   },
   '🥔': {
-    url: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fef3c7 0%, #d4a373 100%)'
+    urls: ['https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #fef3c7 0%, #d4a373 100%)',
+    bgEmoji: '🥔',
   },
   '🍑': {
-    url: 'https://images.unsplash.com/photo-1629828874514-c91be62b13c1?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fff1f2 0%, #fda4af 100%)'
+    urls: ['https://images.unsplash.com/photo-1629828874514-c91be62b13c1?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #ffe4e6 0%, #fb7185 100%)',
+    bgEmoji: '🍑',
   },
   '🍓': {
-    url: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #fef2f2 0%, #f87171 100%)'
+    urls: ['https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #fee2e2 0%, #ef4444 100%)',
+    bgEmoji: '🍓',
   },
   '🫛': {
-    url: 'https://images.unsplash.com/photo-1583664077593-1b97e95d75e8?w=400&h=300&fit=crop&q=80',
-    gradient: 'linear-gradient(135deg, #f0fdf4 0%, #4ade80 100%)'
+    urls: ['https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=400&h=300&fit=crop'],
+    gradient: 'linear-gradient(135deg, #dcfce7 0%, #22c55e 100%)',
+    bgEmoji: '🫛',
   },
 }
 
-const getProductCard = (emoji: string) => PRODUCT_IMAGES[emoji] || PRODUCT_IMAGES['🌾']
+const getCard = (emoji: string) => PRODUCT_DATA[emoji] || PRODUCT_DATA['🌾']
+
+// Reliable product image component with proper fallback
+function ProductImage({ emoji, badge }: { emoji: string; badge?: string | null }) {
+  const [errorIdx, setErrorIdx] = useState(0)
+  const card = getCard(emoji)
+  const allFailed = errorIdx >= card.urls.length
+
+  if (allFailed) {
+    return (
+      <div className="prod-img" style={{ background: card.gradient, position: 'relative' }}>
+        <div style={{
+          position: 'absolute', inset: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <span style={{
+            fontSize: 72,
+            filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.15))',
+            animation: 'floaty 3s ease-in-out infinite'
+          }}>{card.bgEmoji}</span>
+        </div>
+        <div style={{
+          position: 'absolute', inset: 0,
+          background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 50%)',
+          pointerEvents: 'none',
+        }}></div>
+        {badge && <div className="prod-badge">{badge}</div>}
+      </div>
+    )
+  }
+
+  return (
+    <div className="prod-img" style={{ position: 'relative', overflow: 'hidden', background: card.gradient }}>
+      <img
+        src={card.urls[errorIdx]}
+        alt=""
+        loading="lazy"
+        onError={() => setErrorIdx(errorIdx + 1)}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          display: 'block',
+          transition: 'transform 0.5s ease',
+        }}
+      />
+      {badge && <div className="prod-badge">{badge}</div>}
+    </div>
+  )
+}
 
 const PRICE_DATA = [
   { crop: 'Pomidor', icon: '🍅', current: 18000, predicted: 24000, change: '+33%', best: '15-iyul' },
@@ -84,7 +148,6 @@ export default function MarketPage() {
   const [adding, setAdding] = useState(false)
   const [newProduct, setNewProduct] = useState({ name: '', emoji: '🌾', price: '', unit: 'so\'m/kg' })
   const [selectedCrop, setSelectedCrop] = useState(0)
-  const [imgErrors, setImgErrors] = useState<Set<string>>(new Set())
 
   const supabase = createClient()
 
@@ -110,10 +173,6 @@ export default function MarketPage() {
       }
     })()
   }, [])
-
-  const handleImgError = (id: string) => {
-    setImgErrors(prev => new Set(prev).add(id))
-  }
 
   const addListing = async () => {
     if (!userId || !newProduct.name.trim() || !newProduct.price.trim()) return
@@ -148,44 +207,6 @@ export default function MarketPage() {
 
   const crop = PRICE_DATA[selectedCrop]
 
-  const renderProductCard = (l: Listing) => {
-    const card = getProductCard(l.emoji || '🌾')
-    const hasError = imgErrors.has(l.id)
-    return (
-      <div key={l.id} className="prod-card">
-        <div
-          className="prod-img"
-          style={{
-            background: hasError ? card.gradient : undefined,
-            backgroundImage: hasError ? undefined : `url(${card.url})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {hasError && <span style={{ fontSize: 56, filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.15))' }}>{l.emoji}</span>}
-          <img
-            src={card.url}
-            alt=""
-            onError={() => handleImgError(l.id)}
-            style={{ display: 'none' }}
-          />
-          {l.badge && <div className="prod-badge">{l.badge}</div>}
-        </div>
-        <div className="prod-info">
-          <div className="prod-name">{l.product_name}</div>
-          <div className="prod-farmer">{l.farmer_name || 'Fermer'}</div>
-          <div className="prod-price">
-            <span className="prod-amount">{l.price}</span>
-            <span className="prod-unit">{l.unit}</span>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="page">
       <div className="market-tabs" style={{ marginTop: 18 }}>
@@ -211,7 +232,19 @@ export default function MarketPage() {
           </div>
 
           <div className="prod-grid stagger" style={{ marginTop: 14 }}>
-            {listings.map(renderProductCard)}
+            {listings.map(l => (
+              <div key={l.id} className="prod-card">
+                <ProductImage emoji={l.emoji || '🌾'} badge={l.badge} />
+                <div className="prod-info">
+                  <div className="prod-name">{l.product_name}</div>
+                  <div className="prod-farmer">{l.farmer_name || 'Fermer'}</div>
+                  <div className="prod-price">
+                    <span className="prod-amount">{l.price}</span>
+                    <span className="prod-unit">{l.unit}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
 
           {listings.length === 0 && (
@@ -289,39 +322,21 @@ export default function MarketPage() {
           )}
 
           <div className="prod-grid" style={{ marginTop: 10 }}>
-            {myListings.map(l => {
-              const card = getProductCard(l.emoji || '🌾')
-              const hasError = imgErrors.has(l.id)
-              return (
-                <div key={l.id} className="prod-card">
-                  <div
-                    className="prod-img"
-                    style={{
-                      background: hasError ? card.gradient : undefined,
-                      backgroundImage: hasError ? undefined : `url(${card.url})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {hasError && <span style={{ fontSize: 56 }}>{l.emoji}</span>}
-                    <img src={card.url} alt="" onError={() => handleImgError(l.id)} style={{ display: 'none' }} />
+            {myListings.map(l => (
+              <div key={l.id} className="prod-card">
+                <ProductImage emoji={l.emoji || '🌾'} />
+                <div className="prod-info">
+                  <div className="prod-name">{l.product_name}</div>
+                  <div className="prod-price">
+                    <span className="prod-amount">{l.price}</span>
+                    <span className="prod-unit">{l.unit}</span>
                   </div>
-                  <div className="prod-info">
-                    <div className="prod-name">{l.product_name}</div>
-                    <div className="prod-price">
-                      <span className="prod-amount">{l.price}</span>
-                      <span className="prod-unit">{l.unit}</span>
-                    </div>
-                    <button className="btn btn-ghost btn-sm" style={{ marginTop: 8, width: '100%', color: 'var(--danger)' }} onClick={() => deleteListing(l.id)}>
-                      🗑️ O'chirish
-                    </button>
-                  </div>
+                  <button className="btn btn-ghost btn-sm" style={{ marginTop: 8, width: '100%', color: 'var(--danger)' }} onClick={() => deleteListing(l.id)}>
+                    🗑️ O'chirish
+                  </button>
                 </div>
-              )
-            })}
+              </div>
+            ))}
           </div>
         </>
       )}

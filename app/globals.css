@@ -1183,6 +1183,10 @@ body {
   transform: scale(1.05);
 }
 
+.prod-card:hover .prod-img img {
+  transform: scale(1.08);
+}
+
 .prod-img-fallback {
   background: linear-gradient(135deg, var(--mist) 0%, #d4e5d6 100%);
   display: flex;
