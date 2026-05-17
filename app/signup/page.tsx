@@ -56,6 +56,12 @@ export default function SignupPage() {
   if (needsVerification) {
     return (
       <div className="auth-bg">
+        <div className="particle"></div>
+        <div className="particle"></div>
+        <div className="particle"></div>
+        <div className="particle"></div>
+        <div className="particle"></div>
+        <div className="particle"></div>
         <div className="auth-card" style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 64, marginBottom: 14, animation: 'floaty 3s ease-in-out infinite' }}>📧</div>
           <div className="auth-logo-text" style={{ fontSize: 24, marginBottom: 8 }}>Emailingizni tekshiring</div>
@@ -106,6 +112,12 @@ export default function SignupPage() {
 
   return (
     <div className="auth-bg">
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
       <div className="auth-card">
         <div className="auth-logo">
           <div className="auth-logo-icon">🌱</div>

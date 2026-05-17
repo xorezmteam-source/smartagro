@@ -3,6 +3,10 @@ import Link from 'next/link'
 export default function AuthErrorPage() {
   return (
     <div className="auth-bg">
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
       <div className="auth-card" style={{ textAlign: 'center' }}>
         <div style={{ fontSize: 64, marginBottom: 14 }}>⚠️</div>
         <div className="auth-logo-text" style={{ fontSize: 22, marginBottom: 8 }}>

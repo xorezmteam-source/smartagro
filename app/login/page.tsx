@@ -41,6 +41,12 @@ export default function LoginPage() {
 
   return (
     <div className="auth-bg">
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
+      <div className="particle"></div>
       <div className="auth-card">
         <div className="auth-logo">
           <div className="auth-logo-icon">🌱</div>

@@ -114,9 +114,25 @@ export default function CommunityPage() {
         <>
           <div className="cmap-card">
             <div className="cmap-canvas">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%', position: 'absolute', inset: 0, opacity: 0.25 }}>
-                <path d="M20,40 Q30,30 40,35 L55,30 Q70,32 80,40 L85,50 Q82,60 75,65 L60,70 Q45,72 35,68 L25,60 Q18,50 20,40 Z" fill="#fff" stroke="#1a1208" strokeWidth="0.3" />
-              </svg>
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'radial-gradient(circle at 30% 40%, rgba(0,0,0,0.15) 0%, transparent 60%), radial-gradient(circle at 70% 60%, rgba(0,0,0,0.1) 0%, transparent 50%)',
+                pointerEvents: 'none',
+              }}></div>
+              <div style={{
+                position: 'absolute',
+                top: 12, left: 12,
+                background: 'rgba(0,0,0,0.4)',
+                backdropFilter: 'blur(8px)',
+                padding: '4px 10px',
+                borderRadius: 8,
+                fontSize: 10,
+                color: '#fff',
+                fontWeight: 600,
+                letterSpacing: 0.5,
+                textTransform: 'uppercase',
+              }}>🇺🇿 O'zbekiston</div>
               {reports.map(p => (
                 <div
                   key={p.id}
