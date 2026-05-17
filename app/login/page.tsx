@@ -24,9 +24,13 @@ export default function LoginPage() {
     })
 
     if (authError) {
-      setError(authError.message.includes('Invalid') 
-        ? "Email yoki parol noto'g'ri"
-        : 'Xatolik: ' + authError.message)
+      if (authError.message.includes('Email not confirmed')) {
+        setError("Email tasdiqlanmagan. Pochta yashigingizni tekshiring.")
+      } else if (authError.message.includes('Invalid')) {
+        setError("Email yoki parol noto'g'ri")
+      } else {
+        setError('Xatolik: ' + authError.message)
+      }
       setLoading(false)
       return
     }
@@ -42,11 +46,11 @@ export default function LoginPage() {
           <div className="auth-logo-icon">🌱</div>
           <div className="auth-logo-text">Smart <span>Agro</span> AI</div>
         </div>
-        <div className="auth-sub">Akkauntingizga kiring</div>
+        <div className="auth-sub">Sizning AI agronomingiz · 24/7 yordam</div>
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 14 }}>
-            <label className="input-label">Email</label>
+            <label className="input-label">EMAIL MANZIL</label>
             <input
               type="email"
               className="input"
@@ -59,7 +63,7 @@ export default function LoginPage() {
           </div>
 
           <div style={{ marginBottom: 18 }}>
-            <label className="input-label">Parol</label>
+            <label className="input-label">PAROL</label>
             <input
               type="password"
               className="input"
@@ -79,21 +83,28 @@ export default function LoginPage() {
             </div>
           )}
 
-          <button
-            type="submit"
-            className="btn btn-primary btn-block btn-lg"
-            disabled={loading}
-          >
-            {loading ? <div className="spinner"></div> : 'Kirish'}
+          <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading}>
+            {loading ? <div className="spinner"></div> : '🚀 Kirish'}
           </button>
         </form>
 
-        <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13, color: '#7a6850' }}>
-          Akkaunt yo'qmi?{' '}
-          <Link href="/signup" style={{ color: 'var(--leaf)', fontWeight: 600, textDecoration: 'none' }}>
-            Ro'yxatdan o'ting
-          </Link>
+        <div className="auth-divider">YOKI</div>
+
+        <Link href="/signup" style={{ display: 'block' }}>
+          <button type="button" className="btn btn-ghost btn-block btn-lg" style={{ background: 'rgba(45,106,47,0.06)', color: 'var(--leaf)' }}>
+            ✨ Yangi akkaunt yaratish
+          </button>
+        </Link>
+
+        <div style={{ textAlign: 'center', marginTop: 18, fontSize: 11, color: '#a89880' }}>
+          🔒 Ma'lumotlaringiz xavfsiz · Supabase enterprise security
         </div>
+      </div>
+
+      <div className="auth-trust">
+        <div className="auth-trust-item">🌍 10,000+ fermerlar</div>
+        <div className="auth-trust-item">⚡ Claude AI</div>
+        <div className="auth-trust-item">🇺🇿 O'zbekiston</div>
       </div>
     </div>
   )

@@ -15,6 +15,24 @@ interface Listing {
   description?: string
 }
 
+// Real Unsplash images for each product type
+const PRODUCT_IMAGES: Record<string, string> = {
+  '🍅': 'https://images.unsplash.com/photo-1561136594-7f68413baa99?w=400&q=80',
+  '🥒': 'https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=400&q=80',
+  '🍇': 'https://images.unsplash.com/photo-1599819811279-d5ad9cccf838?w=400&q=80',
+  '🍈': 'https://images.unsplash.com/photo-1571575173700-afb9492e6a50?w=400&q=80',
+  '🥬': 'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=400&q=80',
+  '🥕': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400&q=80',
+  '🧅': 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80',
+  '🌾': 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&q=80',
+  '🥔': 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80',
+  '🍑': 'https://images.unsplash.com/photo-1629828874514-c91be62b13c1?w=400&q=80',
+  '🍓': 'https://images.unsplash.com/photo-1518635017498-87f514b751ba?w=400&q=80',
+  '🫛': 'https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=400&q=80',
+}
+
+const getProductImage = (emoji: string) => PRODUCT_IMAGES[emoji] || PRODUCT_IMAGES['🌾']
+
 const PRICE_DATA = [
   { crop: 'Pomidor', icon: '🍅', current: 18000, predicted: 24000, change: '+33%', best: '15-iyul' },
   { crop: 'Bug\'doy', icon: '🌾', current: 4500, predicted: 5200, change: '+15%', best: '20-iyul' },
@@ -113,11 +131,13 @@ export default function MarketPage() {
             </div>
           </div>
 
-          <div className="prod-grid" style={{ marginTop: 14 }}>
+          <div className="prod-grid stagger" style={{ marginTop: 14 }}>
             {listings.map(l => (
               <div key={l.id} className="prod-card">
-                <div className="prod-img">
-                  <span>{l.emoji || '🌾'}</span>
+                <div
+                  className="prod-img"
+                  style={{ backgroundImage: `url(${getProductImage(l.emoji || '🌾')})` }}
+                >
                   {l.badge && <div className="prod-badge">{l.badge}</div>}
                 </div>
                 <div className="prod-info">
@@ -163,7 +183,7 @@ export default function MarketPage() {
               </div>
               <div style={{ marginBottom: 10, display: 'flex', gap: 8 }}>
                 <div style={{ flex: 1 }}>
-                  <label className="input-label">Emoji</label>
+                  <label className="input-label">Turi</label>
                   <select className="input" value={newProduct.emoji} onChange={e => setNewProduct({ ...newProduct, emoji: e.target.value })}>
                     <option value="🍅">🍅 Pomidor</option>
                     <option value="🥒">🥒 Bodring</option>
@@ -208,7 +228,7 @@ export default function MarketPage() {
           <div className="prod-grid" style={{ marginTop: 10 }}>
             {myListings.map(l => (
               <div key={l.id} className="prod-card">
-                <div className="prod-img"><span>{l.emoji}</span></div>
+                <div className="prod-img" style={{ backgroundImage: `url(${getProductImage(l.emoji || '🌾')})` }}></div>
                 <div className="prod-info">
                   <div className="prod-name">{l.product_name}</div>
                   <div className="prod-price">
@@ -289,7 +309,6 @@ export default function MarketPage() {
               </div>
             </div>
 
-            {/* SVG chart */}
             <svg viewBox="0 0 300 80" style={{ width: '100%', height: 80, marginTop: 14 }}>
               <defs>
                 <linearGradient id="lg" x1="0" x2="0" y1="0" y2="1">

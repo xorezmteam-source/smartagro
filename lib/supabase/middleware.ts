@@ -24,27 +24,24 @@ export async function updateSession(request: NextRequest) {
   )
 
   const { data: { user } } = await supabase.auth.getUser()
-
   const path = request.nextUrl.pathname
 
-  // Protected routes — redirect to /login if not signed in
-  const isProtected = path.startsWith('/diagnose') || 
-                       path.startsWith('/agronom') || 
-                       path.startsWith('/community') || 
-                       path.startsWith('/market') || 
-                       path.startsWith('/profile') ||
-                       path === '/'
+  // Public routes — always allowed
+  const isPublic = path === '/login' || 
+                    path === '/signup' || 
+                    path.startsWith('/auth/')
 
-  // Auth routes — redirect to /home if already signed in
-  const isAuthPage = path === '/login' || path === '/signup'
+  // Protected routes — require auth
+  const isProtected = !isPublic
 
-  if (isProtected && !user && path !== '/login' && path !== '/signup') {
+  if (isProtected && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
   }
 
-  if (isAuthPage && user) {
+  // Redirect logged-in users away from login/signup
+  if (user && (path === '/login' || path === '/signup')) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return NextResponse.redirect(url)
