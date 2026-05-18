@@ -90,6 +90,19 @@ export default function DiagnosePage() {
     }
   }
 
+  const cleanText = (s: string): string => {
+    if (!s) return ''
+    return s
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/^\s*\|.*\|\s*$/gm, '')
+      .replace(/^\s*-{3,}\s*$/gm, '')
+      .replace(/^\s*[-*+]\s+/gm, '')
+      .replace(/`{1,3}([^`]+)`{1,3}/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  }
+
   const reset = () => {
     setImg(null)
     setResult(null)
@@ -234,7 +247,7 @@ export default function DiagnosePage() {
               {result.description && (
                 <div className="dr-section">
                   <div className="dr-section-title">📋 Tavsif</div>
-                  <div className="dr-section-body">{result.description}</div>
+                  <div className="dr-section-body">{cleanText(result.description)}</div>
                 </div>
               )}
 
@@ -243,7 +256,7 @@ export default function DiagnosePage() {
                   <div className="dr-section-title">💊 Davolash</div>
                   {result.treatment.map((t, i) => (
                     <div key={i} className="dr-treat-item">
-                      <b>{t.name}</b>{t.method}
+                      <b>{cleanText(t.name)}</b>{cleanText(t.method)}
                     </div>
                   ))}
                 </div>
@@ -255,7 +268,7 @@ export default function DiagnosePage() {
                   <div className="dr-section-body">
                     <ul style={{ paddingLeft: 18, margin: 0 }}>
                       {result.prevention.map((p, i) => (
-                        <li key={i} style={{ marginBottom: 4 }}>{p}</li>
+                        <li key={i} style={{ marginBottom: 4 }}>{cleanText(p)}</li>
                       ))}
                     </ul>
                   </div>

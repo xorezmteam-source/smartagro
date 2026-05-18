@@ -114,16 +114,46 @@ export default function AgronomPage() {
     }
   }
 
+  const cleanMarkdown = (text: string): string => {
+    return text
+      .replace(/^#{1,6}\s+(.+)$/gm, '$1')        // ##/### sarlavhalarni olib tashlash, mazmun qoladi
+      .replace(/^\s*\|.*\|\s*$/gm, '')           // jadval qatorlari
+      .replace(/^\s*-{3,}\s*$/gm, '')             // --- chiziqlar
+      .replace(/^\s*[-*+]\s+/gm, '• ')           // - * + ro'yxat → •
+      .replace(/`{1,3}([^`]+)`{1,3}/g, '$1')     // `code` belgilarini olib tashlash
+      .replace(/\n{3,}/g, '\n\n')                 // ko'p bo'sh qatorlarni 2 ga qisqartirish
+      .trim()
+  }
+
   const renderMsg = (m: ChatMessage, i: number) => {
     if (m.role === 'user') {
       return <div key={i} className="msg msg-user">{m.content}</div>
     }
-    const parts = m.content.split(/(\*\*[^*]+\*\*)/g)
+    
+    const cleaned = cleanMarkdown(m.content)
+    
+    // Paragraflarni \n\n bo'yicha ajratish
+    const paragraphs = cleaned.split(/\n\n+/)
+    
     return (
       <div key={i} className="msg msg-ai">
-        {parts.map((p, j) => {
-          if (p.startsWith('**')) return <b key={j}>{p.slice(2, -2)}</b>
-          return <span key={j}>{p}</span>
+        {paragraphs.map((para, pi) => {
+          // Har bir paragrafda **bold**ni topish
+          const parts = para.split(/(\*\*[^*]+\*\*)/g)
+          return (
+            <p key={pi} style={{ margin: pi > 0 ? '8px 0 0' : '0' }}>
+              {parts.map((p, j) => {
+                if (p.startsWith('**')) return <b key={j}>{p.slice(2, -2)}</b>
+                // \n ni <br/> ga o'tkazish
+                return p.split('\n').map((line, k) => (
+                  <span key={`${j}-${k}`}>
+                    {k > 0 && <br />}
+                    {line}
+                  </span>
+                ))
+              })}
+            </p>
+          )
         })}
       </div>
     )
