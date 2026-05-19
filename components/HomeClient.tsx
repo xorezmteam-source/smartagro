@@ -1,71 +1,130 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import WeatherCard from '@/components/WeatherCard'
-import {
-  IrrigationModal,
-  RotationModal,
-  CarbonModal,
-  TwinModal,
-} from '@/components/modals'
+import { IrrigationModal, RotationModal, CarbonModal, TwinModal } from '@/components/modals'
 
-const quickActions = [
-  { id: 'scan', icon: '🔬', label: 'Skanerla', cls: 'qa-i-green', target: 'diagnose' },
-  { id: 'water', icon: '💧', label: 'Suv', cls: 'qa-i-sky', target: 'water' },
-  { id: 'pest', icon: '🐛', label: 'Zararkunanda', cls: 'qa-i-rust', target: 'community' },
-  { id: 'market', icon: '🏷️', label: 'Sotish', cls: 'qa-i-amber', target: 'market' },
-  { id: 'twin', icon: '🌾', label: 'Dala', cls: 'qa-i-teal', target: 'twin' },
-  { id: 'rotation', icon: '🔄', label: 'Almashlab', cls: 'qa-i-purple', target: 'rotation' },
-  { id: 'group', icon: '🤝', label: 'Birga ol', cls: 'qa-i-pink', target: 'community' },
-  { id: 'carbon', icon: '🌍', label: 'Carbon', cls: 'qa-i-gold', target: 'carbon' },
+interface HomeClientProps {
+  userName: string
+  location: string
+}
+
+const QUICK_ACTIONS = [
+  { id: 'scan', icon: '🔬', label: 'Skanerla', color: 'qa-i-green', path: '/diagnose' },
+  { id: 'water', icon: '💧', label: 'Suv', color: 'qa-i-sky', modal: 'irrigation' },
+  { id: 'pest', icon: '🐛', label: 'Zararkunanda', color: 'qa-i-rust', path: '/community' },
+  { id: 'market', icon: '🏷️', label: 'Sotish', color: 'qa-i-amber', path: '/market' },
+  { id: 'field', icon: '🌾', label: 'Dala', color: 'qa-i-gold', modal: 'twin' },
+  { id: 'rotation', icon: '🔄', label: 'Almashlab', color: 'qa-i-purple', modal: 'rotation' },
+  { id: 'community', icon: '🤝', label: 'Birga ol', color: 'qa-i-pink', path: '/community' },
+  { id: 'carbon', icon: '🌍', label: 'Carbon', color: 'qa-i-teal', modal: 'carbon' },
 ]
 
-export default function HomeClient({ userName }: { userName: string }) {
+export default function HomeClient({ userName, location }: HomeClientProps) {
   const router = useRouter()
-  const [modal, setModal] = useState<string | null>(null)
+  const [activeModal, setActiveModal] = useState<string | null>(null)
+  const [greeting, setGreeting] = useState('Assalomu alaykum')
+  const [timeOfDay, setTimeOfDay] = useState('')
 
-  const handleAction = (target: string) => {
-    if (['water', 'rotation', 'carbon', 'twin'].includes(target)) {
-      setModal(target)
-    } else {
-      router.push('/' + target)
-    }
+  useEffect(() => {
+    const hr = new Date().getHours()
+    if (hr < 6) { setGreeting('Yaxshi tun'); setTimeOfDay('Tunda ham AI yoningizda') }
+    else if (hr < 12) { setGreeting('Xayrli tong'); setTimeOfDay('Bugun nima qilamiz?') }
+    else if (hr < 17) { setGreeting('Xayrli kun'); setTimeOfDay('Dala ishlari qanday?') }
+    else if (hr < 21) { setGreeting('Xayrli kech'); setTimeOfDay('Erta tongga tayyormisiz?') }
+    else { setGreeting("Xayrli oqshom"); setTimeOfDay('Ertangi reja tayyor') }
+  }, [])
+
+  const handleAction = (action: typeof QUICK_ACTIONS[0]) => {
+    if (action.modal) setActiveModal(action.modal)
+    else if (action.path) router.push(action.path)
   }
 
-  const today = new Date().toLocaleDateString('uz-UZ', {
-    weekday: 'long', day: 'numeric', month: 'long'
-  })
-
-  const tasks = [
-    { id: 1, icon: '💧', iconBg: 'qa-i-sky', title: "Pomidor maydonini sug'orish", meta: '📍 Maydon A · ⏰ 06:00-08:00', chip: { cls: 'chip-sky', txt: 'Tongda' } },
-    { id: 2, icon: '🔬', iconBg: 'qa-i-green', title: 'Paxta barglarini tekshirish', meta: 'Oq pashsha xavfi yuqori', chip: { cls: 'chip-amber', txt: 'Muhim' } },
-    { id: 3, icon: '🌾', iconBg: 'qa-i-gold', title: "Bug'doy o'g'itlash navbati", meta: 'NPK 16-16-16 · 200 kg/ga', chip: { cls: 'chip-gray', txt: 'Erta' } },
-  ]
+  const initials = userName.split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase() || 'F'
 
   return (
     <div className="page">
-      <div style={{ padding: '22px 0 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <h1 style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 24, fontWeight: 700, color: 'var(--soil)', letterSpacing: '-0.5px', lineHeight: 1.15 }}>
-            Assalomu alaykum, {userName.split(' ')[0]}!<br />
-            <em style={{ color: 'var(--leaf)', fontStyle: 'italic', fontWeight: 500 }}>{today}</em>
-          </h1>
-          <div style={{ fontSize: 13, color: '#7a6850', marginTop: 3 }}>3 ta vazifa · 1 ta xavf</div>
+      {/* Top row: just avatar floats right */}
+      <div style={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        paddingTop: 20,
+        marginBottom: 4,
+      }}>
+        <div className="home-avatar">{initials}</div>
+      </div>
+
+      {/* Editorial greeting — full width, stacked vertically */}
+      <div style={{ marginBottom: 20, animation: 'fadeIn 0.5s 0.05s both' }}>
+        <div style={{
+          fontFamily: 'var(--mono)',
+          fontSize: 10,
+          letterSpacing: 2,
+          color: 'var(--clay)',
+          textTransform: 'uppercase',
+          fontWeight: 600,
+          marginBottom: 8,
+        }}>
+          {timeOfDay}
         </div>
         <div style={{
-          width: 42, height: 42, borderRadius: '50%',
-          background: 'linear-gradient(135deg, var(--leaf) 0%, var(--gold) 100%)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: '#fff', fontWeight: 700, fontSize: 15, fontFamily: 'var(--font-fraunces), serif',
+          fontFamily: 'var(--serif)',
+          fontSize: 32,
+          fontWeight: 700,
+          color: 'var(--soil)',
+          letterSpacing: '-0.8px',
+          lineHeight: 1.05,
         }}>
-          {userName.charAt(0).toUpperCase()}
+          {greeting},
+        </div>
+        <div style={{
+          fontFamily: 'var(--serif)',
+          fontStyle: 'italic',
+          fontWeight: 500,
+          fontSize: 28,
+          color: 'var(--leaf)',
+          letterSpacing: '-0.5px',
+          lineHeight: 1.1,
+          marginTop: 2,
+        }}>
+          {userName}
+        </div>
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          marginTop: 10,
+          fontSize: 12.5,
+          color: '#7a6850',
+          fontFamily: 'var(--mono)',
+          letterSpacing: 0.5,
+        }}>
+          <span style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            background: 'rgba(45, 106, 47, 0.08)',
+            color: 'var(--leaf)',
+            padding: '3px 9px',
+            borderRadius: 6,
+            fontWeight: 600,
+            fontSize: 10.5,
+            letterSpacing: 0.8,
+            textTransform: 'uppercase',
+          }}>
+            📍 {location}
+          </span>
         </div>
       </div>
 
-      <WeatherCard />
+      {/* Weather - 3D tilt */}
+      <div style={{ animation: 'slideUpStrong 0.6s 0.1s both' }}>
+        <WeatherCard defaultLocation={location} />
+      </div>
 
-      <div className="alert alert-info">
+      {/* Satellite info banner */}
+      <div className="alert alert-info" style={{ animation: 'slideUpStrong 0.6s 0.2s both' }}>
         <div className="alert-icon">🛰️</div>
         <div style={{ flex: 1 }}>
           <div className="alert-title">Sun'iy yo'ldosh tahlili</div>
@@ -73,35 +132,158 @@ export default function HomeClient({ userName }: { userName: string }) {
         </div>
       </div>
 
-      <div className="s-title"><h2>Tezkor harakatlar</h2></div>
-      <div className="qa-grid">
-        {quickActions.map(a => (
-          <button key={a.id} className="qa-item" onClick={() => handleAction(a.target)}>
-            <div className={'qa-icon ' + a.cls}>{a.icon}</div>
-            <div style={{ fontSize: 10.5, fontWeight: 500, color: '#3d2d1a', lineHeight: 1.2 }}>{a.label}</div>
+      {/* Quick actions */}
+      <div className="editorial-rule" style={{ animation: 'fadeIn 0.6s 0.3s both' }}>
+        <span className="editorial-rule-text">Tezkor harakatlar</span>
+      </div>
+
+      <div className="qa-grid stagger" style={{ animationDelay: '0.4s' }}>
+        {QUICK_ACTIONS.map(action => (
+          <button
+            key={action.id}
+            className="qa-item"
+            onClick={() => handleAction(action)}
+          >
+            <div className={`qa-icon ${action.color}`}>{action.icon}</div>
+            <div className="qa-label">{action.label}</div>
           </button>
         ))}
       </div>
 
-      <div className="s-title"><h2>Bugungi vazifalar</h2></div>
-      {tasks.map(t => (
-        <div key={t.id} className="task-card">
-          <div className={'task-icon ' + t.iconBg}>{t.icon}</div>
+      {/* Today's tasks section */}
+      <div className="s-title">
+        <div>
+          <div className="s-eyebrow">Bugun</div>
+          <h2>Vazifalar <em>3</em></h2>
+        </div>
+        <button className="btn btn-ghost btn-sm">Hammasi →</button>
+      </div>
+
+      <div className="stagger">
+        <div className="task-card" onClick={() => router.push('/diagnose')}>
+          <div className="task-icon" style={{ background: 'linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06))', color: 'var(--amber)' }}>🔬</div>
           <div className="task-body">
-            <div className="task-title">{t.title}</div>
+            <div className="task-title">Pomidor barglarini tekshiring</div>
             <div className="task-meta">
-              <span>{t.meta}</span>
-              <span className={'chip ' + t.chip.cls}>{t.chip.txt}</span>
+              <span className="chip chip-amber">Bugun</span>
+              <span>📷 Surat oling</span>
             </div>
           </div>
-          <div style={{ fontSize: 18, color: '#bba898' }}>›</div>
+          <div style={{ color: '#bba898', fontSize: 18 }}>›</div>
         </div>
-      ))}
 
-      {modal === 'water' && <IrrigationModal onClose={() => setModal(null)} />}
-      {modal === 'rotation' && <RotationModal onClose={() => setModal(null)} />}
-      {modal === 'carbon' && <CarbonModal onClose={() => setModal(null)} />}
-      {modal === 'twin' && <TwinModal onClose={() => setModal(null)} />}
+        <div className="task-card" onClick={() => setActiveModal('irrigation')}>
+          <div className="task-icon" style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.14), rgba(59,130,246,0.05))', color: 'var(--sky)' }}>💧</div>
+          <div className="task-body">
+            <div className="task-title">Sug'orish vaqti yetdi</div>
+            <div className="task-meta">
+              <span className="chip chip-sky">Ertaga</span>
+              <span>~ 3,500 litr</span>
+            </div>
+          </div>
+          <div style={{ color: '#bba898', fontSize: 18 }}>›</div>
+        </div>
+
+        <div className="task-card" onClick={() => router.push('/market')}>
+          <div className="task-icon" style={{ background: 'linear-gradient(135deg, rgba(45,106,47,0.14), rgba(45,106,47,0.06))', color: 'var(--leaf)' }}>📊</div>
+          <div className="task-body">
+            <div className="task-title">Bozor narxlari yangilandi</div>
+            <div className="task-meta">
+              <span className="chip chip-green">+12%</span>
+              <span>Pomidor — yaxshi vaqt</span>
+            </div>
+          </div>
+          <div style={{ color: '#bba898', fontSize: 18 }}>›</div>
+        </div>
+      </div>
+
+      {/* Insight section - editorial style */}
+      <div className="editorial-rule" style={{ animation: 'fadeIn 0.6s 0.6s both' }}>
+        <span className="editorial-rule-text">Bilim Markazi</span>
+      </div>
+
+      <div style={{
+        background: 'linear-gradient(135deg, var(--soil) 0%, var(--earth) 100%)',
+        borderRadius: 20,
+        padding: 24,
+        color: 'var(--cream)',
+        marginBottom: 16,
+        position: 'relative',
+        overflow: 'hidden',
+        animation: 'slideUpStrong 0.6s 0.7s both',
+      }}>
+        <div style={{
+          position: 'absolute',
+          top: -40, right: -40,
+          width: 180, height: 180,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(134,239,172,0.3) 0%, transparent 60%)',
+          filter: 'blur(20px)',
+        }}></div>
+
+        <div style={{
+          fontFamily: 'var(--mono)',
+          fontSize: 10,
+          letterSpacing: 2,
+          color: 'var(--sprout)',
+          textTransform: 'uppercase',
+          marginBottom: 8,
+        }}>
+          📖 Maslahat
+        </div>
+
+        <div style={{
+          fontFamily: 'var(--serif)',
+          fontSize: 20,
+          fontWeight: 600,
+          lineHeight: 1.3,
+          marginBottom: 8,
+          letterSpacing: '-0.3px',
+          position: 'relative',
+        }}>
+          Pomidor barglari sariqarishi nima sababdan?
+        </div>
+
+        <div style={{
+          fontFamily: 'var(--serif)',
+          fontStyle: 'italic',
+          fontSize: 13.5,
+          color: 'rgba(245,240,232,0.7)',
+          marginBottom: 16,
+          lineHeight: 1.5,
+          position: 'relative',
+        }}>
+          Eng ko'p uchraydigan 5 ta sabab va ularni qanday hal qilish — qisqa qo'llanma.
+        </div>
+
+        <button
+          onClick={() => router.push('/agronom')}
+          style={{
+            background: 'rgba(134,239,172,0.15)',
+            border: '1px solid rgba(134,239,172,0.3)',
+            color: 'var(--sprout)',
+            padding: '9px 16px',
+            borderRadius: 10,
+            fontSize: 12.5,
+            fontWeight: 600,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            position: 'relative',
+            transition: 'all 0.2s',
+          }}
+        >
+          AI ga so'rang
+          <span>→</span>
+        </button>
+      </div>
+
+      {/* Modals */}
+      {activeModal === 'irrigation' && <IrrigationModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'rotation' && <RotationModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'carbon' && <CarbonModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'twin' && <TwinModal onClose={() => setActiveModal(null)} />}
     </div>
   )
 }

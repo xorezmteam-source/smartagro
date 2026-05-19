@@ -1,116 +1,271 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 
 export default function LoginPage() {
   const router = useRouter()
+  const supabase = createClient()
+  const cardRef = useRef<HTMLDivElement>(null)
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPwd, setShowPwd] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  // 3D tilt effect — sichqoncha harakatiga reaksiya
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!cardRef.current) return
+    const rect = cardRef.current.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const cx = rect.width / 2
+    const cy = rect.height / 2
+    const rotX = ((y - cy) / cy) * -4
+    const rotY = ((x - cx) / cx) * 4
+    cardRef.current.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
+  }
+
+  const handleMouseLeave = () => {
+    if (cardRef.current) {
+      cardRef.current.style.transform = 'perspective(1200px) rotateX(0) rotateY(0)'
+    }
+  }
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
 
-    const supabase = createClient()
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email,
+    const { error: err } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
       password,
     })
 
-    if (authError) {
-      if (authError.message.includes('Email not confirmed')) {
-        setError("Email tasdiqlanmagan. Pochta yashigingizni tekshiring.")
-      } else if (authError.message.includes('Invalid')) {
-        setError("Email yoki parol noto'g'ri")
-      } else {
-        setError('Xatolik: ' + authError.message)
-      }
+    if (err) {
+      setError(err.message.includes('Invalid') ? "Email yoki parol noto'g'ri" : err.message)
       setLoading(false)
-      return
+      // Shake animation
+      if (cardRef.current) {
+        cardRef.current.style.animation = 'none'
+        setTimeout(() => {
+          if (cardRef.current) cardRef.current.style.animation = ''
+        }, 10)
+      }
+    } else {
+      router.push('/')
+      router.refresh()
     }
-
-    router.push('/')
-    router.refresh()
   }
 
   return (
     <div className="auth-bg">
+      {/* Animated blobs */}
+      <div className="auth-blob-1"></div>
+      <div className="auth-blob-2"></div>
+
+      {/* Particles */}
       <div className="particle"></div>
       <div className="particle"></div>
       <div className="particle"></div>
       <div className="particle"></div>
       <div className="particle"></div>
       <div className="particle"></div>
-      <div className="auth-card">
+      <div className="particle"></div>
+      <div className="particle"></div>
+
+      <div
+        ref={cardRef}
+        className="auth-card"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{ transition: 'transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)' }}
+      >
+        {/* Logo */}
         <div className="auth-logo">
-          <div className="auth-logo-icon">🌱</div>
-          <div className="auth-logo-text">Smart <span>Agro</span> AI</div>
+          <div className="auth-logo-icon">🌾</div>
+          <div className="auth-logo-text">
+            Smart <span>Agro</span> AI
+          </div>
         </div>
+
         <div className="auth-sub">Sizning AI agronomingiz · 24/7 yordam</div>
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: 14 }}>
-            <label className="input-label">EMAIL MANZIL</label>
+        <form onSubmit={submit}>
+          <div style={{ marginBottom: 16 }}>
+            <label className="input-label">Email</label>
             <input
               type="email"
               className="input"
-              placeholder="siz@example.com"
+              placeholder="sizning@email.uz"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
               autoComplete="email"
+              required
+              disabled={loading}
             />
           </div>
 
           <div style={{ marginBottom: 18 }}>
-            <label className="input-label">PAROL</label>
-            <input
-              type="password"
-              className="input"
-              placeholder="Parolingiz"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              minLength={6}
-            />
+            <label className="input-label">Parol</label>
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showPwd ? 'text' : 'password'}
+                className="input"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+                disabled={loading}
+                style={{ paddingRight: 50 }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPwd(!showPwd)}
+                style={{
+                  position: 'absolute',
+                  right: 8,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'rgba(26,18,8,0.05)',
+                  border: 'none',
+                  width: 36,
+                  height: 36,
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'all 0.2s',
+                }}
+                aria-label="Parolni ko'rsatish"
+              >
+                {showPwd ? '🙈' : '👁'}
+              </button>
+            </div>
           </div>
 
           {error && (
-            <div className="alert alert-danger" style={{ marginBottom: 14 }}>
+            <div className="alert alert-danger" style={{ marginBottom: 14, animation: 'fadeIn 0.3s' }}>
               <div className="alert-icon">⚠️</div>
-              <div className="alert-text" style={{ color: '#dc2626' }}>{error}</div>
+              <div style={{ flex: 1 }}>
+                <div className="alert-title">Kirish xatosi</div>
+                <div className="alert-text">{error}</div>
+              </div>
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading}>
-            {loading ? <div className="spinner"></div> : '🚀 Kirish'}
+          <button
+            type="submit"
+            className="btn btn-primary btn-block btn-lg"
+            disabled={loading || !email || !password}
+            style={{ marginBottom: 14 }}
+          >
+            {loading ? (
+              <>
+                <div className="spinner"></div>
+                Kirilmoqda...
+              </>
+            ) : (
+              <>
+                Kirish
+                <span style={{ fontSize: 16 }}>→</span>
+              </>
+            )}
           </button>
+
+          <div style={{ textAlign: 'center', fontSize: 13, color: '#7a6850' }}>
+            <a href="#" style={{ color: 'var(--leaf)', fontWeight: 500 }}>
+              Parolni unutdingizmi?
+            </a>
+          </div>
         </form>
 
         <div className="auth-divider">YOKI</div>
 
-        <Link href="/signup" style={{ display: 'block' }}>
-          <button type="button" className="btn btn-ghost btn-block btn-lg" style={{ background: 'rgba(45,106,47,0.06)', color: 'var(--leaf)' }}>
-            ✨ Yangi akkaunt yaratish
-          </button>
+        <Link
+          href="/signup"
+          className="btn btn-soil btn-block btn-lg"
+          style={{ textDecoration: 'none' }}
+        >
+          Yangi hisob ochish
         </Link>
 
-        <div style={{ textAlign: 'center', marginTop: 18, fontSize: 11, color: '#a89880' }}>
-          🔒 Ma'lumotlaringiz xavfsiz · Supabase enterprise security
+        {/* Trust badges — endi kartochka ichida, pastda */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          gap: 6,
+          marginTop: 22,
+          paddingTop: 18,
+          borderTop: '1px solid rgba(26, 18, 8, 0.07)',
+          flexWrap: 'wrap',
+        }}>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            fontFamily: 'var(--mono)',
+            fontSize: 9.5,
+            letterSpacing: 0.6,
+            color: 'var(--clay)',
+            background: 'rgba(26, 18, 8, 0.04)',
+            padding: '5px 10px',
+            borderRadius: 16,
+            textTransform: 'uppercase',
+            fontWeight: 600,
+          }}>🌾 10,000+ fermerlar</div>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            fontFamily: 'var(--mono)',
+            fontSize: 9.5,
+            letterSpacing: 0.6,
+            color: 'var(--leaf)',
+            background: 'rgba(45, 106, 47, 0.08)',
+            padding: '5px 10px',
+            borderRadius: 16,
+            textTransform: 'uppercase',
+            fontWeight: 600,
+          }}>⚡ Kuchli AI</div>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            fontFamily: 'var(--mono)',
+            fontSize: 9.5,
+            letterSpacing: 0.6,
+            color: 'var(--clay)',
+            background: 'rgba(26, 18, 8, 0.04)',
+            padding: '5px 10px',
+            borderRadius: 16,
+            textTransform: 'uppercase',
+            fontWeight: 600,
+          }}>🇺🇿 O'zbekiston</div>
         </div>
-      </div>
-
-      <div className="auth-trust">
-        <div className="auth-trust-item">🌍 10,000+ fermerlar</div>
-        <div className="auth-trust-item">⚡ Claude AI</div>
-        <div className="auth-trust-item">🇺🇿 O'zbekiston</div>
+        {/* Sub-tagline at bottom of card */}
+        <div style={{
+          textAlign: 'center',
+          fontFamily: 'var(--serif)',
+          fontStyle: 'italic',
+          fontSize: 12,
+          color: '#7a6850',
+          marginTop: 14,
+          lineHeight: 1.4,
+        }}>
+          O'zbekistondagi <b style={{ color: 'var(--leaf)', fontWeight: 600 }}>birinchi</b> kuchli AI agronom
+        </div>
       </div>
     </div>
   )

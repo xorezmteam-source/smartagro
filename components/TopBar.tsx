@@ -18,17 +18,56 @@ export default function TopBar({ userName }: { userName?: string }) {
   return (
     <>
       <header className="topbar">
-        <div className="tb-logo">Smart <span>Agro</span> AI</div>
+        {/* Premium brand mark — leaf icon + wordmark */}
+        <div className="tb-brand">
+          <div className="tb-mark">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {/* Stylized leaf with stem — premium brand mark */}
+              <path
+                d="M12 3C7.5 3 4 6.5 4 11c0 4.5 3.5 8 8 8 0-4.5 3.5-8 8-8 0-4.5-3.5-8-8-8z"
+                fill="url(#leafGrad)"
+                opacity="0.9"
+              />
+              <path
+                d="M12 19V12"
+                stroke="#86efac"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+              <path
+                d="M12 14L8 10M12 14L16 10"
+                stroke="#86efac"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                opacity="0.6"
+              />
+              <defs>
+                <linearGradient id="leafGrad" x1="4" y1="3" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stopColor="#86efac"/>
+                  <stop offset="0.5" stopColor="#4caf50"/>
+                  <stop offset="1" stopColor="#2d6a2f"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div className="tb-wordmark">
+            <div className="tb-name">Smart<span>Agro</span></div>
+            <div className="tb-tagline">FERMER · AI</div>
+          </div>
+        </div>
+
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div style={{
-            padding: '6px 10px',
-            borderRadius: 8,
+            padding: '7px 11px',
+            borderRadius: 9,
             background: 'rgba(255,255,255,0.06)',
-            fontSize: 11,
-            fontWeight: 500,
-            color: 'rgba(245,240,232,0.8)',
-            letterSpacing: '0.5px',
-            textTransform: 'uppercase'
+            fontSize: 10.5,
+            fontWeight: 600,
+            color: 'rgba(245,240,232,0.85)',
+            letterSpacing: '0.8px',
+            textTransform: 'uppercase',
+            border: '1px solid rgba(255,255,255,0.04)',
+            fontFamily: 'var(--mono)',
           }}>UZ</div>
           <button className="tb-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menyu">
             👤
@@ -42,27 +81,48 @@ export default function TopBar({ userName }: { userName?: string }) {
             position: 'fixed',
             inset: 0,
             zIndex: 99,
-            background: 'rgba(0,0,0,0.3)',
+            background: 'rgba(15,10,4,0.4)',
+            backdropFilter: 'blur(4px)',
           }}
           onClick={() => setMenuOpen(false)}
         >
           <div
             style={{
               position: 'absolute',
-              top: 60,
+              top: 68,
               right: 16,
               background: 'var(--paper)',
-              borderRadius: 14,
-              boxShadow: '0 10px 40px rgba(0,0,0,0.2)',
+              borderRadius: 16,
+              boxShadow: '0 20px 60px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)',
               padding: 8,
-              minWidth: 200,
+              minWidth: 220,
+              animation: 'scaleIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              transformOrigin: 'top right',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             {userName && (
-              <div style={{ padding: '8px 12px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--soil)' }}>{userName}</div>
-                <div style={{ fontSize: 11, color: '#7a6850' }}>Free tier</div>
+              <div style={{ 
+                padding: '12px 14px', 
+                borderBottom: '1px solid rgba(0,0,0,0.06)',
+                marginBottom: 4,
+              }}>
+                <div style={{ 
+                  fontFamily: 'var(--serif)',
+                  fontSize: 15, 
+                  fontWeight: 700, 
+                  color: 'var(--soil)',
+                  letterSpacing: '-0.2px',
+                }}>{userName}</div>
+                <div style={{ 
+                  fontSize: 10.5, 
+                  color: 'var(--leaf)',
+                  fontFamily: 'var(--mono)',
+                  letterSpacing: 0.8,
+                  textTransform: 'uppercase',
+                  fontWeight: 600,
+                  marginTop: 2,
+                }}>🌱 Bepul tier</div>
               </div>
             )}
             <button
