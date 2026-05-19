@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { PestReportModal } from '@/components/modals'
 import { showToast } from '@/components/Toast'
+import { loadLocationCache, distanceKm, findNearestRegion } from '@/lib/geolocation'
 
 const REGIONS_COORDS: Record<string, [number, number]> = {
   'Toshkent': [67, 40],
@@ -21,19 +22,47 @@ const REGIONS_COORDS: Record<string, [number, number]> = {
   "Qoraqalpog'iston": [22, 25],
 }
 
+// Real GPS coordinates for distance calculation
+const REGIONS_GPS: Record<string, [number, number]> = {
+  'Toshkent': [41.31, 69.24],
+  'Samarqand': [39.65, 66.96],
+  'Buxoro': [39.77, 64.46],
+  'Andijon': [40.78, 72.34],
+  "Farg'ona": [40.39, 71.79],
+  'Namangan': [41.00, 71.67],
+  'Qashqadaryo': [38.86, 65.79],
+  'Surxondaryo': [37.94, 67.57],
+  'Xorazm': [41.55, 60.63],
+  'Jizzax': [40.12, 67.84],
+  'Sirdaryo': [40.38, 68.70],
+  'Navoiy': [40.08, 65.38],
+  "Qoraqalpog'iston": [42.45, 59.61],
+}
+
 export default function CommunityPage() {
   const [tab, setTab] = useState<'pests' | 'group'>('pests')
   const [reports, setReports] = useState<any[]>([])
   const [groups, setGroups] = useState<any[]>([])
   const [members, setMembers] = useState<any[]>([])
   const [userId, setUserId] = useState<string | null>(null)
+  const [userLat, setUserLat] = useState<number | null>(null)
+  const [userLng, setUserLng] = useState<number | null>(null)
+  const [userRegion, setUserRegion] = useState<string>('Toshkent')
   const [selectedPin, setSelectedPin] = useState<any>(null)
   const [reportModal, setReportModal] = useState(false)
 
   const supabase = createClient()
 
   useEffect(() => {
-    (async () => {
+    // User joylashuvini olish
+    const cache = loadLocationCache()
+    if (cache) {
+      setUserLat(cache.latitude)
+      setUserLng(cache.longitude)
+      setUserRegion(cache.region || 'Toshkent')
+    }
+
+    ;(async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (user) setUserId(user.id)
 
@@ -47,6 +76,23 @@ export default function CommunityPage() {
       if (m) setMembers(m)
     })()
   }, [])
+
+  // Yaqin atrofdagi hisobotlarni hisoblash
+  const reportsWithDistance = reports.map(p => {
+    let distance = null
+    if (userLat && userLng) {
+      const coords = REGIONS_GPS[p.region]
+      if (coords) {
+        distance = distanceKm(userLat, userLng, coords[0], coords[1])
+      }
+    }
+    return { ...p, distance }
+  })
+
+  // Yaqin (200 km ichida) yuqori darajadagi xavflar
+  const nearbyDangers = reportsWithDistance.filter(p => 
+    p.distance !== null && p.distance < 200 && p.severity === 'high'
+  ).slice(0, 3)
 
   const submitReport = async (data: any) => {
     if (!userId) {
@@ -81,7 +127,6 @@ export default function CommunityPage() {
     if (joined) {
       await supabase.from('group_buy_members').delete().match({ group_id: groupId, user_id: userId })
       setMembers(members.filter(m => !(m.group_id === groupId && m.user_id === userId)))
-      // Decrement counter
       const g = groups.find(g => g.id === groupId)
       if (g) {
         await supabase.from('group_buys').update({ current_count: Math.max(0, g.current_count - 1) }).eq('id', groupId)
@@ -112,6 +157,20 @@ export default function CommunityPage() {
 
       {tab === 'pests' && (
         <>
+          {/* Yaqin xavflar — diqqat */}
+          {nearbyDangers.length > 0 && (
+            <div className="alert alert-danger" style={{ marginTop: 14 }}>
+              <div className="alert-icon">⚠️</div>
+              <div style={{ flex: 1 }}>
+                <div className="alert-title">Yaqinda yuqori xavf!</div>
+                <div className="alert-text">
+                  {nearbyDangers[0].pest_name} — {nearbyDangers[0].region} ({Math.round(nearbyDangers[0].distance)} km uzoq).
+                  {nearbyDangers.length > 1 && ` Yana ${nearbyDangers.length - 1} ta xavf yaqin atrofda.`}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="cmap-card">
             <div className="cmap-canvas">
               <div style={{
@@ -132,7 +191,7 @@ export default function CommunityPage() {
                 fontWeight: 600,
                 letterSpacing: 0.5,
                 textTransform: 'uppercase',
-              }}>🇺🇿 O'zbekiston</div>
+              }}>🇺🇿 {userRegion}</div>
               {reports.map(p => (
                 <div
                   key={p.id}
@@ -176,19 +235,23 @@ export default function CommunityPage() {
                 <div className="alert-title">{selectedPin.pest_name} — {selectedPin.region}</div>
                 <div className="alert-text">
                   {selectedPin.crop} ekiniga ta'sir qilmoqda. Xavf: {selectedPin.severity === 'high' ? 'Yuqori' : selectedPin.severity === 'medium' ? "O'rta" : 'Past'}
+                  {selectedPin.distance !== null && ` · ${Math.round(selectedPin.distance)} km uzoq`}
                 </div>
               </div>
             </div>
           )}
 
           <div className="s-title"><h2>So'nggi hisobotlar</h2></div>
-          {reports.slice(0, 10).map(p => (
+          {reportsWithDistance.slice(0, 10).map(p => (
             <div key={p.id} className="task-card" onClick={() => setSelectedPin(p)} style={{ cursor: 'pointer' }}>
               <div className="task-icon" style={{ fontSize: 22, background: 'rgba(26,18,8,0.06)' }}>🐛</div>
               <div className="task-body">
                 <div className="task-title">{p.pest_name}</div>
                 <div className="task-meta">
                   <span>📍 {p.region} · {p.crop}</span>
+                  {p.distance !== null && p.distance < 200 && (
+                    <span className="chip chip-amber">📏 {Math.round(p.distance)} km</span>
+                  )}
                   <span className={'chip ' + (p.severity === 'high' ? 'chip-rust' : p.severity === 'medium' ? 'chip-amber' : 'chip-green')}>
                     {p.severity === 'high' ? 'Yuqori' : p.severity === 'medium' ? "O'rta" : 'Past'}
                   </span>

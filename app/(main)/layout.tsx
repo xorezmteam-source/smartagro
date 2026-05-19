@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import TopBar from '@/components/TopBar'
 import BotNav from '@/components/BotNav'
 import Toast from '@/components/Toast'
+import LocationDetector from '@/components/LocationDetector'
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient()
@@ -23,6 +24,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {children}
       <BotNav />
       <Toast />
+      <LocationDetector />
     </div>
   )
 }

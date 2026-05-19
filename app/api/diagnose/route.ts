@@ -1,34 +1,61 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { anthropic, MODEL, VISION_DIAGNOSIS_PROMPT } from '@/lib/anthropic'
 import { createClient } from '@/lib/supabase/server'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
+const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+
 export async function POST(req: NextRequest) {
   try {
+    // 1. AUTH
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       return NextResponse.json({ error: 'Auth talab qilinadi' }, { status: 401 })
     }
 
-    const { imageBase64, imageMediaType } = await req.json()
-    if (!imageBase64) {
+    // 2. RATE LIMIT (vision juda qimmat — qattiqroq)
+    const rl = await checkRateLimit(user.id, 'diagnose')
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Tashxis limiti. ${rl.resetIn} soniyadan keyin urinib ko'ring.` },
+        { status: 429 }
+      )
+    }
+
+    // 3. INPUT validation
+    const body = await req.json().catch(() => null)
+    if (!body?.imageBase64 || typeof body.imageBase64 !== 'string') {
       return NextResponse.json({ error: 'Rasm yo\'q' }, { status: 400 })
     }
 
-    // Strip data URL prefix if present
-    let cleanBase64 = imageBase64
-    let mediaType = imageMediaType || 'image/jpeg'
-    if (imageBase64.startsWith('data:')) {
-      const match = imageBase64.match(/^data:(image\/[a-z]+);base64,(.+)$/)
+    let cleanBase64 = body.imageBase64
+    let mediaType = body.imageMediaType || 'image/jpeg'
+    
+    if (body.imageBase64.startsWith('data:')) {
+      const match = body.imageBase64.match(/^data:(image\/[a-z]+);base64,(.+)$/)
       if (match) {
         mediaType = match[1]
         cleanBase64 = match[2]
       }
     }
 
+    // Media type validation
+    if (!ALLOWED_MEDIA_TYPES.includes(mediaType)) {
+      return NextResponse.json({ error: 'Faqat JPG, PNG, WebP, GIF qabul qilinadi' }, { status: 400 })
+    }
+
+    // Size validation (base64 ~33% larger than binary)
+    const approxBytes = (cleanBase64.length * 3) / 4
+    if (approxBytes > MAX_IMAGE_SIZE_BYTES) {
+      return NextResponse.json({ error: 'Rasm juda katta (maks 5MB)' }, { status: 400 })
+    }
+
+    // 4. Claude Vision
     const response = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 1500,
@@ -57,17 +84,16 @@ export async function POST(req: NextRequest) {
       .map((b: any) => b.text)
       .join('\n')
 
-    // Extract JSON from response (handle markdown code blocks)
+    // 5. JSON parse
     let parsed: any
     try {
       const jsonMatch = text.match(/\{[\s\S]*\}/)
       if (!jsonMatch) throw new Error('JSON topilmadi')
       parsed = JSON.parse(jsonMatch[0])
     } catch (e) {
-      console.error('JSON parse error:', text)
+      console.error('JSON parse error:', text.substring(0, 200))
       return NextResponse.json({
         error: 'AI javobini tahlil qilishda xatolik',
-        raw: text
       }, { status: 500 })
     }
 
@@ -78,7 +104,7 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    // Save to DB (without image for now to save storage)
+    // 6. DB'ga saqlash
     try {
       await supabase.from('diagnoses').insert({
         user_id: user.id,
@@ -93,14 +119,13 @@ export async function POST(req: NextRequest) {
       })
     } catch (dbErr) {
       console.error('DB save error:', dbErr)
-      // Continue even if save fails
     }
 
     return NextResponse.json(parsed)
   } catch (e: any) {
-    console.error('Diagnose API error:', e)
+    console.error('Diagnose API error:', e?.message)
     return NextResponse.json(
-      { error: 'Tashxis qo\'yishda xatolik: ' + (e.message || 'noma\'lum') },
+      { error: 'Tashxis qo\'yishda xatolik. Qaytadan urinib ko\'ring.' },
       { status: 500 }
     )
   }
