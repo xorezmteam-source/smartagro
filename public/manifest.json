@@ -1,0 +1,44 @@
+{
+  "name": "Smart Agro AI",
+  "short_name": "SmartAgro",
+  "description": "O'zbekistondagi birinchi AI agronom platformasi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1208",
+  "theme_color": "#1a1208",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["agriculture", "productivity", "utilities"],
+  "lang": "uz",
+  "dir": "ltr",
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Tashxis",
+      "short_name": "Tashxis",
+      "description": "O'simlik kasalligini aniqlash",
+      "url": "/diagnose",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "AI Agronom",
+      "short_name": "Agronom",
+      "description": "AI bilan suhbat",
+      "url": "/agronom",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
