@@ -171,7 +171,7 @@ export default function MarketPage() {
   const [form, setForm] = useState({
     name: '', emoji: '🍅', price: '', unit: "so'm/kg",
     location: 'Toshkent viloyati', minOrder: '50', minOrderUnit: 'kg',
-    phone: '', tgUsername: '', badge: ''
+    phone: '', tgUsername: '', badge: '', farmerName: 'Fermer'
   })
 
   const supabase = createClient()
@@ -198,6 +198,16 @@ export default function MarketPage() {
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
         if (mine) setMyListings(mine)
+
+        // Get real farmer name
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', user.id)
+          .single()
+        if (profile?.full_name) {
+          setForm(f => ({ ...f, farmerName: profile.full_name }))
+        }
       }
     })()
   }, [])
@@ -232,7 +242,7 @@ export default function MarketPage() {
       lng: coords[1],
       min_order: parseInt(form.minOrder) || 1,
       min_order_unit: form.minOrderUnit,
-      farmer_name: 'Siz',
+      farmer_name: form.farmerName || 'Fermer',
       phone: form.phone.trim() || null,
       telegram_username: form.tgUsername.trim() || null,
       badge: form.badge || null,
@@ -243,7 +253,7 @@ export default function MarketPage() {
     else if (data) {
       setMyListings([data, ...myListings])
       setListings([data, ...listings])
-      setForm({ name: '', emoji: '🍅', price: '', unit: "so'm/kg", location: 'Toshkent viloyati', minOrder: '50', minOrderUnit: 'kg', phone: '', tgUsername: '', badge: '' })
+      setForm({ name: '', emoji: '🍅', price: '', unit: "so'm/kg", location: 'Toshkent viloyati', minOrder: '50', minOrderUnit: 'kg', phone: '', tgUsername: '', badge: '', farmerName: form.farmerName })
       setAdding(false)
       showToast("E'lon qilindi! 🎉")
     }

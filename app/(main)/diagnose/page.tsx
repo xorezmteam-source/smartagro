@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { showToast } from '@/components/Toast'
+import { createClient } from '@/lib/supabase/client'
 
 interface DiagnosisResult {
   is_plant?: boolean
@@ -18,12 +19,18 @@ interface DiagnosisResult {
 
 const SAMPLES = [
   { emoji: '🍅', label: 'Pomidor' },
-  { emoji: '🌾', label: 'Bug\'doy' },
+  { emoji: '🌾', label: "Bug'doy" },
   { emoji: '☁️', label: 'Paxta' },
   { emoji: '🍇', label: 'Uzum' },
   { emoji: '🍈', label: 'Qovun' },
   { emoji: '🥔', label: 'Kartoshka' },
 ]
+
+const SEVERITY_CONFIG = {
+  low:      { label: 'Past xavf',   color: '#16a34a', bg: 'rgba(22,163,74,0.1)',   border: 'rgba(22,163,74,0.25)',   icon: '🟢' },
+  moderate: { label: "O'rta xavf",  color: '#d97706', bg: 'rgba(217,119,6,0.1)',   border: 'rgba(217,119,6,0.25)',   icon: '🟡' },
+  high:     { label: 'Yuqori xavf', color: '#dc2626', bg: 'rgba(220,38,38,0.1)',   border: 'rgba(220,38,38,0.25)',   icon: '🔴' },
+}
 
 export default function DiagnosePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -35,6 +42,28 @@ export default function DiagnosePage() {
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const [showConfetti, setShowConfetti] = useState(false)
+  const [history, setHistory] = useState<any[]>([])
+  const [historyLoaded, setHistoryLoaded] = useState(false)
+
+  useEffect(() => {
+    // Load recent diagnoses from DB
+    const loadHistory = async () => {
+      try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return
+        const { data } = await supabase
+          .from('diagnoses')
+          .select('id, disease_name, crop, severity, confidence, created_at')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(5)
+        if (data) setHistory(data)
+      } catch {}
+      setHistoryLoaded(true)
+    }
+    loadHistory()
+  }, [])
 
   const cleanText = (s: string): string => {
     if (!s) return ''
@@ -328,6 +357,43 @@ export default function DiagnosePage() {
               </div>
             ))}
           </div>
+
+          {/* Recent diagnoses history */}
+          {historyLoaded && history.length > 0 && (
+            <>
+              <div className="editorial-rule">
+                <span className="editorial-rule-text">So'nggi tashxislar</span>
+              </div>
+              <div className="stagger">
+                {history.map((d) => {
+                  const sev = SEVERITY_CONFIG[d.severity as keyof typeof SEVERITY_CONFIG] || SEVERITY_CONFIG.moderate
+                  return (
+                    <div key={d.id} className="task-card">
+                      <div className="task-icon" style={{
+                        background: sev.bg,
+                        color: sev.color,
+                        fontSize: 18,
+                      }}>
+                        {sev.icon}
+                      </div>
+                      <div className="task-body">
+                        <div className="task-title">{d.disease_name}</div>
+                        <div className="task-meta">
+                          {d.crop && <span>🌱 {d.crop}</span>}
+                          <span className={'chip ' + (d.severity === 'high' ? 'chip-rust' : d.severity === 'moderate' ? 'chip-amber' : 'chip-green')}>
+                            {Math.round((d.confidence || 0.85) * 100)}%
+                          </span>
+                          <span style={{ fontSize: 11, color: '#a89880' }}>
+                            {new Date(d.created_at).toLocaleDateString('uz-UZ')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
         </>
       )}
 
@@ -417,6 +483,30 @@ export default function DiagnosePage() {
                     <>
                       <div className="dr-name">{result.disease_name}</div>
                       {result.disease_sci && <div className="dr-sci">{result.disease_sci}</div>}
+
+                      {/* Severity badge */}
+                      {result.severity && (() => {
+                        const sev = SEVERITY_CONFIG[result.severity]
+                        return (
+                          <div style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            background: sev.bg,
+                            border: `1px solid ${sev.border}`,
+                            color: sev.color,
+                            padding: '5px 12px',
+                            borderRadius: 8,
+                            fontSize: 12,
+                            fontWeight: 700,
+                            fontFamily: 'var(--mono)',
+                            letterSpacing: 0.5,
+                            marginBottom: 14,
+                          }}>
+                            {sev.icon} {sev.label}
+                          </div>
+                        )
+                      })()}
 
                       {result.confidence !== undefined && (
                         <div className="dr-conf">
