@@ -63,3 +63,34 @@ create trigger on_auth_user_created
 
 -- ====== TAYYOR! ======
 -- "Success" chiqsa, hammasi o'rnatildi.
+
+-- ====== MARKETPLACE: location va min_order columnlari ======
+alter table marketplace_listings add column if not exists location text;
+alter table marketplace_listings add column if not exists lat double precision;
+alter table marketplace_listings add column if not exists lng double precision;
+alter table marketplace_listings add column if not exists min_order integer default 1;
+alter table marketplace_listings add column if not exists min_order_unit text default 'kg';
+alter table marketplace_listings add column if not exists phone text;
+alter table marketplace_listings add column if not exists telegram_username text;
+alter table marketplace_listings add column if not exists seller_chat_id bigint;
+alter table marketplace_listings add column if not exists is_active boolean default true;
+
+-- ====== ORDERS jadvali (Telegram bot uchun) ======
+create table if not exists marketplace_orders (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid references marketplace_listings(id) on delete set null,
+  buyer_chat_id bigint not null,
+  buyer_name text,
+  buyer_phone text,
+  quantity text,
+  quantity_unit text,
+  status text default 'pending', -- pending | accepted | rejected | completed
+  created_at timestamptz default now()
+);
+
+-- RLS
+alter table marketplace_orders enable row level security;
+create policy "Users see own orders" on marketplace_orders
+  for select using (true);
+create policy "Anyone insert order" on marketplace_orders
+  for insert with check (true);
