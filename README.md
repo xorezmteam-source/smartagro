@@ -64,8 +64,8 @@ ZIP fayldagi `smartagro` papkasini ish stolingizga (yoki Hujjatlarga) chiqaring.
 
    | Name | Value |
    |------|-------|
-   | `NEXT_PUBLIC_SUPABASE_URL` | `https://rckfwuovthpgmhaszssc.supabase.co` |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_58nBwFRSv-jHTGJr0kY9_A_F1NZ35Sg` |
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://your-project.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_xxxxx` (Supabase dashboard'dan) |
    | `ANTHROPIC_API_KEY` | `sk-ant-api03-...` (Anthropic console'dan) |
 
    Har bir `Add` bosib qo'shing. **Service role key kerak emas!**
@@ -257,8 +257,8 @@ Premium tier (kelajakda) bilan bu narxlar fermerlardan qoplanadi.
 
 INHA University Tashkent · 2026
 
-**Repository:** [GitHub](https://github.com/your-username/smartagro)  
-**Live demo:** [smartagro.vercel.app](https://smartagro.vercel.app)
+**Repository:** [GitHub](https://github.com/xorezmteam-source/smartagro)  
+**Live demo:** [smartagro-zeta.vercel.app](https://smartagro-zeta.vercel.app)
 
 ---
 
