@@ -146,7 +146,32 @@ export default function CommunityPage() {
 
   return (
     <div className="page">
-      <div className="market-tabs" style={{ marginTop: 18 }}>
+      {/* Hero — aerial Uzbekistan farmland */}
+      <div style={{
+        borderRadius: 20, overflow: 'hidden', marginTop: 18, marginBottom: 0,
+        position: 'relative', height: 150, animation: 'slideUpStrong 0.5s both',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+      }}>
+        <img
+          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400&q=90"
+          alt="Uzbekistan farmland"
+          style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 40%' }}
+        />
+        <div style={{ position:'absolute', inset:0, background:'linear-gradient(160deg,rgba(5,20,5,0.85) 0%,rgba(10,40,10,0.65) 60%,rgba(20,60,10,0.4) 100%)' }} />
+        <div style={{ position:'absolute', inset:0, padding:'20px 20px', display:'flex', flexDirection:'column', justifyContent:'flex-end' }}>
+          <div style={{ fontFamily:'var(--mono)', fontSize:9.5, letterSpacing:2, color:'var(--sprout)', textTransform:'uppercase', marginBottom:5 }}>
+            👥 Hamjamiyat
+          </div>
+          <div style={{ fontFamily:'var(--serif)', fontSize:22, fontWeight:700, color:'#fff', letterSpacing:'-0.4px', lineHeight:1.1 }}>
+            Fermerlar <em style={{ color:'var(--sprout)', fontWeight:500 }}>birgalikda</em>
+          </div>
+          <div style={{ fontFamily:'var(--mono)', fontSize:9.5, letterSpacing:1, color:'rgba(245,240,232,0.5)', marginTop:5, textTransform:'uppercase' }}>
+            Real-vaqt xarita · Birga sotib olish · Chegirma
+          </div>
+        </div>
+      </div>
+
+      <div className="market-tabs" style={{ marginTop: 14 }}>
         <button className={'mt-tab' + (tab === 'pests' ? ' active' : '')} onClick={() => setTab('pests')}>
           🐛 Zararkunandalar
         </button>
