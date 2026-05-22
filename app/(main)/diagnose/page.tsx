@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { showToast } from '@/components/Toast'
-import { createClient } from '@/lib/supabase/client'
 
 interface DiagnosisResult {
   is_plant?: boolean
@@ -19,18 +18,12 @@ interface DiagnosisResult {
 
 const SAMPLES = [
   { emoji: '🍅', label: 'Pomidor' },
-  { emoji: '🌾', label: "Bug'doy" },
+  { emoji: '🌾', label: 'Bug\'doy' },
   { emoji: '☁️', label: 'Paxta' },
   { emoji: '🍇', label: 'Uzum' },
   { emoji: '🍈', label: 'Qovun' },
   { emoji: '🥔', label: 'Kartoshka' },
 ]
-
-const SEVERITY_CONFIG = {
-  low:      { label: 'Past xavf',   color: '#16a34a', bg: 'rgba(22,163,74,0.1)',   border: 'rgba(22,163,74,0.25)',   icon: '🟢' },
-  moderate: { label: "O'rta xavf",  color: '#d97706', bg: 'rgba(217,119,6,0.1)',   border: 'rgba(217,119,6,0.25)',   icon: '🟡' },
-  high:     { label: 'Yuqori xavf', color: '#dc2626', bg: 'rgba(220,38,38,0.1)',   border: 'rgba(220,38,38,0.25)',   icon: '🔴' },
-}
 
 export default function DiagnosePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -42,28 +35,6 @@ export default function DiagnosePage() {
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const [showConfetti, setShowConfetti] = useState(false)
-  const [history, setHistory] = useState<any[]>([])
-  const [historyLoaded, setHistoryLoaded] = useState(false)
-
-  useEffect(() => {
-    // Load recent diagnoses from DB
-    const loadHistory = async () => {
-      try {
-        const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) return
-        const { data } = await supabase
-          .from('diagnoses')
-          .select('id, disease_name, crop, severity, confidence, created_at')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(5)
-        if (data) setHistory(data)
-      } catch {}
-      setHistoryLoaded(true)
-    }
-    loadHistory()
-  }, [])
 
   const cleanText = (s: string): string => {
     if (!s) return ''
@@ -357,43 +328,6 @@ export default function DiagnosePage() {
               </div>
             ))}
           </div>
-
-          {/* Recent diagnoses history */}
-          {historyLoaded && history.length > 0 && (
-            <>
-              <div className="editorial-rule">
-                <span className="editorial-rule-text">So'nggi tashxislar</span>
-              </div>
-              <div className="stagger">
-                {history.map((d) => {
-                  const sev = SEVERITY_CONFIG[d.severity as keyof typeof SEVERITY_CONFIG] || SEVERITY_CONFIG.moderate
-                  return (
-                    <div key={d.id} className="task-card">
-                      <div className="task-icon" style={{
-                        background: sev.bg,
-                        color: sev.color,
-                        fontSize: 18,
-                      }}>
-                        {sev.icon}
-                      </div>
-                      <div className="task-body">
-                        <div className="task-title">{d.disease_name}</div>
-                        <div className="task-meta">
-                          {d.crop && <span>🌱 {d.crop}</span>}
-                          <span className={'chip ' + (d.severity === 'high' ? 'chip-rust' : d.severity === 'moderate' ? 'chip-amber' : 'chip-green')}>
-                            {Math.round((d.confidence || 0.85) * 100)}%
-                          </span>
-                          <span style={{ fontSize: 11, color: '#a89880' }}>
-                            {new Date(d.created_at).toLocaleDateString('uz-UZ')}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </>
-          )}
         </>
       )}
 
@@ -484,30 +418,6 @@ export default function DiagnosePage() {
                       <div className="dr-name">{result.disease_name}</div>
                       {result.disease_sci && <div className="dr-sci">{result.disease_sci}</div>}
 
-                      {/* Severity badge */}
-                      {result.severity && (() => {
-                        const sev = SEVERITY_CONFIG[result.severity]
-                        return (
-                          <div style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            background: sev.bg,
-                            border: `1px solid ${sev.border}`,
-                            color: sev.color,
-                            padding: '5px 12px',
-                            borderRadius: 8,
-                            fontSize: 12,
-                            fontWeight: 700,
-                            fontFamily: 'var(--mono)',
-                            letterSpacing: 0.5,
-                            marginBottom: 14,
-                          }}>
-                            {sev.icon} {sev.label}
-                          </div>
-                        )
-                      })()}
-
                       {result.confidence !== undefined && (
                         <div className="dr-conf">
                           <div className="dr-conf-bar">
@@ -577,6 +487,110 @@ export default function DiagnosePage() {
             <button className="btn btn-soil btn-block" onClick={reset}>
               🔄 Qaytadan urinish
             </button>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+          {/* Result */}
+          {result && !analyzing && (
+            <div className="diag-result" style={{ animation:'slideUpStrong 0.5s both' }}>
+              {result.is_plant === false ? (
+                <div className="dr-body" style={{ textAlign:'center', padding:30 }}>
+                  <div style={{ fontSize:56, marginBottom:14 }}>🌿</div>
+                  <div style={{ fontFamily:'var(--serif)', fontSize:19, fontWeight:600, color:'var(--soil)', marginBottom:8 }}>O'simlik topilmadi</div>
+                  <div style={{ fontSize:13.5, color:'#7a6850', marginBottom:18, lineHeight:1.5 }}>
+                    {cleanText(result.description||'')||"Iltimos, barg yoki o'simlik suratini yuklang"}
+                  </div>
+                  <button className="btn btn-primary" onClick={reset}>🔄 Boshqa surat yuklash</button>
+                </div>
+              ) : (
+                <div className="dr-body">
+                  {result.is_healthy ? (
+                    <div style={{
+                      background:'linear-gradient(135deg,rgba(45,106,47,0.12),rgba(45,106,47,0.04))',
+                      border:'1px solid rgba(45,106,47,0.25)',
+                      borderRadius:16, padding:20, textAlign:'center', marginBottom:16,
+                    }}>
+                      <div style={{ fontSize:48, marginBottom:10, animation:'floaty 2s ease-in-out infinite' }}>✅</div>
+                      <div className="dr-name" style={{ color:'var(--leaf)' }}>O'simlik sog'lom!</div>
+                      <div style={{ fontSize:13, color:'#5a4a35', marginTop:6 }}>
+                        {result.plant_type && `${result.plant_type} — `}kasallik aniqlanmadi
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="dr-name">{result.disease_name}</div>
+                      {result.disease_sci && <div className="dr-sci">{result.disease_sci}</div>}
+                      {result.severity && (() => {
+                        const sev = SEVERITY_CONFIG[result.severity]
+                        return (
+                          <div style={{
+                            display:'inline-flex', alignItems:'center', gap:6,
+                            background:sev.bg, border:`1px solid ${sev.border}`,
+                            color:sev.color, padding:'5px 12px', borderRadius:8,
+                            fontSize:12, fontWeight:700, fontFamily:'var(--mono)',
+                            letterSpacing:0.5, marginBottom:14,
+                          }}>{sev.icon} {sev.label}</div>
+                        )
+                      })()}
+                      {result.confidence !== undefined && (
+                        <div className="dr-conf">
+                          <div className="dr-conf-bar"><div className="dr-conf-fill" style={{ width:`${confidence}%` }} /></div>
+                          <div className="dr-conf-val">{confidence}%</div>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {result.description && (
+                    <div className="dr-section">
+                      <div className="dr-section-title">📋 Tavsif</div>
+                      <div className="dr-section-body">{cleanText(result.description)}</div>
+                    </div>
+                  )}
+                  {result.treatment && result.treatment.length > 0 && (
+                    <div className="dr-section">
+                      <div className="dr-section-title">💊 Davolash</div>
+                      {result.treatment.map((t,i) => (
+                        <div key={i} className="dr-treat-item">
+                          <b>{cleanText(t.name)}</b>{cleanText(t.method)}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {result.prevention && result.prevention.length > 0 && (
+                    <div className="dr-section">
+                      <div className="dr-section-title">🛡️ Oldini olish</div>
+                      <div className="dr-section-body">
+                        <ul style={{ paddingLeft:18, margin:0 }}>
+                          {result.prevention.map((p,i) => <li key={i} style={{ marginBottom:4 }}>{cleanText(p)}</li>)}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                  <div style={{ display:'flex', gap:8, marginTop:16 }}>
+                    <button className="btn btn-ghost" style={{ flex:1 }} onClick={reset}>🔄 Yangi tahlil</button>
+                    <button className="btn btn-primary" style={{ flex:1 }} onClick={() => window.location.href='/agronom'}>💬 AI dan so'rash</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {error && (
+            <>
+              <div className="alert alert-danger">
+                <div className="alert-icon">⚠️</div>
+                <div style={{ flex:1 }}>
+                  <div className="alert-title">Xatolik</div>
+                  <div className="alert-text">{error}</div>
+                </div>
+              </div>
+              <button className="btn btn-soil btn-block" onClick={reset}>🔄 Qaytadan urinish</button>
+            </>
           )}
         </>
       )}

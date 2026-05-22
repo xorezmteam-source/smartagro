@@ -28,7 +28,7 @@ export default function AgronomPage() {
     // Welcome message
     setMessages([{
       role: 'assistant',
-      content: "Assalomu alaykum! Men Smart Agro AI — sizning AI agronomingiz. Pomidor, paxta, bug'doy, sabzavotlar — qaysi ekin bo'yicha yordam kerak?",
+      content: 'Assalomu alaykum! Men Smart Agro AI — sizning AI agronomingiz. Pomidor, paxta, bug\'doy, sabzavotlar — qaysi ekin bo\'yicha yordam kerak?',
     }])
   }, [])
 

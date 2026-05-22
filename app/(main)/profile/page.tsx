@@ -1,21 +1,12 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/components/Toast'
 
-const REGIONS = [
-  'Toshkent shahar', 'Toshkent viloyati', 'Samarqand', 'Buxoro',
-  'Andijon', "Farg'ona", 'Namangan', 'Qashqadaryo', 'Surxondaryo',
-  'Xorazm', 'Jizzax', 'Sirdaryo', 'Navoiy', "Qoraqalpog'iston"
-]
-
-function ProfileContent() {
+export default function ProfilePage() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const isReset = searchParams.get('reset') === 'true'
-
   const [user, setUser] = useState<any>(null)
   const [profile, setProfile] = useState<any>(null)
   const [editing, setEditing] = useState(false)
@@ -23,13 +14,6 @@ function ProfileContent() {
   const [stats, setStats] = useState({ diagnoses: 0, chats: 0, listings: 0 })
   const [saving, setSaving] = useState(false)
   const [diagnoses, setDiagnoses] = useState<any[]>([])
-
-  // Password reset state
-  const [showPasswordForm, setShowPasswordForm] = useState(isReset)
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [passwordSaving, setPasswordSaving] = useState(false)
-  const [showNewPwd, setShowNewPwd] = useState(false)
 
   const supabase = createClient()
 
@@ -82,30 +66,6 @@ function ProfileContent() {
       showToast("Saqlandi ✓")
     }
     setSaving(false)
-  }
-
-  const savePassword = async () => {
-    if (newPassword.length < 6) {
-      showToast('Parol kamida 6 ta belgi bo\'lishi kerak')
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      showToast('Parollar mos kelmaydi')
-      return
-    }
-    setPasswordSaving(true)
-    const { error } = await supabase.auth.updateUser({ password: newPassword })
-    setPasswordSaving(false)
-    if (error) {
-      showToast('Xatolik: ' + error.message)
-    } else {
-      showToast('Parol yangilandi ✓')
-      setShowPasswordForm(false)
-      setNewPassword('')
-      setConfirmPassword('')
-      // Remove reset param from URL
-      router.replace('/profile')
-    }
   }
 
   const signOut = async () => {
@@ -198,13 +158,7 @@ function ProfileContent() {
           </div>
           <div style={{ marginBottom: 12 }}>
             <label className="input-label">Joylashuv</label>
-            <select
-              className="input"
-              value={form.location}
-              onChange={e => setForm({ ...form, location: e.target.value })}
-            >
-              {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
-            </select>
+            <input className="input" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Viloyat, tuman" />
           </div>
           <div style={{ marginBottom: 14 }}>
             <label className="input-label">Telefon</label>
@@ -263,75 +217,6 @@ function ProfileContent() {
         </div>
       </div>
 
-      {/* Password change section */}
-      <div className="s-title" style={{ marginTop: 24 }}>
-        <h2>Xavfsizlik</h2>
-        <button className="btn btn-ghost btn-sm" onClick={() => setShowPasswordForm(!showPasswordForm)}>
-          {showPasswordForm ? 'Bekor' : '🔑 Parol'}
-        </button>
-      </div>
-
-      {showPasswordForm && (
-        <div className="task-card" style={{ display: 'block', padding: 16, marginBottom: 12 }}>
-          {isReset && (
-            <div className="alert alert-success" style={{ marginBottom: 14 }}>
-              <div className="alert-icon">✅</div>
-              <div style={{ flex: 1 }}>
-                <div className="alert-title">Yangi parol o'rnating</div>
-                <div className="alert-text">Parolni tiklash havolasi tasdiqlandi. Yangi parol kiriting.</div>
-              </div>
-            </div>
-          )}
-          <div style={{ marginBottom: 12 }}>
-            <label className="input-label">Yangi parol (kamida 6 belgi)</label>
-            <div style={{ position: 'relative' }}>
-              <input
-                type={showNewPwd ? 'text' : 'password'}
-                className="input"
-                value={newPassword}
-                onChange={e => setNewPassword(e.target.value)}
-                placeholder="••••••••"
-                style={{ paddingRight: 50 }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowNewPwd(!showNewPwd)}
-                style={{
-                  position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)',
-                  background: 'rgba(26,18,8,0.05)', border: 'none', width: 36, height: 36,
-                  borderRadius: 8, cursor: 'pointer', fontSize: 14,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                {showNewPwd ? '🙈' : '👁'}
-              </button>
-            </div>
-          </div>
-          <div style={{ marginBottom: 14 }}>
-            <label className="input-label">Parolni tasdiqlang</label>
-            <input
-              type="password"
-              className="input"
-              value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
-          {newPassword && confirmPassword && newPassword !== confirmPassword && (
-            <div style={{ fontSize: 12, color: 'var(--danger)', marginBottom: 10 }}>
-              ⚠️ Parollar mos kelmaydi
-            </div>
-          )}
-          <button
-            className="btn btn-primary btn-block"
-            onClick={savePassword}
-            disabled={passwordSaving || newPassword.length < 6 || newPassword !== confirmPassword}
-          >
-            {passwordSaving ? <div className="spinner"></div> : '🔑 Parolni yangilash'}
-          </button>
-        </div>
-      )}
-
       <button className="btn btn-ghost btn-block btn-lg" onClick={signOut} style={{ marginTop: 12, color: 'var(--danger)' }}>
         🚪 Chiqish
       </button>
@@ -340,17 +225,5 @@ function ProfileContent() {
         Smart Agro AI v1.0 · INHA University Tashkent
       </div>
     </div>
-  )
-}
-
-export default function ProfilePage() {
-  return (
-    <Suspense fallback={
-      <div className="page" style={{ textAlign: 'center', padding: 60 }}>
-        <div className="spinner-lg spinner" style={{ margin: '0 auto' }}></div>
-      </div>
-    }>
-      <ProfileContent />
-    </Suspense>
   )
 }

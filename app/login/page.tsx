@@ -16,32 +16,10 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
-  const [resetMode, setResetMode] = useState(false)
-  const [resetSent, setResetSent] = useState(false)
-  const [resetLoading, setResetLoading] = useState(false)
 
   useEffect(() => {
     setMounted(true)
   }, [])
-
-  const handleReset = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email.trim()) {
-      setError('Email kiriting')
-      return
-    }
-    setResetLoading(true)
-    setError(null)
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/auth/callback?type=recovery`,
-    })
-    setResetLoading(false)
-    if (err) {
-      setError(err.message)
-    } else {
-      setResetSent(true)
-    }
-  }
 
   // 3D tilt effect — sichqoncha harakatiga reaksiya
   const handleMouseMove = (e: React.MouseEvent) => {
@@ -75,118 +53,17 @@ export default function LoginPage() {
     if (err) {
       setError(err.message.includes('Invalid') ? "Email yoki parol noto'g'ri" : err.message)
       setLoading(false)
+      // Shake animation
+      if (cardRef.current) {
+        cardRef.current.style.animation = 'none'
+        setTimeout(() => {
+          if (cardRef.current) cardRef.current.style.animation = ''
+        }, 10)
+      }
     } else {
       router.push('/')
       router.refresh()
     }
-  }
-
-  // Password reset success screen
-  if (resetSent) {
-    return (
-      <div className="auth-bg">
-        <div className="auth-blob-1"></div>
-        <div className="auth-blob-2"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="auth-card" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 64, marginBottom: 16, animation: 'floaty 3s ease-in-out infinite' }}>📬</div>
-          <h1 style={{ fontFamily: 'var(--serif)', fontSize: 24, fontWeight: 700, color: 'var(--soil)', marginBottom: 10, letterSpacing: '-0.5px' }}>
-            Xat yuborildi!
-          </h1>
-          <p style={{ fontSize: 14, color: '#7a6850', lineHeight: 1.6, marginBottom: 20 }}>
-            <b style={{ color: 'var(--leaf)' }}>{email}</b> manziliga parolni tiklash havolasi yuborildi.
-          </p>
-          <div className="alert alert-info" style={{ textAlign: 'left', marginBottom: 20 }}>
-            <div className="alert-icon">💡</div>
-            <div style={{ flex: 1 }}>
-              <div className="alert-title">Xatni topa olmadingizmi?</div>
-              <div className="alert-text">Spam papkasini tekshiring yoki 2 daqiqa kuting</div>
-            </div>
-          </div>
-          <button className="btn btn-primary btn-block btn-lg" onClick={() => { setResetSent(false); setResetMode(false) }}>
-            Kirish sahifasiga qaytish →
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  // Password reset form
-  if (resetMode) {
-    return (
-      <div className="auth-bg">
-        <div className="auth-blob-1"></div>
-        <div className="auth-blob-2"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div
-          ref={cardRef}
-          className="auth-card"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          style={{ transition: 'transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)' }}
-        >
-          <div className="auth-logo">
-            <div className="auth-logo-icon">🔑</div>
-            <div className="auth-logo-text">Parolni <span>tiklash</span></div>
-          </div>
-          <div className="auth-sub">Email manzilingizga tiklash havolasi yuboriladi</div>
-
-          <form onSubmit={handleReset}>
-            <div style={{ marginBottom: 16 }}>
-              <label className="input-label">Email</label>
-              <input
-                type="email"
-                className="input"
-                placeholder="sizning@email.uz"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-                disabled={resetLoading}
-              />
-            </div>
-
-            {error && (
-              <div className="alert alert-danger" style={{ marginBottom: 14 }}>
-                <div className="alert-icon">⚠️</div>
-                <div style={{ flex: 1 }}>
-                  <div className="alert-title">Xatolik</div>
-                  <div className="alert-text">{error}</div>
-                </div>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="btn btn-primary btn-block btn-lg"
-              disabled={resetLoading || !email}
-              style={{ marginBottom: 14 }}
-            >
-              {resetLoading ? (
-                <><div className="spinner"></div> Yuborilmoqda...</>
-              ) : (
-                <>Havolani yuborish <span style={{ fontSize: 16 }}>→</span></>
-              )}
-            </button>
-          </form>
-
-          <button
-            className="btn btn-ghost btn-block"
-            onClick={() => { setResetMode(false); setError(null) }}
-          >
-            ← Kirish sahifasiga qaytish
-          </button>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -308,22 +185,9 @@ export default function LoginPage() {
           </button>
 
           <div style={{ textAlign: 'center', fontSize: 13, color: '#7a6850' }}>
-            <button
-              type="button"
-              onClick={() => { setResetMode(true); setError(null) }}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--leaf)',
-                fontWeight: 500,
-                cursor: 'pointer',
-                fontSize: 13,
-                fontFamily: 'var(--sans)',
-                padding: 0,
-              }}
-            >
+            <a href="#" style={{ color: 'var(--leaf)', fontWeight: 500 }}>
               Parolni unutdingizmi?
-            </button>
+            </a>
           </div>
         </form>
 
