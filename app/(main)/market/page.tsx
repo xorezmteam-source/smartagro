@@ -117,54 +117,31 @@ function openTelegramBot(listing: Listing) {
 }
 
 // Product image component with fallback
-// Real product photos from Unsplash
-const PRODUCT_PHOTOS: Record<string, string> = {
-  '🍅': 'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=400&q=80',
-  '🥒': 'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=400&q=80',
-  '🍇': 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=400&q=80',
-  '🍈': 'https://images.unsplash.com/photo-1571575173700-afb9492e6a50?w=400&q=80',
-  '🍉': 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80',
-  '🥬': 'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=400&q=80',
-  '🥕': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400&q=80',
-  '🧅': 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=400&q=80',
-  '🌾': 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&q=80',
-  '🥔': 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80',
-  '🍑': 'https://images.unsplash.com/photo-1595743825637-cdafc8ad4173?w=400&q=80',
-  '🍓': 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&q=80',
-  '☁️': 'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?w=400&q=80',
-  '🌽': 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&q=80',
-  '🍎': 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&q=80',
-  '🍐': 'https://images.unsplash.com/photo-1514756331096-242fdeb70d4a?w=400&q=80',
-  '🧄': 'https://images.unsplash.com/photo-1615478503562-ec2d8aa0e24e?w=400&q=80',
-  '🫑': 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=400&q=80',
-  '🍆': 'https://images.unsplash.com/photo-1615484477778-ca3b77940c25?w=400&q=80',
-  '🥦': 'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=400&q=80',
-  '🍒': 'https://images.unsplash.com/photo-1528821128474-27f963b062bf?w=400&q=80',
-  '🍋': 'https://images.unsplash.com/photo-1582287014914-1db2e873b4b3?w=400&q=80',
-  '🥭': 'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&q=80',
-  '🌻': 'https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=400&q=80',
-  '🍯': 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&q=80',
+const PRODUCT_GRADIENTS: Record<string, string> = {
+  '🍅': 'linear-gradient(135deg, #fee2e2, #fca5a5)',
+  '🥒': 'linear-gradient(135deg, #d1fae5, #6ee7b7)',
+  '🍇': 'linear-gradient(135deg, #ede9fe, #c4b5fd)',
+  '🍈': 'linear-gradient(135deg, #fef9c3, #fde047)',
+  '🍉': 'linear-gradient(135deg, #fce7f3, #f9a8d4)',
+  '🥬': 'linear-gradient(135deg, #dcfce7, #4ade80)',
+  '🥕': 'linear-gradient(135deg, #ffedd5, #fb923c)',
+  '🧅': 'linear-gradient(135deg, #fef3c7, #fbbf24)',
+  '🌾': 'linear-gradient(135deg, #fefce8, #ca8a04)',
+  '🥔': 'linear-gradient(135deg, #fef3c7, #d4a373)',
+  '🍑': 'linear-gradient(135deg, #ffe4e6, #fb7185)',
+  '🍓': 'linear-gradient(135deg, #fee2e2, #ef4444)',
+  '☁️': 'linear-gradient(135deg, #f0f9ff, #7dd3fc)',
+  '🌽': 'linear-gradient(135deg, #fefce8, #eab308)',
+  '🍎': 'linear-gradient(135deg, #fee2e2, #dc2626)',
+  '🍐': 'linear-gradient(135deg, #f7fee7, #65a30d)',
 }
 
-const PRODUCT_FALLBACK = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80'
-
-function ProductImage({ emoji, badge, name }: { emoji: string; badge?: string | null; name?: string }) {
-  const photo = PRODUCT_PHOTOS[emoji] || PRODUCT_FALLBACK
+function ProductImage({ emoji, badge }: { emoji: string; badge?: string | null }) {
+  const gradient = PRODUCT_GRADIENTS[emoji] || 'linear-gradient(135deg, #f0fdf4, #86efac)'
   return (
-    <div className="prod-img" style={{ position: 'relative', overflow: 'hidden' }}>
-      <img
-        src={photo}
-        alt={name || emoji}
-        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 0.6s cubic-bezier(0.2,0.7,0.2,1)' }}
-        onError={e => { (e.target as HTMLImageElement).src = PRODUCT_FALLBACK }}
-      />
-      {/* subtle gradient overlay */}
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: 'linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.18) 100%)',
-        pointerEvents: 'none',
-      }} />
-      {badge && <div className="prod-badge shimmer-badge">{badge}</div>}
+    <div className="prod-img" style={{ background: gradient, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+      <span style={{ fontSize: 52, filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.12))', animation: 'floaty 3s ease-in-out infinite' }}>{emoji}</span>
+      {badge && <div className="prod-badge">{badge}</div>}
     </div>
   )
 }
@@ -284,32 +261,7 @@ export default function MarketPage() {
 
   return (
     <div className="page">
-      {/* Hero — real fresh market photo */}
-      <div style={{
-        borderRadius: 20, overflow: 'hidden', marginTop: 18, marginBottom: 0,
-        position: 'relative', height: 150, animation: 'slideUpStrong 0.5s both',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
-      }}>
-        <img
-          src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1400&q=90"
-          alt="Fresh produce market"
-          style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 55%', transition:'transform 0.8s ease' }}
-        />
-        <div style={{ position:'absolute', inset:0, background:'linear-gradient(135deg,rgba(5,20,5,0.82) 0%,rgba(10,40,10,0.55) 60%,rgba(20,60,10,0.35) 100%)' }} />
-        <div style={{ position:'absolute', inset:0, padding:'20px 20px', display:'flex', flexDirection:'column', justifyContent:'flex-end' }}>
-          <div style={{ fontFamily:'var(--mono)', fontSize:9.5, letterSpacing:2, color:'var(--sprout)', textTransform:'uppercase', marginBottom:5 }}>
-            🛒 Fermer bozori
-          </div>
-          <div style={{ fontFamily:'var(--serif)', fontSize:22, fontWeight:700, color:'#fff', letterSpacing:'-0.4px', lineHeight:1.1 }}>
-            Toza mahsulot — <em style={{ color:'var(--sprout)', fontWeight:500 }}>to'g'ridan-to'g'ri</em>
-          </div>
-          <div style={{ fontFamily:'var(--mono)', fontSize:9.5, letterSpacing:1, color:'rgba(245,240,232,0.5)', marginTop:5, textTransform:'uppercase' }}>
-            Vositachisiz · Telegram orqali · 50+ mahsulot
-          </div>
-        </div>
-      </div>
-
-      <div className="market-tabs" style={{ marginTop: 14 }}>
+      <div className="market-tabs" style={{ marginTop: 18 }}>
         <button className={'mt-tab' + (tab === 'buy' ? ' active' : '')} onClick={() => setTab('buy')}>🛒 Bozor</button>
         <button className={'mt-tab' + (tab === 'sell' ? ' active' : '')} onClick={() => setTab('sell')}>💰 Sotish</button>
         <button className={'mt-tab' + (tab === 'prices' ? ' active' : '')} onClick={() => setTab('prices')}>📊 Narxlar</button>
@@ -364,7 +316,7 @@ export default function MarketPage() {
               const dist = getDistance(l)
               return (
                 <div key={l.id} className="prod-card">
-                  <ProductImage emoji={l.emoji || '🌾'} badge={l.badge} name={l.product_name} />
+                  <ProductImage emoji={l.emoji || '🌾'} badge={l.badge} />
                   <div className="prod-info">
                     <div className="prod-name">{l.product_name}</div>
 
@@ -573,7 +525,7 @@ export default function MarketPage() {
           <div className="prod-grid" style={{ marginTop: 10 }}>
             {myListings.map(l => (
               <div key={l.id} className="prod-card">
-                <ProductImage emoji={l.emoji || '🌾'} badge={l.badge} name={l.product_name} />
+                <ProductImage emoji={l.emoji || '🌾'} badge={l.badge} />
                 <div className="prod-info">
                   <div className="prod-name">{l.product_name}</div>
                   {l.location && <div style={{ fontSize: 11, color: '#7a6850', marginBottom: 4 }}>📍 {l.location}</div>}
