@@ -146,7 +146,36 @@ export default function CommunityPage() {
 
   return (
     <div className="page">
-      <div className="market-tabs" style={{ marginTop: 18 }}>
+      {/* Hero */}
+      <div style={{
+        borderRadius: 20,
+        overflow: 'hidden',
+        marginTop: 18,
+        marginBottom: 0,
+        position: 'relative',
+        height: 120,
+        animation: 'slideUpStrong 0.5s both',
+      }}>
+        <img
+          src="https://images.unsplash.com/photo-1586771107445-d3ca888129ff?w=1400&q=90"
+          alt="Community"
+          style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 60%' }}
+        />
+        <div style={{
+          position:'absolute', inset:0,
+          background:'linear-gradient(135deg, rgba(5,15,5,0.88) 0%, rgba(15,40,10,0.7) 100%)',
+        }} />
+        <div style={{ position:'absolute', inset:0, padding:'16px 20px', display:'flex', flexDirection:'column', justifyContent:'center' }}>
+          <div style={{ fontFamily:'var(--serif)', fontSize:20, fontWeight:700, color:'#fff', letterSpacing:'-0.4px' }}>
+            Fermerlar <em style={{ color:'var(--sprout)', fontWeight:500 }}>hamjamiyati</em>
+          </div>
+          <div style={{ fontFamily:'var(--mono)', fontSize:9.5, letterSpacing:1.5, color:'rgba(245,240,232,0.5)', marginTop:4, textTransform:'uppercase' }}>
+            Real-vaqt xarita · Birga sotib olish
+          </div>
+        </div>
+      </div>
+
+      <div className="market-tabs" style={{ marginTop: 14 }}>
         <button className={'mt-tab' + (tab === 'pests' ? ' active' : '')} onClick={() => setTab('pests')}>
           🐛 Zararkunandalar
         </button>
