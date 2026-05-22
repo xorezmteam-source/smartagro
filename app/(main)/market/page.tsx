@@ -116,31 +116,86 @@ function openTelegramBot(listing: Listing) {
   window.open(tgUrl, '_blank')
 }
 
-// Product image component with fallback
-const PRODUCT_GRADIENTS: Record<string, string> = {
-  '🍅': 'linear-gradient(135deg, #fee2e2, #fca5a5)',
-  '🥒': 'linear-gradient(135deg, #d1fae5, #6ee7b7)',
-  '🍇': 'linear-gradient(135deg, #ede9fe, #c4b5fd)',
-  '🍈': 'linear-gradient(135deg, #fef9c3, #fde047)',
-  '🍉': 'linear-gradient(135deg, #fce7f3, #f9a8d4)',
-  '🥬': 'linear-gradient(135deg, #dcfce7, #4ade80)',
-  '🥕': 'linear-gradient(135deg, #ffedd5, #fb923c)',
-  '🧅': 'linear-gradient(135deg, #fef3c7, #fbbf24)',
-  '🌾': 'linear-gradient(135deg, #fefce8, #ca8a04)',
-  '🥔': 'linear-gradient(135deg, #fef3c7, #d4a373)',
-  '🍑': 'linear-gradient(135deg, #ffe4e6, #fb7185)',
-  '🍓': 'linear-gradient(135deg, #fee2e2, #ef4444)',
-  '☁️': 'linear-gradient(135deg, #f0f9ff, #7dd3fc)',
-  '🌽': 'linear-gradient(135deg, #fefce8, #eab308)',
-  '🍎': 'linear-gradient(135deg, #fee2e2, #dc2626)',
-  '🍐': 'linear-gradient(135deg, #f7fee7, #65a30d)',
+// Real Unsplash product images
+const PRODUCT_IMGS: Record<string, { url: string; fallback: string }> = {
+  '🍅': { url: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&h=300&fit=crop', fallback: '#fee2e2' },
+  '🥒': { url: 'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=400&h=300&fit=crop', fallback: '#d1fae5' },
+  '🍇': { url: 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=400&h=300&fit=crop', fallback: '#ede9fe' },
+  '🍈': { url: 'https://images.unsplash.com/photo-1571575173700-afb9492e6a50?w=400&h=300&fit=crop', fallback: '#fef9c3' },
+  '🍉': { url: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400&h=300&fit=crop', fallback: '#fce7f3' },
+  '🥬': { url: 'https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?w=400&h=300&fit=crop', fallback: '#dcfce7' },
+  '🥕': { url: 'https://images.unsplash.com/photo-1582515073490-39981397c445?w=400&h=300&fit=crop', fallback: '#ffedd5' },
+  '🧅': { url: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=400&h=300&fit=crop', fallback: '#fef3c7' },
+  '🧄': { url: 'https://images.unsplash.com/photo-1501420193594-5b8bd99e2e41?w=400&h=300&fit=crop', fallback: '#f5f5f4' },
+  '🌾': { url: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop', fallback: '#fefce8' },
+  '🥔': { url: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&h=300&fit=crop', fallback: '#fef3c7' },
+  '🍑': { url: 'https://images.unsplash.com/photo-1629828874514-c91be62b13c1?w=400&h=300&fit=crop', fallback: '#ffe4e6' },
+  '🍓': { url: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&h=300&fit=crop', fallback: '#fee2e2' },
+  '☁️': { url: 'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?w=400&h=300&fit=crop', fallback: '#f0f9ff' },
+  '🌽': { url: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&h=300&fit=crop', fallback: '#fefce8' },
+  '🍎': { url: 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=300&fit=crop', fallback: '#fee2e2' },
+  '🍐': { url: 'https://images.unsplash.com/photo-1514756331096-242fdeb70d4a?w=400&h=300&fit=crop', fallback: '#f7fee7' },
+  '🍊': { url: 'https://images.unsplash.com/photo-1582979512210-99b6a53386f9?w=400&h=300&fit=crop', fallback: '#fff7ed' },
+  '🍋': { url: 'https://images.unsplash.com/photo-1590502593747-42a996133562?w=400&h=300&fit=crop', fallback: '#fefce8' },
+  '🍒': { url: 'https://images.unsplash.com/photo-1528821128474-27f963b062bf?w=400&h=300&fit=crop', fallback: '#fee2e2' },
+  '🫐': { url: 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=400&h=300&fit=crop', fallback: '#ede9fe' },
+  '🥝': { url: 'https://images.unsplash.com/photo-1618897996318-5a901fa696ca?w=400&h=300&fit=crop', fallback: '#dcfce7' },
+  '🥭': { url: 'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&h=300&fit=crop', fallback: '#fff7ed' },
+  '🫛': { url: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=400&h=300&fit=crop', fallback: '#dcfce7' },
+  '🫘': { url: 'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=400&h=300&fit=crop', fallback: '#fef3c7' },
+  '🥦': { url: 'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=400&h=300&fit=crop', fallback: '#dcfce7' },
+  '🍆': { url: 'https://images.unsplash.com/photo-1590868309235-ea34bed7bd7f?w=400&h=300&fit=crop', fallback: '#f5f3ff' },
+  '🫑': { url: 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=400&h=300&fit=crop', fallback: '#dcfce7' },
+  '🌶️': { url: 'https://images.unsplash.com/photo-1583119022894-919a68a3d0e3?w=400&h=300&fit=crop', fallback: '#fee2e2' },
+  '🥜': { url: 'https://images.unsplash.com/photo-1567892737950-30c4db37cd89?w=400&h=300&fit=crop', fallback: '#fef3c7' },
+  '🍄': { url: 'https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=400&h=300&fit=crop', fallback: '#fef3c7' },
+  '🥚': { url: 'https://images.unsplash.com/photo-1518569656558-1f25e69d2049?w=400&h=300&fit=crop', fallback: '#fef9c3' },
+  '🍯': { url: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=400&h=300&fit=crop', fallback: '#fef3c7' },
+  '🥛': { url: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&h=300&fit=crop', fallback: '#f0f9ff' },
+  '🌻': { url: 'https://images.unsplash.com/photo-1566842600175-97dca489844f?w=400&h=300&fit=crop', fallback: '#fefce8' },
+  '🫚': { url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&h=300&fit=crop', fallback: '#fef9c3' },
 }
 
 function ProductImage({ emoji, badge }: { emoji: string; badge?: string | null }) {
-  const gradient = PRODUCT_GRADIENTS[emoji] || 'linear-gradient(135deg, #f0fdf4, #86efac)'
+  const [errored, setErrored] = useState(false)
+  const img = PRODUCT_IMGS[emoji] || PRODUCT_IMGS['🌾']
+
   return (
-    <div className="prod-img" style={{ background: gradient, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-      <span style={{ fontSize: 52, filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.12))', animation: 'floaty 3s ease-in-out infinite' }}>{emoji}</span>
+    <div
+      className="prod-img"
+      style={{
+        position: 'relative',
+        overflow: 'hidden',
+        background: errored
+          ? `linear-gradient(135deg, ${img.fallback}, ${img.fallback}dd)`
+          : undefined,
+      }}
+    >
+      {!errored ? (
+        <img
+          src={img.url}
+          alt={emoji}
+          onError={() => setErrored(true)}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+            transition: 'transform 0.5s ease',
+          }}
+        />
+      ) : (
+        <div style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: `linear-gradient(135deg, ${img.fallback}, ${img.fallback}99)`,
+        }}>
+          <span style={{ fontSize: 52, filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.12))' }}>{emoji}</span>
+        </div>
+      )}
       {badge && <div className="prod-badge">{badge}</div>}
     </div>
   )
