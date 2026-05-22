@@ -145,49 +145,46 @@ export default function AgronomPage() {
 
   return (
     <div className="page">
-      {/* Editorial header */}
+      {/* Hero header with real farm photo */}
       <div style={{
-        background: 'linear-gradient(135deg, var(--soil) 0%, var(--earth) 100%)',
         borderRadius: 20,
-        padding: '18px 20px',
-        color: 'var(--cream)',
+        overflow: 'hidden',
         marginTop: 16,
         marginBottom: 4,
         position: 'relative',
-        overflow: 'hidden',
-        boxShadow: '0 8px 28px rgba(26,18,8,0.15)',
+        height: 140,
+        animation: 'slideUpStrong 0.5s both',
       }}>
+        <img
+          src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1200&q=90"
+          alt="Agronom"
+          style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 35%' }}
+        />
         <div style={{
-          position: 'absolute',
-          top: -20, right: -20,
-          width: 120, height: 120,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(134,239,172,0.25) 0%, transparent 60%)',
-          filter: 'blur(20px)',
-          animation: 'floaty 5s ease-in-out infinite',
-        }}></div>
-        <div style={{
-          fontFamily: 'var(--serif)',
-          fontSize: 22,
-          fontWeight: 700,
-          letterSpacing: '-0.5px',
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-        }}>
-          <span style={{ fontSize: 24 }}>🌱</span>
-          AI <span style={{ fontStyle: 'italic', color: 'var(--sprout)', fontWeight: 500 }}>Agronom</span>
-        </div>
-        <div style={{
-          fontFamily: 'var(--serif)',
-          fontStyle: 'italic',
-          fontSize: 13,
-          color: 'rgba(245,240,232,0.7)',
-          marginTop: 2,
-          position: 'relative',
-        }}>
-          O'zbek tilida — kasallik, sug'orish, o'g'it haqida so'rang
+          position:'absolute', inset:0,
+          background:'linear-gradient(135deg, rgba(5,15,5,0.9) 0%, rgba(10,30,10,0.75) 60%, rgba(20,60,15,0.6) 100%)',
+        }} />
+        <div style={{ position:'absolute', inset:0, padding:'18px 20px', display:'flex', flexDirection:'column', justifyContent:'center' }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+            <div style={{
+              width:40, height:40, borderRadius:12,
+              background:'linear-gradient(135deg,rgba(134,239,172,0.2),rgba(45,106,47,0.3))',
+              border:'1px solid rgba(134,239,172,0.3)',
+              display:'flex', alignItems:'center', justifyContent:'center', fontSize:20,
+              boxShadow:'0 4px 16px rgba(45,106,47,0.3)',
+            }}>🌱</div>
+            <div>
+              <div style={{ fontFamily:'var(--serif)', fontSize:22, fontWeight:700, color:'#fff', letterSpacing:'-0.5px', lineHeight:1 }}>
+                AI <span style={{ fontStyle:'italic', color:'var(--sprout)', fontWeight:500 }}>Agronom</span>
+              </div>
+              <div style={{ fontFamily:'var(--mono)', fontSize:9.5, letterSpacing:1.5, color:'rgba(245,240,232,0.5)', marginTop:3, textTransform:'uppercase' }}>
+                24/7 · O'zbek tilida · Bepul
+              </div>
+            </div>
+          </div>
+          <div style={{ fontFamily:'var(--serif)', fontStyle:'italic', fontSize:12.5, color:'rgba(245,240,232,0.65)', marginTop:8 }}>
+            Kasallik, sug'orish, o'g'it, zararkunanda — hamma savolga javob
+          </div>
         </div>
       </div>
 
