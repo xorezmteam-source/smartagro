@@ -84,41 +84,43 @@ export default function ProfilePage() {
 
   return (
     <div className="page">
-      {/* Profile hero with real farm photo */}
-      <div className="profile-hero">
-        <img
-          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&q=90"
-          alt="Farm"
-          className="profile-hero-bg"
-        />
-        <div className="profile-hero-overlay" />
-        <div className="profile-hero-content">
-          <div style={{
-            width:70, height:70, borderRadius:'50%',
-            background:'linear-gradient(135deg, var(--leaf), var(--gold))',
-            display:'flex', alignItems:'center', justifyContent:'center',
-            fontSize:28, fontWeight:700, color:'#fff',
-            fontFamily:'var(--font-fraunces), serif',
-            boxShadow:'0 4px 20px rgba(0,0,0,0.3), 0 0 0 3px rgba(134,239,172,0.3)',
-            marginBottom:12,
-          }}>
-            {(profile.full_name || 'F').charAt(0).toUpperCase()}
-          </div>
-          <div style={{ fontFamily:'var(--font-fraunces), serif', fontSize:22, fontWeight:700, color:'#fff', letterSpacing:-0.3 }}>
-            {profile.full_name || 'Fermer'}
-          </div>
-          <div style={{ fontSize:12, color:'rgba(245,240,232,0.65)', marginTop:3 }}>
-            📍 {profile.location}
-          </div>
-          <div style={{
-            display:'inline-block', marginTop:10,
-            padding:'4px 12px', borderRadius:8,
-            background:'rgba(134,239,172,0.18)',
-            fontSize:11, fontWeight:600, color:'var(--sprout)',
-            letterSpacing:0.5, textTransform:'uppercase',
-          }}>
-            {profile.tier === 'premium' ? '⭐ Premium' : '🌱 Bepul tarif'}
-          </div>
+      <div style={{
+        background: 'linear-gradient(135deg, var(--soil), var(--earth) 60%, var(--leaf))',
+        borderRadius: 20,
+        padding: 24,
+        color: 'var(--cream)',
+        marginTop: 18,
+        marginBottom: 14,
+        textAlign: 'center',
+      }}>
+        <div style={{
+          width: 70, height: 70, borderRadius: '50%',
+          background: 'linear-gradient(135deg, var(--leaf), var(--gold))',
+          margin: '0 auto 12px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 28, fontWeight: 700, color: '#fff', fontFamily: 'var(--font-fraunces), serif',
+        }}>
+          {(profile.full_name || 'F').charAt(0).toUpperCase()}
+        </div>
+        <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 22, fontWeight: 700, letterSpacing: -0.3 }}>
+          {profile.full_name || 'Fermer'}
+        </div>
+        <div style={{ fontSize: 12, color: 'rgba(245,240,232,0.65)', marginTop: 3 }}>
+          📍 {profile.location}
+        </div>
+        <div style={{
+          display: 'inline-block',
+          marginTop: 10,
+          padding: '4px 12px',
+          borderRadius: 8,
+          background: 'rgba(134,239,172,0.18)',
+          fontSize: 11,
+          fontWeight: 600,
+          color: 'var(--sprout)',
+          letterSpacing: 0.5,
+          textTransform: 'uppercase',
+        }}>
+          {profile.tier === 'premium' ? '⭐ Premium' : '🌱 Bepul tarif'}
         </div>
       </div>
 
