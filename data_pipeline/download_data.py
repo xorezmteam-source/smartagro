@@ -16,6 +16,7 @@ Hammasi ./data/ ichiga tushadi. Byudjet: 10 GB.
 import argparse
 import csv
 import io
+import os
 import shutil
 import subprocess
 import sys
@@ -27,7 +28,18 @@ from pathlib import Path
 
 import requests
 
-ROOT = Path(__file__).parent / "data"
+
+def _default_root() -> Path:
+    env_dir = os.getenv("SMARTAGRO_DATA_DIR")
+    if env_dir:
+        return Path(env_dir)
+    d_drive = Path("/mnt/d") if Path("/mnt/d").exists() else Path("D:/") if Path("D:/").exists() else None
+    if d_drive is not None:
+        return d_drive / "smartagro_data"
+    return Path(__file__).parent / "data"
+
+
+ROOT = _default_root()
 LIMIT_GB = 10.0
 
 # Xorazm viloyati dala nuqtalari (shahar markazidan tashqari — SoilGrids bo'sh qaytarmasligi uchun)
@@ -300,9 +312,14 @@ def cmd_all(args):
 
 
 def main():
+    global ROOT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["status", "weather", "nasa", "soil", "fao", "images", "all"])
+    ap.add_argument("--dir", default="", help="Saqlash papkasi (default: D:/smartagro_data agar D disk bo'lsa)")
     a = ap.parse_args()
+    if a.dir:
+        ROOT = Path(a.dir)
+    print(f"[storage] Data papkasi: {ROOT}")
     ROOT.mkdir(parents=True, exist_ok=True)
     {
         "status": cmd_status,
