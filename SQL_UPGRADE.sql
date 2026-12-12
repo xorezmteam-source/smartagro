@@ -117,3 +117,148 @@ create table if not exists sensor_readings (
 alter table sensor_readings enable row level security;
 create policy "Public read sensors" on sensor_readings for select using (true);
 create policy "Anyone insert sensors" on sensor_readings for insert with check (true);
+
+-- ====== 6. SQL RAG: AGRO KNOWLEDGE BASE (FULL-TEXT SEARCH) ======
+create table if not exists agro_knowledge (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  category text not null, -- disease | crop | soil | pesticide | calendar
+  crop text,
+  region text,
+  title_uz text not null,
+  scientific_name text,
+  summary_uz text not null,
+  treatments_json jsonb default '[]'::jsonb,
+  source_name text not null, -- GBIF | SoilGrids | Wikipedia | FAO | CABI | Local
+  source_url text,
+  verified_by text default 'open-source-pipeline',
+  created_at timestamptz default now(),
+  search_tsv tsvector generated always as (
+    to_tsvector('simple',
+      coalesce(title_uz, '') || ' ' ||
+      coalesce(crop, '') || ' ' ||
+      coalesce(region, '') || ' ' ||
+      coalesce(scientific_name, '') || ' ' ||
+      coalesce(summary_uz, '')
+    )
+  ) stored
+);
+
+create index if not exists idx_agro_knowledge_tsv on agro_knowledge using gin(search_tsv);
+create index if not exists idx_agro_knowledge_crop on agro_knowledge(crop);
+create index if not exists idx_agro_knowledge_region on agro_knowledge(region);
+
+alter table agro_knowledge enable row level security;
+drop policy if exists "Public read agro knowledge" on agro_knowledge;
+create policy "Public read agro knowledge" on agro_knowledge for select using (true);
+
+-- ====== 7. O'ZBEKISTON PREPARATLAR REYESTRI ======
+create table if not exists pesticide_registry (
+  id uuid primary key default gen_random_uuid(),
+  name text unique not null,
+  active_ingredient text not null,
+  ptype text not null, -- chemical | biological | organic
+  target_pests text[] default '{}',
+  crops text[] default '{}',
+  dose_per_liter text,
+  dose_per_hectare text,
+  waiting_days integer default 7, -- hosil yig'ishdan oldingi kutish muddati (PHI)
+  notes_uz text,
+  created_at timestamptz default now()
+);
+
+alter table pesticide_registry enable row level security;
+drop policy if exists "Public read pesticides" on pesticide_registry;
+create policy "Public read pesticides" on pesticide_registry for select using (true);
+
+-- ====== 8. HUDUDIY TUPROQ PROFILLARI (ISRIC SoilGrids) ======
+create table if not exists soil_profiles (
+  region text primary key,
+  lat double precision not null,
+  lng double precision not null,
+  ph_water double precision,
+  clay_pct double precision,
+  sand_pct double precision,
+  organic_carbon_g_kg double precision,
+  salinity_risk text default 'moderate',
+  source_name text default 'ISRIC SoilGrids v2.0',
+  updated_at timestamptz default now()
+);
+
+alter table soil_profiles enable row level security;
+drop policy if exists "Public read soil profiles" on soil_profiles;
+create policy "Public read soil profiles" on soil_profiles for select using (true);
+
+-- ====== 9. AI TRENING DATASET JADVALI (Fine-tuning / Audit) ======
+create table if not exists training_samples (
+  id uuid primary key default gen_random_uuid(),
+  sample_hash text unique not null,
+  topic text not null,
+  instruction text not null,
+  input_context text default '',
+  output_uz text not null,
+  source_name text not null,
+  quality_score numeric(3,2) default 0.90,
+  verified_by text default 'rule+open-api', -- claude | ollama | rule+open-api
+  created_at timestamptz default now()
+);
+
+alter table training_samples enable row level security;
+drop policy if exists "Public read training samples" on training_samples;
+create policy "Public read training samples" on training_samples for select using (true);
+
+-- ====== 10. SQL RAG QIDIRUV FUNKSIYASI ======
+create or replace function search_agro_knowledge(
+  query_text text,
+  crop_filter text default null,
+  max_rows integer default 5
+)
+returns table (
+  slug text,
+  category text,
+  crop text,
+  region text,
+  title_uz text,
+  scientific_name text,
+  summary_uz text,
+  treatments_json jsonb,
+  source_name text,
+  rank real
+) as $$
+begin
+  return query
+  select
+    k.slug,
+    k.category,
+    k.crop,
+    k.region,
+    k.title_uz,
+    k.scientific_name,
+    k.summary_uz,
+    k.treatments_json,
+    k.source_name,
+    ts_rank(k.search_tsv, plainto_tsquery('simple', coalesce(query_text, ''))) as rank
+  from agro_knowledge k
+  where (crop_filter is null or crop_filter = '' or lower(coalesce(k.crop, '')) = lower(crop_filter))
+    and (
+      coalesce(trim(query_text), '') = ''
+      or k.search_tsv @@ plainto_tsquery('simple', query_text)
+      or k.title_uz ilike '%' || query_text || '%'
+      or k.summary_uz ilike '%' || query_text || '%'
+    )
+  order by rank desc, k.created_at desc
+  limit greatest(1, least(max_rows, 25));
+end;
+$$ language plpgsql stable;
+
+-- ====== 11. EPIDEMIYA RADARI STATISTIKA VIEW ======
+create or replace view regional_outbreak_summary as
+select
+  region,
+  count(*) as total_reports,
+  count(*) filter (where severity = 'high') as high_severity_reports,
+  max(created_at) as last_report_at
+from pest_reports
+where created_at >= now() - interval '14 days'
+group by region
+order by total_reports desc;

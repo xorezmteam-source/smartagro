@@ -3,8 +3,7 @@ import { ROTATION_DB, FALLBACK_DISEASES } from './constants'
 import { XORAZM_CALENDAR } from './agro-features'
 
 // ============================================================
-// SMART AGRO AI — LOCAL KNOWLEDGE & OLLAMA FALLBACK ENGINE
-// Claude API kaliti yo'q yoki limit tugaganda ham ishonchli ishlaydi
+// SMART AGRO AI — LOCAL KNOWLEDGE, SQL RAG & OLLAMA FALLBACK
 // ============================================================
 
 export function searchDiseases(query: string, crop?: string): Disease[] {
@@ -32,9 +31,10 @@ export function searchDiseases(query: string, crop?: string): Disease[] {
 
 export async function generateFallbackAgronomReply(
   question: string,
-  location?: string
+  location?: string,
+  ragFacts?: string
 ): Promise<string> {
-  // 1. Agar OLLAMA_API_BASE sozlangan bo'lsa, lokal LLM dan javob olishga urinib ko'ramiz
+  // 1. Agar OLLAMA_API_BASE sozlangan bo'lsa, lokal LLM + RAG dan javob olish
   const ollamaBase = process.env.OLLAMA_API_BASE
   if (ollamaBase) {
     try {
@@ -48,7 +48,8 @@ export async function generateFallbackAgronomReply(
             {
               role: 'system',
               content:
-                "Siz Smart Agro AI — O'zbekiston fermerlari uchun agronomsiz. Faqat oddiy o'zbekcha matnda 3-4 qisqa jumla bilan aniq dori va doza tavsiya bering.",
+                "Siz Smart Agro AI — O'zbekiston fermerlari uchun agronomsiz. Faqat oddiy o'zbekcha matnda 3-4 qisqa jumla bilan aniq dori va doza tavsiya bering." +
+                (ragFacts ? `\n\nBilim bazasi:\n${ragFacts}` : ''),
             },
             { role: 'user', content: question },
           ],
@@ -60,43 +61,42 @@ export async function generateFallbackAgronomReply(
         if (reply) return reply
       }
     } catch {
-      // Lokal qoidaviy bazaga o'tamiz
+      // Qoidaviy bazaga o'tamiz
     }
   }
 
   const q = question.toLowerCase()
 
-  // 2. Xorazm / sho'rlanish savollari
   if (q.includes('xorazm') || q.includes("sho'r") || q.includes('sholi') || q.includes('tuz')) {
     const sholi = XORAZM_CALENDAR[0]
     const leach = XORAZM_CALENDAR[3]
     return `${location && location.toLowerCase().includes('xorazm') ? 'Xorazm hududi uchun: ' : ''}${leach.tip}\n\n${sholi.crop} bo'yicha: ${sholi.tip}`
   }
 
-  // 3. Sug'orish savollari
   if (q.includes("sug'or") || q.includes('suv')) {
     return "Sug'orishni ertalab 06:00-08:00 yoki kechqurun 18:00-20:00 da o'tkazing — kunduzi suvning 35% gacha qismi bug'lanib ketadi. Tomchilatib sug'orish 40% suv tejaydi; aniq norma uchun Bosh sahifadagi 'Suv' kalkulyatoridan foydalaning."
   }
 
-  // 4. O'g'it / NPK savollari
   if (q.includes("o'g'it") || q.includes('azot') || q.includes('karbamid') || q.includes('sariq')) {
     return "Pastki barglar sarg'ayishi ko'pincha azot yetishmovchiligidan bo'ladi — **Karbamid** 20 g/litr suv bilan ildizdan yoki 10 g/litr bilan bargdan oziqlantiring. Agar barg tomirlari yashil qolib atrofi sarg'aysa, temir xelat yoki **FeSO4** 5 g/litr purkang."
   }
 
-  // 5. Almashlab ekish
   for (const [crop, info] of Object.entries(ROTATION_DB)) {
     if (q.includes(crop)) {
       return `${crop.charAt(0).toUpperCase() + crop.slice(1)} dan keyin **${info.next}** ekish tavsiya etiladi. ${info.reason}`
     }
   }
 
-  // 6. Kasalliklar bazasidan moslash
   const matches = searchDiseases(question)
   if (matches.length > 0) {
     const d = matches[0]
     const t = d.treatments[0]
     const t2 = d.treatments[1]
     return `Belgilar **${d.name_uz}** (${d.name_lat}) ga o'xshaydi. Darhol **${t.name}** (${t.dose}, ${t.frequency}) qo'llang${t2 ? ` yoki muqobil sifatida **${t2.name}** (${t2.dose})` : ''}.\n\nOldini olish uchun: ${d.prevention[0]}. Aniqroq natija uchun Tashxis bo'limiga barg rasmini yuklang.`
+  }
+
+  if (ragFacts) {
+    return ragFacts.split('\n')[0]
   }
 
   return "Savolingiz bo'yicha aniqroq tavsiya berishim uchun ekin turini (pomidor, paxta, bug'doy, sholi, qovun) va bargdagi belgilarni yozing. Shuningdek Tashxis bo'limida rasm yuklab AI tekshiruvidan o'tkazishingiz mumkin."

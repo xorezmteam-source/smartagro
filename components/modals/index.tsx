@@ -8,6 +8,7 @@ import {
   calculateNPK,
   WeatherSnapshot,
 } from '@/lib/agro-features'
+import { getAllSoilProfiles } from '@/lib/knowledge-rag'
 
 export function Modal({
   onClose,
@@ -168,13 +169,43 @@ export function FertilizerModal({ onClose }: { onClose: () => void }) {
 }
 
 export function XorazmModal({ onClose }: { onClose: () => void }) {
+  const soils = getAllSoilProfiles()
+  const [region, setRegion] = useState('Xorazm')
+  const activeSoil = soils.find((s) => s.region === region) || soils[0]
   const [ec, setEc] = useState(4.2)
   const [area, setArea] = useState(1)
   const [soil, setSoil] = useState<'sandy' | 'loamy' | 'clay'>('loamy')
   const leach = calculateSalinityLeaching(ec, area, soil)
 
   return (
-    <Modal onClose={onClose} title="🏜️ Xorazm Rejimi" sub="Sho'rlangan tuproq melioratsiyasi va hududiy ekin kalendari">
+    <Modal onClose={onClose} title="🏜️ Hududiy Tuproq & Xorazm Rejimi" sub="ISRIC SoilGrids sun'iy yo'ldosh tuproq tahlili + sho'r yuvish">
+      {activeSoil && (
+        <div style={{ marginBottom: 12 }}>
+          <label className="input-label">Hududni tanlang (SoilGrids v2.0)</label>
+          <select className="input" value={region} onChange={(e) => setRegion(e.target.value)} style={{ marginBottom: 8 }}>
+            {soils.map((s) => <option key={s.region} value={s.region}>{s.region}</option>)}
+          </select>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+            <div style={{ background: 'var(--mist)', borderRadius: 10, padding: '8px 6px', textAlign: 'center' }}>
+              <div style={{ fontSize: 10, color: '#5a4a35' }}>pH</div>
+              <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--leaf)' }}>{activeSoil.ph_water}</div>
+            </div>
+            <div style={{ background: 'var(--mist)', borderRadius: 10, padding: '8px 6px', textAlign: 'center' }}>
+              <div style={{ fontSize: 10, color: '#5a4a35' }}>Loy</div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>{activeSoil.clay_pct}%</div>
+            </div>
+            <div style={{ background: 'var(--mist)', borderRadius: 10, padding: '8px 6px', textAlign: 'center' }}>
+              <div style={{ fontSize: 10, color: '#5a4a35' }}>Qum</div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>{activeSoil.sand_pct}%</div>
+            </div>
+            <div style={{ background: 'var(--mist)', borderRadius: 10, padding: '8px 6px', textAlign: 'center' }}>
+              <div style={{ fontSize: 10, color: '#5a4a35' }}>Gum</div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>{activeSoil.organic_carbon_g_kg}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div style={{
         background: 'linear-gradient(135deg, #1a3d1f, #2d6a2f)',
         borderRadius: 16,

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { anthropic, MODEL, getAgronomSystemPrompt } from '@/lib/anthropic'
 import { generateFallbackAgronomReply } from '@/lib/ai-fallback'
+import { retrieveAgroKnowledge } from '@/lib/knowledge-rag'
 import { createClient } from '@/lib/supabase/server'
 import { checkRateLimit, sanitizeText } from '@/lib/rate-limit'
 
@@ -9,14 +10,12 @@ export const maxDuration = 30
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. AUTH check
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       return NextResponse.json({ error: 'Auth talab qilinadi' }, { status: 401 })
     }
 
-    // 2. RATE LIMIT
     const rateLimitResult = await checkRateLimit(user.id, 'agronom')
     if (!rateLimitResult.allowed) {
       return NextResponse.json(
@@ -34,20 +33,17 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // 3. INPUT validation
     const body = await req.json().catch(() => null)
     if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
       return NextResponse.json({ error: "Xabarlar yo'q" }, { status: 400 })
     }
 
-    // 4. Profilni olish — lokatsiya + Xorazm konteksti uchun
     const { data: profile } = await supabase
       .from('profiles')
       .select('full_name, location, lat, lng')
       .eq('id', user.id)
       .single()
 
-    // 5. Xabarlarni tozalash + cheklash
     const trimmed = body.messages
       .slice(-20)
       .map((m: any) => ({
@@ -63,15 +59,27 @@ export async function POST(req: NextRequest) {
     const userLocation = sanitizeText(body.region || profile?.location || '', 120)
     const cropHint = sanitizeText(body.crop || '', 50)
     const isXorazm = userLocation.toLowerCase().includes('xorazm') || userLocation.toLowerCase().includes('qoraqalpog')
+    const lastUserText = trimmed[trimmed.length - 1]?.content || ''
+
+    // SQL Full-Text Search + Open-Source SoilGrids/GBIF/Wikipedia RAG
+    const rag = await retrieveAgroKnowledge(lastUserText, cropHint, userLocation, supabase)
+    const soilInfo = rag.soil
+      ? `Tuproq (ISRIC SoilGrids - ${rag.soil.region}): pH=${rag.soil.ph_water}, loy=${rag.soil.clay_pct}%, qum=${rag.soil.sand_pct}%, sho'rlanish=${rag.soil.salinity_risk}.`
+      : ''
+    const ragFacts = [
+      soilInfo,
+      ...rag.entries.map((e) => `[${e.source_name}] ${e.title_uz}: ${e.summary_uz}`),
+    ]
+      .filter(Boolean)
+      .join('\n')
 
     const locationContext = userLocation
       ? `\n\nFoydalanuvchi joylashuvi: ${userLocation}.${profile?.lat ? ` (GPS: ${profile.lat.toFixed(2)}, ${profile.lng?.toFixed(2)})` : ''}${isXorazm ? " Hudud sho'rlangan tuproqli (Xorazm/Orolbo'yi) — sholi, paxta, qovun va sho'r yuvish xususiyatlarini hisobga oling." : ''}`
       : ''
 
-    const systemPrompt = getAgronomSystemPrompt(cropHint || undefined) + locationContext
-    const lastUserText = trimmed[trimmed.length - 1]?.content || ''
+    const ragSection = ragFacts ? `\n\n══════ SQL VA OCHIQ MANBALAR (RAG) ══════\n${ragFacts}` : ''
+    const systemPrompt = getAgronomSystemPrompt(cropHint || undefined) + locationContext + ragSection
 
-    // 6. Claude API -> agar API key yo'q yoki xato bo'lsa, aqlli fallback
     let text = ''
     let fallbackUsed = false
 
@@ -95,10 +103,9 @@ export async function POST(req: NextRequest) {
 
     if (!text) {
       fallbackUsed = true
-      text = await generateFallbackAgronomReply(lastUserText, userLocation)
+      text = await generateFallbackAgronomReply(lastUserText, userLocation, ragFacts)
     }
 
-    // 7. DB'ga saqlash
     const userMsg = trimmed[trimmed.length - 1]
     if (userMsg?.role === 'user') {
       try {
@@ -112,7 +119,12 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { text, fallback_mode: fallbackUsed },
+      {
+        text,
+        fallback_mode: fallbackUsed,
+        rag_source: rag.source,
+        rag_hits: rag.entries.length,
+      },
       {
         headers: {
           'X-RateLimit-Remaining': String(Math.max(0, rateLimitResult.remaining - 1)),

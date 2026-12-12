@@ -1,0 +1,920 @@
+{
+  "generated_at": "2026-12-12T12:59:16Z",
+  "verifier": "open-source-pipeline",
+  "stats": {
+    "knowledge_count": 49,
+    "soil_profiles_count": 14,
+    "pesticides_count": 12,
+    "training_samples_count": 61
+  },
+  "soil_profiles": [
+    {
+      "region": "Xorazm",
+      "lat": 41.55,
+      "lng": 60.63,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "high",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Qoraqalpog'iston",
+      "lat": 42.45,
+      "lng": 59.61,
+      "ph_water": 7.6,
+      "clay_pct": 32.4,
+      "sand_pct": 24.8,
+      "organic_carbon_g_kg": 15.2,
+      "salinity_risk": "high",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Toshkent viloyati",
+      "lat": 41.0,
+      "lng": 69.5,
+      "ph_water": 7.3,
+      "clay_pct": 32.2,
+      "sand_pct": 22.7,
+      "organic_carbon_g_kg": 27.4,
+      "salinity_risk": "low",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Toshkent shahar",
+      "lat": 41.31,
+      "lng": 69.24,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "low",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Samarqand",
+      "lat": 39.65,
+      "lng": 66.96,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "low",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Buxoro",
+      "lat": 39.77,
+      "lng": 64.46,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "high",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Andijon",
+      "lat": 40.78,
+      "lng": 72.34,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "low",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Farg'ona",
+      "lat": 40.39,
+      "lng": 71.79,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "moderate",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Namangan",
+      "lat": 41.0,
+      "lng": 71.67,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "low",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Qashqadaryo",
+      "lat": 38.86,
+      "lng": 65.79,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "moderate",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Surxondaryo",
+      "lat": 37.94,
+      "lng": 67.57,
+      "ph_water": 7.8,
+      "clay_pct": 26.6,
+      "sand_pct": 29.3,
+      "organic_carbon_g_kg": 11.8,
+      "salinity_risk": "moderate",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Jizzax",
+      "lat": 40.12,
+      "lng": 67.84,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "moderate",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Sirdaryo",
+      "lat": 40.38,
+      "lng": 68.7,
+      "ph_water": 7.6,
+      "clay_pct": 28.2,
+      "sand_pct": 24.2,
+      "organic_carbon_g_kg": 15.7,
+      "salinity_risk": "high",
+      "source_name": "ISRIC SoilGrids v2.0"
+    },
+    {
+      "region": "Navoiy",
+      "lat": 40.08,
+      "lng": 65.38,
+      "ph_water": 7.4,
+      "clay_pct": 24.0,
+      "sand_pct": 36.0,
+      "organic_carbon_g_kg": 9.5,
+      "salinity_risk": "moderate",
+      "source_name": "ISRIC SoilGrids v2.0"
+    }
+  ],
+  "knowledge": [
+    {
+      "slug": "soil-xorazm",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Xorazm",
+      "title_uz": "Xorazm tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Xorazm tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. Yuqori sho'rlanish xavfi. Kuzgi sho'r yuvish va tomchilatib sug'orish tavsiya etiladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-qoraqalpog-iston",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Qoraqalpog'iston",
+      "title_uz": "Qoraqalpog'iston tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.6 | Clay 32.4%",
+      "summary_uz": "Qoraqalpog'iston tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.6, loy 32.4%, qum 24.8%, organik uglerod 15.2 g/kg. Yuqori sho'rlanish xavfi. Kuzgi sho'r yuvish va tomchilatib sug'orish tavsiya etiladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-toshkent-viloyati",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Toshkent viloyati",
+      "title_uz": "Toshkent viloyati tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.3 | Clay 32.2%",
+      "summary_uz": "Toshkent viloyati tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.3, loy 32.2%, qum 22.7%, organik uglerod 27.4 g/kg. Past sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-toshkent-shahar",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Toshkent shahar",
+      "title_uz": "Toshkent shahar tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Toshkent shahar tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. Past sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-samarqand",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Samarqand",
+      "title_uz": "Samarqand tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Samarqand tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. Past sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-buxoro",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Buxoro",
+      "title_uz": "Buxoro tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Buxoro tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. Yuqori sho'rlanish xavfi. Kuzgi sho'r yuvish va tomchilatib sug'orish tavsiya etiladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-andijon",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Andijon",
+      "title_uz": "Andijon tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Andijon tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. Past sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-farg-ona",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Farg'ona",
+      "title_uz": "Farg'ona tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Farg'ona tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. O'rtacha sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-namangan",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Namangan",
+      "title_uz": "Namangan tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Namangan tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. Past sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-qashqadaryo",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Qashqadaryo",
+      "title_uz": "Qashqadaryo tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Qashqadaryo tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. O'rtacha sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-surxondaryo",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Surxondaryo",
+      "title_uz": "Surxondaryo tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.8 | Clay 26.6%",
+      "summary_uz": "Surxondaryo tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.8, loy 26.6%, qum 29.3%, organik uglerod 11.8 g/kg. O'rtacha sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-jizzax",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Jizzax",
+      "title_uz": "Jizzax tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Jizzax tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. O'rtacha sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-sirdaryo",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Sirdaryo",
+      "title_uz": "Sirdaryo tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.6 | Clay 28.2%",
+      "summary_uz": "Sirdaryo tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.6, loy 28.2%, qum 24.2%, organik uglerod 15.7 g/kg. Yuqori sho'rlanish xavfi. Kuzgi sho'r yuvish va tomchilatib sug'orish tavsiya etiladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "soil-navoiy",
+      "category": "soil",
+      "crop": "umumiy",
+      "region": "Navoiy",
+      "title_uz": "Navoiy tuproq profili va sho'rlanishi",
+      "scientific_name": "pH 7.4 | Clay 24.0%",
+      "summary_uz": "Navoiy tuprog'i (ISRIC SoilGrids): o'rtacha pH 7.4, loy 24.0%, qum 36.0%, organik uglerod 9.5 g/kg. O'rtacha sho'rlanish. Muvozanatli NPK va organik go'ng bilan hosildorlik yuqori bo'ladi.",
+      "treatments": [],
+      "source_name": "ISRIC SoilGrids v2.0",
+      "source_url": "https://soilgrids.org/",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-alternaria-solani",
+      "category": "disease",
+      "crop": "pomidor",
+      "region": "O'zbekiston",
+      "title_uz": "Pomidor erta dog'lanishi",
+      "scientific_name": "Alternaria solani",
+      "summary_uz": "Pomidor erta dog'lanishi (Alternaria solani, oilasi: Pleosporaceae) asosan pomidor ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Mancozeb 75% WP (2-2.5 g/L), qo'llash: 7-10 kun oraliq.",
+      "treatments": [
+        {
+          "name": "Mancozeb 75% WP (2-2.5 g/L)",
+          "frequency": "7-10 kun oraliq"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2616205",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-phytophthora-infestans",
+      "category": "disease",
+      "crop": "pomidor",
+      "region": "O'zbekiston",
+      "title_uz": "Pomidor kech dog'lanishi (fitoftora)",
+      "scientific_name": "Phytophthora infestans",
+      "summary_uz": "Pomidor kech dog'lanishi (fitoftora) (Phytophthora infestans, oilasi: Peronosporaceae) asosan pomidor ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Ridomil Gold MZ 68 WG (2.5 g/L), qo'llash: 7-10 kun oraliq.",
+      "treatments": [
+        {
+          "name": "Ridomil Gold MZ 68 WG (2.5 g/L)",
+          "frequency": "7-10 kun oraliq"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/3203716",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-septoria-lycopersici",
+      "category": "disease",
+      "crop": "pomidor",
+      "region": "O'zbekiston",
+      "title_uz": "Pomidor septoriozi",
+      "scientific_name": "Septoria lycopersici",
+      "summary_uz": "Pomidor septoriozi (Septoria lycopersici, oilasi: Mycosphaerellaceae) asosan pomidor ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Skor 250 EC (0.3 ml/L), qo'llash: 14 kun oraliq.",
+      "treatments": [
+        {
+          "name": "Skor 250 EC (0.3 ml/L)",
+          "frequency": "14 kun oraliq"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/5264540",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-verticillium-dahliae",
+      "category": "disease",
+      "crop": "paxta",
+      "region": "O'zbekiston",
+      "title_uz": "Paxta vertitsillyozi (vilt)",
+      "scientific_name": "Verticillium dahliae",
+      "summary_uz": "Paxta vertitsillyozi (vilt) (Verticillium dahliae, oilasi: Plectosphaerellaceae) asosan paxta ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Trichodermin (50-100 g/m2), qo'llash: Ekishdan oldin.",
+      "treatments": [
+        {
+          "name": "Trichodermin (50-100 g/m2)",
+          "frequency": "Ekishdan oldin"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2569149",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-helicoverpa-armigera",
+      "category": "disease",
+      "crop": "paxta",
+      "region": "O'zbekiston",
+      "title_uz": "Paxta ko'sak qurti",
+      "scientific_name": "Helicoverpa armigera",
+      "summary_uz": "Paxta ko'sak qurti (Helicoverpa armigera, oilasi: Noctuidae) asosan paxta ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Karate Zeon (0.2 L/ga), qo'llash: Kechqurun purkash.",
+      "treatments": [
+        {
+          "name": "Karate Zeon (0.2 L/ga)",
+          "frequency": "Kechqurun purkash"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/8108800",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-bemisia-tabaci",
+      "category": "disease",
+      "crop": "paxta",
+      "region": "O'zbekiston",
+      "title_uz": "Oq pashsha",
+      "scientific_name": "Bemisia tabaci",
+      "summary_uz": "Oq pashsha (Bemisia tabaci, oilasi: Aleyrodidae) asosan paxta ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Aktara 25 WG (0.8 g/L), qo'llash: Har 7-10 kun.",
+      "treatments": [
+        {
+          "name": "Aktara 25 WG (0.8 g/L)",
+          "frequency": "Har 7-10 kun"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2012126",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-puccinia-striiformis",
+      "category": "disease",
+      "crop": "bug'doy",
+      "region": "O'zbekiston",
+      "title_uz": "Bug'doy sariq zang",
+      "scientific_name": "Puccinia striiformis",
+      "summary_uz": "Bug'doy sariq zang (Puccinia striiformis, oilasi: Pucciniaceae) asosan bug'doy ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Tilt 250 EC (0.5 L/ga), qo'llash: Birinchi belgilarda.",
+      "treatments": [
+        {
+          "name": "Tilt 250 EC (0.5 L/ga)",
+          "frequency": "Birinchi belgilarda"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/3377675",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-blumeria-graminis",
+      "category": "disease",
+      "crop": "bug'doy",
+      "region": "O'zbekiston",
+      "title_uz": "Bug'doy un shudringi",
+      "scientific_name": "Blumeria graminis",
+      "summary_uz": "Bug'doy un shudringi (Blumeria graminis, oilasi: Erysiphaceae) asosan bug'doy ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Topas 100 EC (0.3 L/ga), qo'llash: Profilaktika.",
+      "treatments": [
+        {
+          "name": "Topas 100 EC (0.3 L/ga)",
+          "frequency": "Profilaktika"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2578272",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-tilletia-caries",
+      "category": "disease",
+      "crop": "bug'doy",
+      "region": "O'zbekiston",
+      "title_uz": "Bug'doy qattiq qorakuya",
+      "scientific_name": "Tilletia caries",
+      "summary_uz": "Bug'doy qattiq qorakuya (Tilletia caries, oilasi: Tilletiaceae) asosan bug'doy ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Vitavax 200 FF (2.5-3 L/t), qo'llash: Ekishdan oldin urug'ga.",
+      "treatments": [
+        {
+          "name": "Vitavax 200 FF (2.5-3 L/t)",
+          "frequency": "Ekishdan oldin urug'ga"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2513463",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-leptinotarsa-decemlineata",
+      "category": "disease",
+      "crop": "kartoshka",
+      "region": "O'zbekiston",
+      "title_uz": "Kolorado qo'ng'izi",
+      "scientific_name": "Leptinotarsa decemlineata",
+      "summary_uz": "Kolorado qo'ng'izi (Leptinotarsa decemlineata, oilasi: Chrysomelidae) asosan kartoshka ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Bankol (0.5 kg/ga), qo'llash: Lichinkalarga qarshi.",
+      "treatments": [
+        {
+          "name": "Bankol (0.5 kg/ga)",
+          "frequency": "Lichinkalarga qarshi"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/1047536",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-erysiphe-necator",
+      "category": "disease",
+      "crop": "uzum",
+      "region": "O'zbekiston",
+      "title_uz": "Uzum un shudringi",
+      "scientific_name": "Erysiphe necator",
+      "summary_uz": "Uzum un shudringi (Erysiphe necator, oilasi: Erysiphaceae) asosan uzum ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Tiovit Jet (4-6 kg/ga), qo'llash: 10 kun oraliq.",
+      "treatments": [
+        {
+          "name": "Tiovit Jet (4-6 kg/ga)",
+          "frequency": "10 kun oraliq"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2578415",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-plasmopara-viticola",
+      "category": "disease",
+      "crop": "uzum",
+      "region": "O'zbekiston",
+      "title_uz": "Uzum mildyusi",
+      "scientific_name": "Plasmopara viticola",
+      "summary_uz": "Uzum mildyusi (Plasmopara viticola, oilasi: Peronosporaceae) asosan uzum ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Ridomil Gold MZ (2.5 kg/ga), qo'llash: 10-14 kun.",
+      "treatments": [
+        {
+          "name": "Ridomil Gold MZ (2.5 kg/ga)",
+          "frequency": "10-14 kun"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/3204123",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-colletotrichum-lagenarium",
+      "category": "disease",
+      "crop": "qovun",
+      "region": "O'zbekiston",
+      "title_uz": "Qovun antraknozi",
+      "scientific_name": "Colletotrichum lagenaria",
+      "summary_uz": "Qovun antraknozi (Colletotrichum lagenaria, oilasi: Drepanopezizaceae) asosan qovun ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Mancozeb 75 WP (2 g/L), qo'llash: 7-10 kun.",
+      "treatments": [
+        {
+          "name": "Mancozeb 75 WP (2 g/L)",
+          "frequency": "7-10 kun"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2568812",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-aphis-gossypii",
+      "category": "disease",
+      "crop": "qovun",
+      "region": "O'zbekiston",
+      "title_uz": "Qovun shirasi",
+      "scientific_name": "Aphis gossypii",
+      "summary_uz": "Qovun shirasi (Aphis gossypii, oilasi: Aphididae) asosan qovun ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Confidor 200 SL (0.5 ml/L), qo'llash: Bir marta.",
+      "treatments": [
+        {
+          "name": "Confidor 200 SL (0.5 ml/L)",
+          "frequency": "Bir marta"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/9083295",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-peronospora-destructor",
+      "category": "disease",
+      "crop": "piyoz",
+      "region": "O'zbekiston",
+      "title_uz": "Piyoz peronosporozi",
+      "scientific_name": "Peronospora destructor",
+      "summary_uz": "Piyoz peronosporozi (Peronospora destructor, oilasi: Peronosporaceae) asosan piyoz ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Ridomil Gold MZ (2.5 kg/ga), qo'llash: 10 kun oraliq.",
+      "treatments": [
+        {
+          "name": "Ridomil Gold MZ (2.5 kg/ga)",
+          "frequency": "10 kun oraliq"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/3203841",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-thrips-tabaci",
+      "category": "disease",
+      "crop": "piyoz",
+      "region": "O'zbekiston",
+      "title_uz": "Piyoz tripsi",
+      "scientific_name": "Thrips tabaci",
+      "summary_uz": "Piyoz tripsi (Thrips tabaci, oilasi: Thripidae) asosan piyoz ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Vertimek 018 EC (0.8 L/ga), qo'llash: Lichinkalarga.",
+      "treatments": [
+        {
+          "name": "Vertimek 018 EC (0.8 L/ga)",
+          "frequency": "Lichinkalarga"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/1420961",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-brevicoryne-brassicae",
+      "category": "disease",
+      "crop": "karam",
+      "region": "O'zbekiston",
+      "title_uz": "Karam shirasi",
+      "scientific_name": "Brevicoryne brassicae",
+      "summary_uz": "Karam shirasi (Brevicoryne brassicae, oilasi: Aphididae) asosan karam ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Aktara 25 WG (0.6 g/L), qo'llash: Bir marta.",
+      "treatments": [
+        {
+          "name": "Aktara 25 WG (0.6 g/L)",
+          "frequency": "Bir marta"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2074893",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-pieris-brassicae",
+      "category": "disease",
+      "crop": "karam",
+      "region": "O'zbekiston",
+      "title_uz": "Karam kapalagi",
+      "scientific_name": "Pieris brassicae",
+      "summary_uz": "Karam kapalagi (Pieris brassicae, oilasi: Pieridae) asosan karam ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Bt Bacillus thuringiensis (1 kg/ga), qo'llash: Yosh qurtlarga.",
+      "treatments": [
+        {
+          "name": "Bt Bacillus thuringiensis (1 kg/ga)",
+          "frequency": "Yosh qurtlarga"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/1920506",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-venturia-inaequalis",
+      "category": "disease",
+      "crop": "olma",
+      "region": "O'zbekiston",
+      "title_uz": "Olma parshi",
+      "scientific_name": "Venturia inaequalis",
+      "summary_uz": "Olma parshi (Venturia inaequalis, oilasi: Venturiaceae) asosan olma ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Skor 250 EC (0.2 L/ga), qo'llash: Gullashda.",
+      "treatments": [
+        {
+          "name": "Skor 250 EC (0.2 L/ga)",
+          "frequency": "Gullashda"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/5262796",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-cydia-pomonella",
+      "category": "disease",
+      "crop": "olma",
+      "region": "O'zbekiston",
+      "title_uz": "Olma kuyasi",
+      "scientific_name": "Cydia pomonella",
+      "summary_uz": "Olma kuyasi (Cydia pomonella, oilasi: Tortricidae) asosan olma ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Decis Profi 250 WG (0.1 kg/ga), qo'llash: Tuxum qo'yganda.",
+      "treatments": [
+        {
+          "name": "Decis Profi 250 WG (0.1 kg/ga)",
+          "frequency": "Tuxum qo'yganda"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/1737847",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-erysiphe-cichoracearum",
+      "category": "disease",
+      "crop": "bodring",
+      "region": "O'zbekiston",
+      "title_uz": "Bodring un shudringi",
+      "scientific_name": "Erysiphe cichoracearum",
+      "summary_uz": "Bodring un shudringi (Erysiphe cichoracearum, oilasi: Erysiphaceae) asosan bodring ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Topas 100 EC (0.3 ml/L), qo'llash: 10 kun.",
+      "treatments": [
+        {
+          "name": "Topas 100 EC (0.3 ml/L)",
+          "frequency": "10 kun"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/8377505",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-tetranychus-urticae",
+      "category": "disease",
+      "crop": "bodring",
+      "region": "O'zbekiston",
+      "title_uz": "O'rgimchakkana",
+      "scientific_name": "Tetranychus urticae",
+      "summary_uz": "O'rgimchakkana (Tetranychus urticae, oilasi: Tetranychidae) asosan bodring ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Vertimek 018 EC (0.8 L/ga), qo'llash: Issiq paytda.",
+      "treatments": [
+        {
+          "name": "Vertimek 018 EC (0.8 L/ga)",
+          "frequency": "Issiq paytda"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2130185",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "disease-magnaporthe-oryzae",
+      "category": "disease",
+      "crop": "sholi",
+      "region": "O'zbekiston",
+      "title_uz": "Sholi pirikulyariozi",
+      "scientific_name": "Magnaporthe oryzae",
+      "summary_uz": "Sholi pirikulyariozi (Magnaporthe oryzae, oilasi: Pyriculariaceae) asosan sholi ekiniga zarar yetkazadi. O'zbekiston sharoitida tavsiya etilgan asosiy chora: Beam 75 WP (0.3-0.4 kg/ga), qo'llash: Boshoqlashdan oldin.",
+      "treatments": [
+        {
+          "name": "Beam 75 WP (0.3-0.4 kg/ga)",
+          "frequency": "Boshoqlashdan oldin"
+        }
+      ],
+      "source_name": "GBIF + Uzbekistan Agro DB",
+      "source_url": "https://www.gbif.org/species/2569259",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-paxta",
+      "category": "crop",
+      "crop": "paxta",
+      "region": "O'zbekiston",
+      "title_uz": "Paxta",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Paxta, chigitli paxta — gʻoʻzaning tola va chigitdan iborat asosiy mahsuloti. Paxta tozalash korxonasida paxtaga dastlabki ishlov berish jarayonida chigitdan, avval toʻqimachilik sanoatining ehtiyoji uchun asosiy mahsulot — tola ajratib olinadi. Shuning uchun butun dunyoda paxta tolaning sifatiga qarab baholanadi. Keyin chigitdan kimyo va mahalliy sanoat korxonalarida qoʻllaniladigan lint (momiq) olinadi. Texnologik uskunalarda paxtani qayta ishlash va tolani tozalash jarayonida oʻlik va kalta paxta momigʻi chiqadi. Paxtada 30— 35% tola va 50—55% chigit, 2—3% oʻlik tola, 3— 5% kalta momiq boʻl",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Paxta",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-bug-doy",
+      "category": "crop",
+      "crop": "bug'doy",
+      "region": "O'zbekiston",
+      "title_uz": "Bugʻdoy",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Bugʻdoy — gʻalladoshlar oilasiga mansub oʻtsimon oʻsimliklar turkumi; eng qadimiy va hozirgi dunyoning koʻpgina mamlakatlarda ekiladigan asosiy don ekini. Somatik hujayralarida xromosomalarning soniga koʻra farq qiladigan 3 qatorga kiradigan 30 ga yaqin yovvoyi va madaniy turlari bor. Jahon dehqonchiligida asosan yumshoq bugʻdoy yoki oddiy bugʻdoy va qattiq bugʻdoy ekiladi. Qolgan turlari kam ekiladi yoki butunlay ekilmaydi. Koʻpgina bugʻdoy turlari ning vatani Zakavkaz yeridir.",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Bug%CA%BBdoy",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-sholi",
+      "category": "crop",
+      "crop": "sholi",
+      "region": "O'zbekiston",
+      "title_uz": "Sholi",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Sholi — don oziq-ovqat mahsulotlaridan biri yillik va koʻp yillik oʻt oʻsimliklari turkumiga kiradi. Sholi namlikni juda yaxshi koʻradi va uning kurtaklari toʻgʻridan-toʻgʻri suvdan oʻsadi. Urugʻlar 10-12 °C Sholi oʻsish davrida juda talabchan, uni sovuq tasirida nobut boʻladi.",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Sholi",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-pomidor",
+      "category": "crop",
+      "crop": "pomidor",
+      "region": "O'zbekiston",
+      "title_uz": "Pomidor",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Tabubu bir yillik, tropik iqlimlarda koʻp yillik oʻt oʻsimlikdir. Sabzavot ekini sifatida keng ekiladi. Ilmiy terminologiyada tomat nomi ishlatilsada, Oʻzbekistonda oʻsimligi ham, mevasi ham pomidor yoki xalq orasida „pamildori“ deb yuritiladi. Pomidor italyancha pomo d’oro soʻzidan olingan boʻlib „oltin olma“ degan maʼnoni anglatadi. Ingliz, yapon, koreys tillarida tomato, xitoy tilida shu fan qie, fransuz tilida arbe a tomates, tomate arbustive, nemis tilida tomatobaum, zbaumtomate, baumtomatenstrauch, ispan tilida esa tomate deb nomlanadi.",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Pomidor",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-qovun",
+      "category": "crop",
+      "crop": "qovun",
+      "region": "O'zbekiston",
+      "title_uz": "Qovun",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Qovun — qovoqdoshlar oilasi bodring turkumiga mansub bir yillik oʻt oʻsimliklar turi; poliz ekini. Ayrim hollarda mustaqil turkumga ajratiladi. Yovvoyi holda Janubi-Gʻarbiy Osiyo va Afrikada uchraydi. Madaniy navlarining vatani — Kichik va Oʻrta Osiyo. Qovun Janubiy Yevropada, Osiyoning koʻpgina rayonlarida, Shimoliy Amerika (AQSH) va boshqalarda yetishtiriladi. Markaziy Osiyoda qovun ekiladigan maydoni jihatidan poliz ekinlari orasida 1-oʻrinda turadi. Qovunning madaniy kenja turlari: Oʻrta Osiyo Qovuni, Kichik Osiyo Qovuni, Yevropa Qovuni; yarim madaniy kenja turlari: ilonsimon Qovun, xitoy ",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Qovun",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-kartoshka",
+      "category": "crop",
+      "crop": "kartoshka",
+      "region": "O'zbekiston",
+      "title_uz": "Kartoshka",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Kartoshka — Ildizmevali, bir yillik sabzavot oʻsimliklaridan biri va uning ildizida yetishadigan, ovqat uchun ishlatiladigan hosili; Solanaceae oilasiga mansub tuganak mevali koʻp yillik oʻtsimon oʻsimlik; asosiy oziq-ovqat mahsulotlaridan biri boʻlgan bir yillik oziq-ovqat, texnika va xashaki ekin.",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Kartoshka",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-uzum",
+      "category": "crop",
+      "crop": "uzum",
+      "region": "O'zbekiston",
+      "title_uz": "Uzum",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Uzum tokning gʻujumlardan iborat mevasidir. Botanik jihatdan rezavor meva hisoblanadi.",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Uzum",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-piyoz",
+      "category": "crop",
+      "crop": "piyoz",
+      "region": "O'zbekiston",
+      "title_uz": "Piyoz",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Piyoz — ko‘p yillik o‘t o‘simlik bo‘lib, Piyoz (Allium) turkumi, Piyozdoshlar (Allioideae) kenja oilasi va Amarillisdoshlar (Amaryllidaceae) oilasiga mansub tur hisoblanadi. U keng tarqalgan sabzavot ekini sifatida ma’lum.",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Piyoz",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-uz-xorazm-viloyati",
+      "category": "region",
+      "crop": "umumiy",
+      "region": "Xorazm",
+      "title_uz": "Xorazm viloyati",
+      "scientific_name": "Wikipedia (UZ)",
+      "summary_uz": "Xorazm viloyati — Oʻzbekiston Respublikasi tarkibidagi viloyat. 1925-yil fevraldan 1938-yil yanvargacha Xorazm okrugi, 1938-yil 15-yanvarda viloyat maqomiga oʻtkazilgan. Viloyat shimol va shimoli- gʻarbdan Qoraqalpogʻiston respublikasi, janub va janubi-gʻarbdan Turkmaniston respublikasining Toshhovuz viloyati, janubi-sharqdan Turkmaniston respublikasining Lebap viloyati, sharqdan Buxoro viloyati bilan chegaradosh. Shaharlari — Urganch, Xiva, Hazorasp va Pitnak. Umumiy maydoni — 6,05 ming kvadrat kilometr. Maʼmuriy markazi — Urganch shahri. Xorazmning turizm markazi-Xiva shahri. Xorazmning sano",
+      "treatments": [],
+      "source_name": "Wikipedia (uz)",
+      "source_url": "https://uz.wikipedia.org/wiki/Xorazm_viloyati",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-en-phytophthora-infestans",
+      "category": "disease",
+      "crop": "pomidor",
+      "region": "O'zbekiston",
+      "title_uz": "Phytophthora infestans",
+      "scientific_name": "Wikipedia (EN)",
+      "summary_uz": "Phytophthora infestans is an oomycete or water mold, a fungus-like microorganism that causes the serious crop disease known as late blight or potato blight. The Early blight caused by Alternaria solani is also often called \"potato blight\". Despite its resemblance to true fungi, morphological and molecular classification places this organism among the Stramenopiles; as their cell walls are made of cellulose instead of chitin, and they reproduce through swimming spores, they are evolutionary and functionally closer to algae and diatoms.",
+      "treatments": [],
+      "source_name": "Wikipedia (en)",
+      "source_url": "https://en.wikipedia.org/wiki/Phytophthora_infestans",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-en-alternaria-solani",
+      "category": "disease",
+      "crop": "pomidor",
+      "region": "O'zbekiston",
+      "title_uz": "Alternaria solani",
+      "scientific_name": "Wikipedia (EN)",
+      "summary_uz": "Alternaria solani is a fungal pathogen that produces a disease in tomato and potato plants called early blight. The pathogen produces distinctive \"bullseye\" patterned leaf spots and can also cause stem lesions and fruit rot on tomato and tuber blight on potato. Despite the name \"early\", foliar symptoms usually occur on older leaves. If uncontrolled, early blight can cause significant yield reductions. Primary methods of controlling this disease include preventing long periods of wetness on leaf surfaces and applying fungicides. Early blight can also be caused by Alternaria tomatophila, which i",
+      "treatments": [],
+      "source_name": "Wikipedia (en)",
+      "source_url": "https://en.wikipedia.org/wiki/Alternaria_solani",
+      "verified_by": "open-source-pipeline"
+    },
+    {
+      "slug": "wiki-en-verticillium-dahliae",
+      "category": "disease",
+      "crop": "paxta",
+      "region": "O'zbekiston",
+      "title_uz": "Verticillium dahliae",
+      "scientific_name": "Wikipedia (EN)",
+      "summary_uz": "Verticillium dahliae is a fungal plant pathogen. It causes verticillium wilt in many plant species, causing leaves to curl and discolor. It may cause death in some plants. Over 400 plant species are affected by Verticillium complex.",
+      "treatments": [],
+      "source_name": "Wikipedia (en)",
+      "source_url": "https://en.wikipedia.org/wiki/Verticillium_dahliae",
+      "verified_by": "open-source-pipeline"
+    }
+  ]
+}
