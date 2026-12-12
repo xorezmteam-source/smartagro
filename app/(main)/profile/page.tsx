@@ -4,6 +4,13 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/components/Toast'
+import { calculateCreditScore, calculateFarmerPoints } from '@/lib/agro-features'
+
+const REGIONS = [
+  'Xorazm', 'Toshkent shahar', 'Toshkent viloyati', 'Samarqand', 'Buxoro',
+  'Andijon', "Farg'ona", 'Namangan', 'Qashqadaryo', 'Surxondaryo',
+  'Jizzax', 'Sirdaryo', 'Navoiy', "Qoraqalpog'iston",
+]
 
 export default function ProfilePage() {
   const router = useRouter()
@@ -11,14 +18,14 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<any>(null)
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({ full_name: '', location: '', phone: '' })
-  const [stats, setStats] = useState({ diagnoses: 0, chats: 0, listings: 0 })
+  const [stats, setStats] = useState({ diagnoses: 0, chats: 0, listings: 0, pestReports: 0 })
   const [saving, setSaving] = useState(false)
   const [diagnoses, setDiagnoses] = useState<any[]>([])
 
   const supabase = createClient()
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       const { data: { user: u } } = await supabase.auth.getUser()
       if (!u) {
         router.push('/login')
@@ -32,18 +39,21 @@ export default function ProfilePage() {
         setForm({ full_name: p.full_name || '', location: p.location || '', phone: p.phone || '' })
       }
 
-      const [diag, chats, listings] = await Promise.all([
+      const [diag, chats, listings, pests] = await Promise.all([
         supabase.from('diagnoses').select('*', { count: 'exact', head: false }).eq('user_id', u.id).order('created_at', { ascending: false }).limit(5),
         supabase.from('chat_messages').select('*', { count: 'exact', head: true }).eq('user_id', u.id),
         supabase.from('marketplace_listings').select('*', { count: 'exact', head: true }).eq('user_id', u.id),
+        supabase.from('pest_reports').select('*', { count: 'exact', head: true }).eq('user_id', u.id),
       ])
       setStats({
         diagnoses: diag.count || 0,
         chats: chats.count || 0,
         listings: listings.count || 0,
+        pestReports: pests.count || 0,
       })
       if (diag.data) setDiagnoses(diag.data)
     })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router])
 
   const save = async () => {
@@ -63,7 +73,7 @@ export default function ProfilePage() {
     } else {
       setProfile({ ...profile, ...form })
       setEditing(false)
-      showToast("Saqlandi ✓")
+      showToast('Saqlandi ✓')
     }
     setSaving(false)
   }
@@ -81,6 +91,16 @@ export default function ProfilePage() {
       </div>
     )
   }
+
+  const credit = calculateCreditScore({
+    diagnoses: stats.diagnoses,
+    chats: stats.chats,
+    listings: stats.listings,
+    pestReports: stats.pestReports,
+    hasPhone: Boolean(profile.phone),
+    hasLocation: Boolean(profile.location),
+  })
+  const gamification = calculateFarmerPoints(stats)
 
   return (
     <div className="page">
@@ -108,19 +128,62 @@ export default function ProfilePage() {
         <div style={{ fontSize: 12, color: 'rgba(245,240,232,0.65)', marginTop: 3 }}>
           📍 {profile.location}
         </div>
-        <div style={{
-          display: 'inline-block',
-          marginTop: 10,
-          padding: '4px 12px',
-          borderRadius: 8,
-          background: 'rgba(134,239,172,0.18)',
-          fontSize: 11,
-          fontWeight: 600,
-          color: 'var(--sprout)',
-          letterSpacing: 0.5,
-          textTransform: 'uppercase',
-        }}>
-          {profile.tier === 'premium' ? '⭐ Premium' : '🌱 Bepul tarif'}
+        <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap', marginTop: 10 }}>
+          <span style={{
+            padding: '4px 10px', borderRadius: 8, background: 'rgba(134,239,172,0.18)',
+            fontSize: 11, fontWeight: 600, color: 'var(--sprout)',
+          }}>
+            {gamification.level} · {gamification.points} ball
+          </span>
+        </div>
+      </div>
+
+      {/* Agro-Kredit Skoring kartasi */}
+      <div style={{
+        background: 'var(--paper)',
+        border: '1px solid rgba(45,106,47,0.22)',
+        borderRadius: 18,
+        padding: 16,
+        marginBottom: 14,
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <div>
+            <div style={{ fontSize: 10.5, fontFamily: 'var(--mono)', color: 'var(--leaf)', fontWeight: 700, textTransform: 'uppercase' }}>
+              🏦 Agro-Kredit Skoring
+            </div>
+            <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 26, fontWeight: 700, color: 'var(--soil)' }}>
+              {credit.score} <span style={{ fontSize: 13, color: '#7a6850' }}>/ 1000</span>
+            </div>
+          </div>
+          <div style={{
+            width: 52, height: 52, borderRadius: 14,
+            background: 'linear-gradient(135deg, var(--leaf), var(--moss))',
+            color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: 'var(--font-fraunces), serif', fontSize: 22, fontWeight: 700,
+          }}>
+            {credit.grade}
+          </div>
+        </div>
+
+        <div style={{ height: 8, borderRadius: 99, background: 'rgba(26,18,8,0.08)', overflow: 'hidden', marginBottom: 10 }}>
+          <div style={{ width: `${credit.score / 10}%`, height: '100%', background: 'linear-gradient(90deg, var(--amber), var(--leaf))' }} />
+        </div>
+
+        <div style={{ fontSize: 12.5, color: '#3d2d1a', marginBottom: 10 }}>
+          Taxminiy mikrokredit limiti: <b>{credit.maxLoanUzs}</b> ({credit.interestHint})
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 10 }}>
+          {credit.factors.map((f) => (
+            <div key={f.label} style={{ background: 'rgba(26,18,8,0.04)', borderRadius: 8, padding: '6px 8px', fontSize: 11 }}>
+              <div style={{ color: '#7a6850' }}>{f.label}</div>
+              <div style={{ fontWeight: 700, color: 'var(--soil)' }}>{f.points}/{f.max}</div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ fontSize: 11.5, color: 'var(--leaf)', fontWeight: 600 }}>
+          💡 Keyingi qadam: {credit.nextStep}
         </div>
       </div>
 
@@ -154,15 +217,17 @@ export default function ProfilePage() {
         <div className="task-card" style={{ display: 'block', padding: 16 }}>
           <div style={{ marginBottom: 12 }}>
             <label className="input-label">Ism</label>
-            <input className="input" value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} />
+            <input className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
           </div>
           <div style={{ marginBottom: 12 }}>
-            <label className="input-label">Joylashuv</label>
-            <input className="input" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Viloyat, tuman" />
+            <label className="input-label">Hudud (Xorazm rejimi uchun Xorazm tanlang)</label>
+            <select className="input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>
+              {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
           </div>
           <div style={{ marginBottom: 14 }}>
-            <label className="input-label">Telefon</label>
-            <input className="input" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+998 ..." />
+            <label className="input-label">Telefon (+100 skoring ball)</label>
+            <input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+998 ..." />
           </div>
           <button className="btn btn-primary btn-block" onClick={save} disabled={saving}>
             {saving ? <div className="spinner"></div> : 'Saqlash'}
@@ -192,7 +257,7 @@ export default function ProfilePage() {
       {diagnoses.length > 0 && (
         <>
           <div className="s-title"><h2>So'nggi tashxislar</h2></div>
-          {diagnoses.map(d => (
+          {diagnoses.map((d) => (
             <div key={d.id} className="task-card">
               <div className="task-icon qa-i-green">🌱</div>
               <div className="task-body">
@@ -209,20 +274,12 @@ export default function ProfilePage() {
         </>
       )}
 
-      <div className="alert alert-info" style={{ marginTop: 18 }}>
-        <div className="alert-icon">⭐</div>
-        <div style={{ flex: 1 }}>
-          <div className="alert-title">Premium tarif (tez kunda)</div>
-          <div className="alert-text">Cheksiz tashxis, ovozli AI, SMS hisobotlar — 49,000 so'm/oy</div>
-        </div>
-      </div>
-
       <button className="btn btn-ghost btn-block btn-lg" onClick={signOut} style={{ marginTop: 12, color: 'var(--danger)' }}>
         🚪 Chiqish
       </button>
 
       <div style={{ textAlign: 'center', fontSize: 11, color: '#a89880', marginTop: 18 }}>
-        Smart Agro AI v1.0 · INHA University Tashkent
+        Smart Agro AI v2.0 Maximum · INHA University Tashkent
       </div>
     </div>
   )

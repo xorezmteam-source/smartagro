@@ -3,7 +3,16 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import WeatherCard from '@/components/WeatherCard'
-import { IrrigationModal, RotationModal, CarbonModal, TwinModal } from '@/components/modals'
+import {
+  IrrigationModal,
+  RotationModal,
+  CarbonModal,
+  TwinModal,
+  XorazmModal,
+  FertilizerModal,
+  SensorModal,
+} from '@/components/modals'
+import { WeatherSnapshot } from '@/lib/agro-features'
 
 interface HomeClientProps {
   userName: string
@@ -13,19 +22,22 @@ interface HomeClientProps {
 const QUICK_ACTIONS = [
   { id: 'scan', icon: '🔬', label: 'Skanerla', color: 'qa-i-green', path: '/diagnose' },
   { id: 'water', icon: '💧', label: 'Suv', color: 'qa-i-sky', modal: 'irrigation' },
-  { id: 'pest', icon: '🐛', label: 'Zararkunanda', color: 'qa-i-rust', path: '/community' },
-  { id: 'market', icon: '🏷️', label: 'Sotish', color: 'qa-i-amber', path: '/market' },
-  { id: 'field', icon: '🌾', label: 'Dala', color: 'qa-i-gold', modal: 'twin' },
+  { id: 'fertilizer', icon: '🧪', label: "O'g'it", color: 'qa-i-amber', modal: 'fertilizer' },
+  { id: 'xorazm', icon: '🏜️', label: 'Xorazm', color: 'qa-i-gold', modal: 'xorazm' },
+  { id: 'field', icon: '🌾', label: 'Dala', color: 'qa-i-green', modal: 'twin' },
   { id: 'rotation', icon: '🔄', label: 'Almashlab', color: 'qa-i-purple', modal: 'rotation' },
-  { id: 'community', icon: '🤝', label: 'Birga ol', color: 'qa-i-pink', path: '/community' },
+  { id: 'sensor', icon: '📡', label: 'Sensor', color: 'qa-i-rust', modal: 'sensor' },
   { id: 'carbon', icon: '🌍', label: 'Carbon', color: 'qa-i-teal', modal: 'carbon' },
 ]
 
 export default function HomeClient({ userName, location }: HomeClientProps) {
   const router = useRouter()
   const [activeModal, setActiveModal] = useState<string | null>(null)
+  const [weather, setWeather] = useState<WeatherSnapshot | null>(null)
   const [greeting, setGreeting] = useState('Assalomu alaykum')
   const [timeOfDay, setTimeOfDay] = useState('')
+  const [isOnline, setIsOnline] = useState(true)
+  const [doneTasks, setDoneTasks] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     const hr = new Date().getHours()
@@ -33,29 +45,70 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
     else if (hr < 12) { setGreeting('Xayrli tong'); setTimeOfDay('Bugun nima qilamiz?') }
     else if (hr < 17) { setGreeting('Xayrli kun'); setTimeOfDay('Dala ishlari qanday?') }
     else if (hr < 21) { setGreeting('Xayrli kech'); setTimeOfDay('Erta tongga tayyormisiz?') }
-    else { setGreeting("Xayrli oqshom"); setTimeOfDay('Ertangi reja tayyor') }
+    else { setGreeting('Xayrli oqshom'); setTimeOfDay('Ertangi reja tayyor') }
+
+    try {
+      const saved = localStorage.getItem('smartagro_done_tasks')
+      if (saved) setDoneTasks(JSON.parse(saved))
+    } catch {
+      // ignore
+    }
+
+    if (typeof window !== 'undefined') {
+      setIsOnline(navigator.onLine)
+      const onOnline = () => setIsOnline(true)
+      const onOffline = () => setIsOnline(false)
+      window.addEventListener('online', onOnline)
+      window.addEventListener('offline', onOffline)
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {})
+      }
+
+      return () => {
+        window.removeEventListener('online', onOnline)
+        window.removeEventListener('offline', onOffline)
+      }
+    }
   }, [])
+
+  const toggleTask = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    const next = { ...doneTasks, [id]: !doneTasks[id] }
+    setDoneTasks(next)
+    try {
+      localStorage.setItem('smartagro_done_tasks', JSON.stringify(next))
+    } catch {
+      // ignore
+    }
+  }
 
   const handleAction = (action: typeof QUICK_ACTIONS[0]) => {
     if (action.modal) setActiveModal(action.modal)
     else if (action.path) router.push(action.path)
   }
 
-  const initials = userName.split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase() || 'F'
+  const initials = userName.split(' ').map((s) => s[0]).slice(0, 2).join('').toUpperCase() || 'F'
+  const isXorazmUser = location.toLowerCase().includes('xorazm')
 
   return (
     <div className="page">
-      {/* Top row: just avatar floats right */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        paddingTop: 20,
-        marginBottom: 4,
-      }}>
+      {!isOnline && (
+        <div className="alert alert-warning" style={{ marginTop: 14 }}>
+          <div className="alert-icon">📴</div>
+          <div style={{ flex: 1 }}>
+            <div className="alert-title">Offline rejim</div>
+            <div className="alert-text">Internet yo'q — tashxis suratlari vaqtincha saqlanadi va tarmoq qaytganda yuboriladi.</div>
+          </div>
+        </div>
+      )}
+
+      {/* Top row: avatar */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 20, marginBottom: 4 }}>
         <div className="home-avatar">{initials}</div>
       </div>
 
-      {/* Editorial greeting — full width, stacked vertically */}
+      {/* Editorial greeting */}
       <div style={{ marginBottom: 20, animation: 'fadeIn 0.5s 0.05s both' }}>
         <div style={{
           fontFamily: 'var(--mono)',
@@ -90,16 +143,7 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
         }}>
           {userName}
         </div>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          marginTop: 10,
-          fontSize: 12.5,
-          color: '#7a6850',
-          fontFamily: 'var(--mono)',
-          letterSpacing: 0.5,
-        }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
           <span style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -110,25 +154,43 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
             borderRadius: 6,
             fontWeight: 600,
             fontSize: 10.5,
+            fontFamily: 'var(--mono)',
             letterSpacing: 0.8,
             textTransform: 'uppercase',
           }}>
             📍 {location}
           </span>
+          {isXorazmUser && (
+            <button
+              onClick={() => setActiveModal('xorazm')}
+              style={{
+                background: 'rgba(200, 150, 42, 0.14)',
+                color: '#92400e',
+                border: 'none',
+                padding: '3px 9px',
+                borderRadius: 6,
+                fontWeight: 700,
+                fontSize: 10.5,
+                cursor: 'pointer',
+              }}
+            >
+              🏜️ Xorazm rejimi faol
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Weather - 3D tilt */}
+      {/* Weather with real callback */}
       <div style={{ animation: 'slideUpStrong 0.6s 0.1s both' }}>
-        <WeatherCard defaultLocation={location} />
+        <WeatherCard defaultLocation={location} onWeatherLoaded={setWeather} />
       </div>
 
-      {/* Satellite info banner */}
-      <div className="alert alert-info" style={{ animation: 'slideUpStrong 0.6s 0.2s both' }}>
+      {/* Quick links to Outbreak Radar & Drone Market */}
+      <div className="alert alert-info" style={{ animation: 'slideUpStrong 0.6s 0.2s both', cursor: 'pointer' }} onClick={() => router.push('/community')}>
         <div className="alert-icon">🛰️</div>
         <div style={{ flex: 1 }}>
-          <div className="alert-title">Sun'iy yo'ldosh tahlili</div>
-          <div className="alert-text">Sentinel-2 dan haftalik NDVI ma'lumotlari yangilandi. Maydonni ko'rish uchun "Dala" tugmasini bosing.</div>
+          <div className="alert-title">Epidemiya Radari va Sun'iy Yo'ldosh</div>
+          <div className="alert-text">Hududingizdagi kasallik xaritasi va tuman reytingini ko'rish uchun bosing →</div>
         </div>
       </div>
 
@@ -138,66 +200,86 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
       </div>
 
       <div className="qa-grid stagger" style={{ animationDelay: '0.4s' }}>
-        {QUICK_ACTIONS.map(action => (
-          <button
-            key={action.id}
-            className="qa-item"
-            onClick={() => handleAction(action)}
-          >
+        {QUICK_ACTIONS.map((action) => (
+          <button key={action.id} className="qa-item" onClick={() => handleAction(action)}>
             <div className={`qa-icon ${action.color}`}>{action.icon}</div>
             <div className="qa-label">{action.label}</div>
           </button>
         ))}
       </div>
 
-      {/* Today's tasks section */}
+      {/* Interactive tasks */}
       <div className="s-title">
         <div>
           <div className="s-eyebrow">Bugun</div>
-          <h2>Vazifalar <em>3</em></h2>
+          <h2>Vazifalar <em>{3 - Object.values(doneTasks).filter(Boolean).length}</em></h2>
         </div>
-        <button className="btn btn-ghost btn-sm">Hammasi →</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => setDoneTasks({})}>Yangilash</button>
       </div>
 
       <div className="stagger">
-        <div className="task-card" onClick={() => router.push('/diagnose')}>
+        <div className="task-card" onClick={() => router.push('/diagnose')} style={{ opacity: doneTasks.t1 ? 0.55 : 1 }}>
+          <button
+            type="button"
+            onClick={(e) => toggleTask('t1', e)}
+            style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }}
+            aria-label="Vazifani belgilash"
+          >
+            {doneTasks.t1 ? '✅' : '⬜'}
+          </button>
           <div className="task-icon" style={{ background: 'linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06))', color: 'var(--amber)' }}>🔬</div>
           <div className="task-body">
-            <div className="task-title">Pomidor barglarini tekshiring</div>
+            <div className="task-title" style={{ textDecoration: doneTasks.t1 ? 'line-through' : 'none' }}>Ekin barglarini AI bilan tekshiring</div>
             <div className="task-meta">
               <span className="chip chip-amber">Bugun</span>
-              <span>📷 Surat oling</span>
+              <span>📷 Surat oling (+25 ball)</span>
             </div>
           </div>
           <div style={{ color: '#bba898', fontSize: 18 }}>›</div>
         </div>
 
-        <div className="task-card" onClick={() => setActiveModal('irrigation')}>
+        <div className="task-card" onClick={() => setActiveModal('irrigation')} style={{ opacity: doneTasks.t2 ? 0.55 : 1 }}>
+          <button
+            type="button"
+            onClick={(e) => toggleTask('t2', e)}
+            style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }}
+            aria-label="Vazifani belgilash"
+          >
+            {doneTasks.t2 ? '✅' : '⬜'}
+          </button>
           <div className="task-icon" style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.14), rgba(59,130,246,0.05))', color: 'var(--sky)' }}>💧</div>
           <div className="task-body">
-            <div className="task-title">Sug'orish vaqti yetdi</div>
+            <div className="task-title" style={{ textDecoration: doneTasks.t2 ? 'line-through' : 'none' }}>Aqlli sug'orish normasini hisoblang</div>
             <div className="task-meta">
-              <span className="chip chip-sky">Ertaga</span>
-              <span>~ 3,500 litr</span>
+              <span className="chip chip-sky">{weather?.current ? `${Math.round(weather.current.temperature_2m)}°C` : 'Jonli'}</span>
+              <span>Real ob-havo asosida</span>
             </div>
           </div>
           <div style={{ color: '#bba898', fontSize: 18 }}>›</div>
         </div>
 
-        <div className="task-card" onClick={() => router.push('/market')}>
-          <div className="task-icon" style={{ background: 'linear-gradient(135deg, rgba(45,106,47,0.14), rgba(45,106,47,0.06))', color: 'var(--leaf)' }}>📊</div>
+        <div className="task-card" onClick={() => router.push('/market')} style={{ opacity: doneTasks.t3 ? 0.55 : 1 }}>
+          <button
+            type="button"
+            onClick={(e) => toggleTask('t3', e)}
+            style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }}
+            aria-label="Vazifani belgilash"
+          >
+            {doneTasks.t3 ? '✅' : '⬜'}
+          </button>
+          <div className="task-icon" style={{ background: 'linear-gradient(135deg, rgba(45,106,47,0.14), rgba(45,106,47,0.06))', color: 'var(--leaf)' }}>🚁</div>
           <div className="task-body">
-            <div className="task-title">Bozor narxlari yangilandi</div>
+            <div className="task-title" style={{ textDecoration: doneTasks.t3 ? 'line-through' : 'none' }}>Dron xizmati yoki Forward kontrakt</div>
             <div className="task-meta">
-              <span className="chip chip-green">+12%</span>
-              <span>Pomidor — yaxshi vaqt</span>
+              <span className="chip chip-green">Bozor</span>
+              <span>QR pasport + oldindan sotuv</span>
             </div>
           </div>
           <div style={{ color: '#bba898', fontSize: 18 }}>›</div>
         </div>
       </div>
 
-      {/* Insight section - editorial style */}
+      {/* Insight section */}
       <div className="editorial-rule" style={{ animation: 'fadeIn 0.6s 0.6s both' }}>
         <span className="editorial-rule-text">Bilim Markazi</span>
       </div>
@@ -241,49 +323,29 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
           letterSpacing: '-0.3px',
           position: 'relative',
         }}>
-          Pomidor barglari sariqarishi nima sababdan?
+          Sho'rlangan tuproqda hosildorlikni qanday saqlash mumkin?
         </div>
 
         <div style={{
           fontFamily: 'var(--serif)',
           fontStyle: 'italic',
           fontSize: 13.5,
-          color: 'rgba(245,240,232,0.7)',
-          marginBottom: 16,
-          lineHeight: 1.5,
+          color: 'rgba(245,240,232,0.75)',
+          lineHeight: 1.6,
           position: 'relative',
         }}>
-          Eng ko'p uchraydigan 5 ta sabab va ularni qanday hal qilish — qisqa qo'llanma.
+          Kuzgi sho'r yuvish, tomchilatib sug'orish va kaliyli oziqlantirish hosilni 25–35% oshiradi. Batafsil "Xorazm" tugmasini bosing.
         </div>
-
-        <button
-          onClick={() => router.push('/agronom')}
-          style={{
-            background: 'rgba(134,239,172,0.15)',
-            border: '1px solid rgba(134,239,172,0.3)',
-            color: 'var(--sprout)',
-            padding: '9px 16px',
-            borderRadius: 10,
-            fontSize: 12.5,
-            fontWeight: 600,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            position: 'relative',
-            transition: 'all 0.2s',
-          }}
-        >
-          AI ga so'rang
-          <span>→</span>
-        </button>
       </div>
 
       {/* Modals */}
-      {activeModal === 'irrigation' && <IrrigationModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'irrigation' && <IrrigationModal onClose={() => setActiveModal(null)} weather={weather} />}
+      {activeModal === 'fertilizer' && <FertilizerModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'xorazm' && <XorazmModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'rotation' && <RotationModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'carbon' && <CarbonModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'twin' && <TwinModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'sensor' && <SensorModal onClose={() => setActiveModal(null)} />}
     </div>
   )
 }

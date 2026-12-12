@@ -427,6 +427,40 @@ export const DISEASES: Disease[] = [
     prevention: ['Yuqori namlik (suv purkash)', 'Suv bilan yuvish', 'Foydali kanalar'],
     severity: 'high',
     spread_speed: 'Juda tez'
+  },
+
+  // ============ SHOLI (XORAZM MAXSUS) ============
+  {
+    id: 'rice_blast',
+    name_uz: 'Sholi pirikulyariozi (dog\'lanish)',
+    name_lat: 'Magnaporthe oryzae',
+    crops: ['sholi', 'guruch'],
+    symptoms: ['Barglarda ko\'zsimon kulrang-qo\'ng\'ir dog\'lar', 'Poya bo\'g\'ini qorayadi', 'Boshoq puch bo\'lib qoladi'],
+    conditions: '22-28°C, yuqori namlik, ko\'p azot berilganda (Xorazm sholichiligi)',
+    treatments: [
+      { name: 'Beam 75 WP (Tricyclazole)', dose: '0.3-0.4 kg/ga', frequency: 'Boshoqlashdan oldin va keyin', type: 'chemical' },
+      { name: 'Amistar Top', dose: '0.5 L/ga', frequency: '14 kun oraliq', type: 'chemical' },
+      { name: 'Trichoderma harzianum', dose: '10 g/litr', frequency: 'Profilaktika', type: 'biological' }
+    ],
+    prevention: ['Azotni me\'yordan oshirmaslik', 'Kaliy bilan muvozanatlash', 'Sog\'lom urug\'lik (Alanga, Iskandar)'],
+    severity: 'high',
+    spread_speed: 'Tez'
+  },
+  {
+    id: 'soil_salinity_stress',
+    name_uz: 'Tuproq sho\'rlanishi stressi',
+    name_lat: 'Abiotic Salt Stress',
+    crops: ['paxta', 'sholi', 'bug\'doy', 'qovun', 'pomidor'],
+    symptoms: ['Barg chetlari kuygan ko\'rinishda quriydi', 'O\'simlik bo\'yi past qoladi', 'Tuproq yuzasida oq tuz qoplami'],
+    conditions: 'EC > 4 dS/m, sizot suvlari yaqinligi (Xorazm, Qoraqalpog\'iston, Sirdaryo)',
+    treatments: [
+      { name: 'Sho\'r yuvish (Melioratsiya)', dose: '2500-4000 m³/ga', frequency: 'Kuz-qishda 2-3 marta', type: 'organic' },
+      { name: 'Gips + Organik kompost', dose: '2-3 tonna/ga', frequency: 'Shudgor oldidan', type: 'organic' },
+      { name: 'Gumat + Kaliy (bargdan)', dose: '1 L/ga', frequency: 'Har 14 kun', type: 'biological' }
+    ],
+    prevention: ['Drenaj-zovurlarni tozalash', 'Tomchilatib sug\'orish', 'Sho\'rga chidamli navlar'],
+    severity: 'high',
+    spread_speed: 'Doimiy (mavsumiy)'
   }
 ]
 

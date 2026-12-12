@@ -1,6 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { DISEASES_BY_CROP } from '@/lib/diseases-db'
 import { showToast } from '@/components/Toast'
 
 interface DiagnosisResult {
@@ -14,27 +17,76 @@ interface DiagnosisResult {
   description?: string
   treatment?: { name: string; method: string }[]
   prevention?: string[]
+  fallback_mode?: boolean
+  outbreak_alert?: { region: string; count: number; disease: string } | null
+}
+
+interface OfflineItem {
+  id: string
+  imageBase64: string
+  mediaType: string
+  cropHint: string
+  createdAt: string
 }
 
 const SAMPLES = [
-  { emoji: '🍅', label: 'Pomidor' },
-  { emoji: '🌾', label: "Bug'doy" },
-  { emoji: '☁️', label: 'Paxta' },
-  { emoji: '🍇', label: 'Uzum' },
-  { emoji: '🍈', label: 'Qovun' },
-  { emoji: '🥔', label: 'Kartoshka' },
+  { id: 'pomidor', emoji: '🍅', label: 'Pomidor' },
+  { id: "bug'doy", emoji: '🌾', label: "Bug'doy" },
+  { id: 'paxta', emoji: '☁️', label: 'Paxta' },
+  { id: 'sholi', emoji: '🍚', label: 'Sholi' },
+  { id: 'uzum', emoji: '🍇', label: 'Uzum' },
+  { id: 'qovun', emoji: '🍈', label: 'Qovun' },
+  { id: 'kartoshka', emoji: '🥔', label: 'Kartoshka' },
 ]
 
 export default function DiagnosePage() {
+  const router = useRouter()
+  const supabase = createClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const dropZoneRef = useRef<HTMLDivElement>(null)
+
   const [image, setImage] = useState<string | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [result, setResult] = useState<DiagnosisResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const [showConfetti, setShowConfetti] = useState(false)
+  const [selectedCrop, setSelectedCrop] = useState<string>('')
+  const [recentHistory, setRecentHistory] = useState<any[]>([])
+  const [offlineQueue, setOfflineQueue] = useState<OfflineItem[]>([])
+
+  useEffect(() => {
+    ;(async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        const { data } = await supabase
+          .from('diagnoses')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(5)
+        if (data) setRecentHistory(data)
+      }
+    })()
+
+    try {
+      const saved = localStorage.getItem('smartagro_offline_diagnoses')
+      if (saved) setOfflineQueue(JSON.parse(saved))
+    } catch {
+      // ignore
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const saveOfflineQueue = (items: OfflineItem[]) => {
+    setOfflineQueue(items)
+    try {
+      localStorage.setItem('smartagro_offline_diagnoses', JSON.stringify(items))
+    } catch {
+      // ignore
+    }
+  }
 
   const cleanText = (s: string): string => {
     if (!s) return ''
@@ -69,12 +121,25 @@ export default function DiagnosePage() {
     reader.onload = (e) => {
       const base64 = e.target?.result as string
       setImage(base64)
-      analyzeImage(base64, file.type)
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const item: OfflineItem = {
+          id: String(Date.now()),
+          imageBase64: base64,
+          mediaType: file.type,
+          cropHint: selectedCrop,
+          createdAt: new Date().toISOString(),
+        }
+        saveOfflineQueue([item, ...offlineQueue].slice(0, 5))
+        setError("Internet yo'q! Surat offline navbatga saqlandi — tarmoq qaytganda tahlil qilishingiz mumkin.")
+        showToast("Offline navbatga saqlandi 📴")
+        return
+      }
+      analyzeImage(base64, file.type, selectedCrop)
     }
     reader.readAsDataURL(file)
   }
 
-  const analyzeImage = async (base64: string, mediaType: string) => {
+  const analyzeImage = async (base64: string, mediaType: string, cropHint = '') => {
     setAnalyzing(true)
     setError(null)
     setResult(null)
@@ -82,7 +147,7 @@ export default function DiagnosePage() {
       const response = await fetch('/api/diagnose', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: base64, imageMediaType: mediaType }),
+        body: JSON.stringify({ imageBase64: base64, imageMediaType: mediaType, cropHint }),
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Tashxis qo'yishda xatolik")
@@ -98,14 +163,14 @@ export default function DiagnosePage() {
     }
   }
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault()
-    setDragging(true)
+  const syncOfflineItem = (item: OfflineItem) => {
+    setImage(item.imageBase64)
+    saveOfflineQueue(offlineQueue.filter((q) => q.id !== item.id))
+    analyzeImage(item.imageBase64, item.mediaType, item.cropHint)
   }
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault()
-    setDragging(false)
-  }
+
+  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setDragging(true) }
+  const handleDragLeave = (e: React.DragEvent) => { e.preventDefault(); setDragging(false) }
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setDragging(false)
@@ -114,6 +179,14 @@ export default function DiagnosePage() {
   }
 
   const confidence = result?.confidence ? Math.round(result.confidence * 100) : 0
+  const cropDiseases = selectedCrop ? DISEASES_BY_CROP[selectedCrop] || [] : []
+
+  const askAgronom = () => {
+    const prompt = result?.disease_name
+      ? `${result.plant_type || selectedCrop || "O'simlik"} da "${result.disease_name}" aniqlandi. Qanday davolash va oldini olish tavsiya qilasiz?`
+      : `${selectedCrop || "O'simlik"} kasalliklari bo'yicha maslahat bering.`
+    router.push(`/agronom?q=${encodeURIComponent(prompt)}`)
+  }
 
   return (
     <div className="page">
@@ -126,11 +199,11 @@ export default function DiagnosePage() {
                 key={i}
                 className="confetti-piece"
                 style={{
-                  left: `${Math.random() * 100}%`,
+                  left: `${(i * 19) % 100}%`,
                   background: colors[i % colors.length],
-                  animationDelay: `${Math.random() * 0.5}s`,
-                  animationDuration: `${2 + Math.random() * 1.5}s`,
-                  transform: `rotate(${Math.random() * 360}deg)`,
+                  animationDelay: `${(i % 5) * 0.1}s`,
+                  animationDuration: `${2 + (i % 4) * 0.35}s`,
+                  transform: `rotate(${(i * 37) % 360}deg)`,
                 }}
               />
             )
@@ -142,12 +215,12 @@ export default function DiagnosePage() {
         <>
           <div className="diag-hero">
             <h2>Bargni surat <em>oling</em></h2>
-            <p>AI 50+ kasallikni o'zbek tilida aniqlaydi</p>
+            <p>AI kasallikni aniqlaydi va Epidemiya Radariga qo'shadi</p>
             <div style={{ display: 'flex', gap: 14, marginTop: 18, position: 'relative' }}>
               {[
-                { val: 'AI', sub: 'SMART AI' },
-                { val: '50+', sub: 'KASALLIKLAR' },
-                { val: "O'Z", sub: 'TIL' },
+                { val: 'AI', sub: 'VISION + RADAR' },
+                { val: '20+', sub: 'KASALLIK BAZASI' },
+                { val: "O'Z", sub: 'OFFLINE PWA' },
               ].map((item, i) => (
                 <div key={i}>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 700, color: 'var(--sprout)', lineHeight: 1, letterSpacing: '-0.5px' }}>{item.val}</div>
@@ -156,6 +229,22 @@ export default function DiagnosePage() {
               ))}
             </div>
           </div>
+
+          {offlineQueue.length > 0 && (
+            <div className="alert alert-warning" style={{ marginBottom: 14 }}>
+              <div className="alert-icon">📴</div>
+              <div style={{ flex: 1 }}>
+                <div className="alert-title">Offline navbatda {offlineQueue.length} ta surat bor</div>
+                <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                  {offlineQueue.map((item) => (
+                    <button key={item.id} className="btn btn-primary btn-sm" onClick={() => syncOfflineItem(item)}>
+                      📤 Yuborish ({item.cropHint || 'surat'})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div
             ref={dropZoneRef}
@@ -170,7 +259,7 @@ export default function DiagnosePage() {
               {dragging ? "Suratni qo'yib yuboring" : 'Suratni yuklang'}
             </div>
             <div style={{ fontSize: 13, color: '#7a6850', marginBottom: 18, fontFamily: 'var(--serif)', fontStyle: 'italic' }}>
-              yoki kameradan oling
+              {selectedCrop ? `Tanlangan ekin: ${selectedCrop}` : 'yoki kameradan oling'}
             </div>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
               <button className="btn btn-primary" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click() }}>
@@ -185,32 +274,79 @@ export default function DiagnosePage() {
           </div>
 
           <div className="editorial-rule">
-            <span className="editorial-rule-text">Qaysi o'simlik?</span>
+            <span className="editorial-rule-text">Ekin bo'yicha kasallik bazasi</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 16 }}>
-            {SAMPLES.map((s, i) => (
-              <div
-                key={i}
-                style={{
-                  background: 'var(--paper)',
-                  border: '1px solid rgba(26,18,8,0.07)',
-                  borderRadius: 14,
-                  padding: '14px 8px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 6,
-                  cursor: 'pointer',
-                  transition: 'all 0.3s',
-                  animation: `fadeIn 0.4s ${0.05 * i}s both`,
-                }}
-              >
-                <div style={{ fontSize: 28 }}>{s.emoji}</div>
-                <div style={{ fontSize: 11, color: 'var(--soil)', fontWeight: 500, fontFamily: 'var(--mono)', letterSpacing: 0.5, textTransform: 'uppercase' }}>{s.label}</div>
-              </div>
-            ))}
+          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8, marginBottom: 12, scrollbarWidth: 'none' }}>
+            {SAMPLES.map((s) => {
+              const active = selectedCrop === s.id
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => setSelectedCrop(active ? '' : s.id)}
+                  style={{
+                    flexShrink: 0,
+                    background: active ? 'var(--soil)' : 'var(--paper)',
+                    color: active ? 'var(--cream)' : 'var(--soil)',
+                    border: active ? '1px solid var(--soil)' : '1px solid rgba(26,18,8,0.09)',
+                    borderRadius: 14,
+                    padding: '10px 14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    cursor: 'pointer',
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                  }}
+                >
+                  <span>{s.emoji}</span>
+                  <span>{s.label}</span>
+                </button>
+              )
+            })}
           </div>
+
+          {cropDiseases.length > 0 && (
+            <div style={{ marginBottom: 18 }}>
+              {cropDiseases.map((d) => (
+                <div key={d.id} className="task-card" style={{ display: 'block', padding: 14, marginBottom: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--soil)' }}>{d.name_uz}</div>
+                    <span className={'chip ' + (d.severity === 'high' ? 'chip-rust' : 'chip-amber')}>
+                      {d.severity === 'high' ? 'Yuqori xavf' : "O'rta xavf"}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 12, color: '#7a6850', marginBottom: 6 }}>
+                    <i>{d.name_lat}</i> · {d.symptoms[0]}
+                  </div>
+                  <div style={{ fontSize: 12.5, color: 'var(--leaf)', fontWeight: 600 }}>
+                    💊 {d.treatments[0]?.name}: {d.treatments[0]?.dose}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {recentHistory.length > 0 && (
+            <>
+              <div className="s-title"><h2>So'nggi tashxislar</h2></div>
+              {recentHistory.map((d) => (
+                <div key={d.id} className="task-card" onClick={() => router.push(`/agronom?q=${encodeURIComponent(`${d.crop || ''} ${d.disease_name} bo'yicha maslahat bering`)}`)}>
+                  <div className="task-icon qa-i-green">🔬</div>
+                  <div className="task-body">
+                    <div className="task-title">{d.disease_name}</div>
+                    <div className="task-meta">
+                      <span className={'chip ' + (d.severity === 'high' ? 'chip-rust' : d.severity === 'moderate' ? 'chip-amber' : 'chip-green')}>
+                        {Math.round((d.confidence || 0.85) * 100)}%
+                      </span>
+                      <span>{d.crop || 'Ekin'} · {new Date(d.created_at).toLocaleDateString('uz-UZ')}</span>
+                    </div>
+                  </div>
+                  <div style={{ color: '#bba898', fontSize: 18 }}>›</div>
+                </div>
+              ))}
+            </>
+          )}
         </>
       )}
 
@@ -233,15 +369,26 @@ export default function DiagnosePage() {
               position: 'relative',
               overflow: 'hidden',
             }}>
-              <div style={{ position: 'absolute', top: -40, right: -40, width: 160, height: 160, borderRadius: '50%', background: 'radial-gradient(circle, rgba(134,239,172,0.3) 0%, transparent 60%)', filter: 'blur(30px)', animation: 'floaty 4s ease-in-out infinite' }}></div>
               <div className="spinner-lg" style={{ margin: '0 auto 14px', borderTopColor: 'var(--sprout)' }}></div>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 18, fontWeight: 600, marginBottom: 4, position: 'relative' }}>AI tahlil qilmoqda...</div>
-              <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 13, color: 'rgba(245,240,232,0.7)', position: 'relative' }}>Smart AI suratni o'rganmoqda</div>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>AI tahlil qilmoqda...</div>
+              <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 13, color: 'rgba(245,240,232,0.7)' }}>Smart AI suratni o'rganmoqda</div>
             </div>
           )}
 
           {result && !analyzing && (
             <div className="diag-result">
+              {result.outbreak_alert && (
+                <div className="alert alert-danger" style={{ marginBottom: 12 }}>
+                  <div className="alert-icon">🚨</div>
+                  <div style={{ flex: 1 }}>
+                    <div className="alert-title">Epidemiya Radari Ogohlantirishi!</div>
+                    <div className="alert-text">
+                      {result.outbreak_alert.region} hududida so'nggi 7 kunda {result.outbreak_alert.count} ta kasallik hisoboti qayd etildi. Qo'shni dalalarni tekshiring!
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {result.is_plant === false ? (
                 <div className="dr-body" style={{ textAlign: 'center', padding: 30 }}>
                   <div style={{ fontSize: 56, marginBottom: 14 }}>🌿</div>
@@ -288,7 +435,7 @@ export default function DiagnosePage() {
                       <div className="dr-section-title">💊 Davolash</div>
                       {result.treatment.map((t, i) => (
                         <div key={i} className="dr-treat-item">
-                          <b>{cleanText(t.name)}</b>{cleanText(t.method)}
+                          <b>{cleanText(t.name)}</b> {cleanText(t.method)}
                         </div>
                       ))}
                     </div>
@@ -309,7 +456,7 @@ export default function DiagnosePage() {
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
                     <button className="btn btn-ghost" style={{ flex: 1 }} onClick={reset}>🔄 Yangi tahlil</button>
-                    <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => window.location.href = '/agronom'}>💬 AI dan so'rash</button>
+                    <button className="btn btn-primary" style={{ flex: 1 }} onClick={askAgronom}>💬 AI dan so'rash</button>
                   </div>
                 </div>
               )}
@@ -317,17 +464,16 @@ export default function DiagnosePage() {
           )}
 
           {error && (
-            <div className="alert alert-danger">
-              <div className="alert-icon">⚠️</div>
-              <div style={{ flex: 1 }}>
-                <div className="alert-title">Xatolik</div>
-                <div className="alert-text">{error}</div>
+            <>
+              <div className="alert alert-danger">
+                <div className="alert-icon">⚠️</div>
+                <div style={{ flex: 1 }}>
+                  <div className="alert-title">Xatolik</div>
+                  <div className="alert-text">{error}</div>
+                </div>
               </div>
-            </div>
-          )}
-
-          {error && (
-            <button className="btn btn-soil btn-block" onClick={reset}>🔄 Qaytadan urinish</button>
+              <button className="btn btn-soil btn-block" onClick={reset}>🔄 Qaytadan urinish</button>
+            </>
           )}
         </>
       )}

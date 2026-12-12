@@ -94,3 +94,26 @@ create policy "Users see own orders" on marketplace_orders
   for select using (true);
 create policy "Anyone insert order" on marketplace_orders
   for insert with check (true);
+
+-- ====== SMART AGRO MAXIMUM: MARKETPLACE + RADAR + IOT + QR ======
+alter table marketplace_listings add column if not exists category text default 'Sabzavot';
+alter table marketplace_listings add column if not exists is_forward boolean default false;
+alter table marketplace_listings add column if not exists harvest_month text;
+alter table marketplace_listings add column if not exists qr_batch_id text;
+
+-- IoT tuproq sensorlari jadvali (ESP32 + namlik/sho'rlanish)
+create table if not exists sensor_readings (
+  id bigserial primary key,
+  device_id text not null default 'esp32-xorazm-01',
+  region text default 'Xorazm',
+  soil_moisture double precision not null,
+  soil_temp double precision,
+  ec_salinity double precision,
+  ph double precision,
+  battery_pct integer,
+  created_at timestamptz default now()
+);
+
+alter table sensor_readings enable row level security;
+create policy "Public read sensors" on sensor_readings for select using (true);
+create policy "Anyone insert sensors" on sensor_readings for insert with check (true);

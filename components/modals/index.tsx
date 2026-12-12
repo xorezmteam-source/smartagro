@@ -1,7 +1,13 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { CROP_OPTIONS, ROTATION_DB, CROP_WATER, SOIL_COEF } from '@/lib/constants'
+import {
+  XORAZM_CALENDAR,
+  calculateSalinityLeaching,
+  calculateNPK,
+  WeatherSnapshot,
+} from '@/lib/agro-features'
 
 export function Modal({
   onClose,
@@ -32,7 +38,7 @@ const fmt = (n: number) => {
   return String(Math.round(n))
 }
 
-export function IrrigationModal({ onClose, weather }: { onClose: () => void; weather?: any }) {
+export function IrrigationModal({ onClose, weather }: { onClose: () => void; weather?: WeatherSnapshot | null }) {
   const [crop, setCrop] = useState('pomidor')
   const [area, setArea] = useState(1)
   const [soil, setSoil] = useState('loamy')
@@ -51,16 +57,16 @@ export function IrrigationModal({ onClose, weather }: { onClose: () => void; wea
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Ekin</label>
         <select className="input" value={crop} onChange={(e) => setCrop(e.target.value)}>
-          {CROP_OPTIONS.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+          {CROP_OPTIONS.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </select>
       </div>
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Maydon (gektar)</label>
-        <input type="number" className="input" value={area} step="0.1" min="0.1" max="100" onChange={e => setArea(parseFloat(e.target.value) || 0)} />
+        <input type="number" className="input" value={area} step="0.1" min="0.1" max="100" onChange={(e) => setArea(parseFloat(e.target.value) || 0)} />
       </div>
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Tuproq</label>
-        <select className="input" value={soil} onChange={e => setSoil(e.target.value)}>
+        <select className="input" value={soil} onChange={(e) => setSoil(e.target.value)}>
           <option value="sandy">Qumloq (suv tez ketadi)</option>
           <option value="loamy">Loyqa (o'rtacha)</option>
           <option value="clay">Gilli (suv ushlaydi)</option>
@@ -77,7 +83,9 @@ export function IrrigationModal({ onClose, weather }: { onClose: () => void; wea
         alignItems: 'center',
       }}>
         <div>
-          <div style={{ fontSize: 11.5, color: '#3d5a3d', textTransform: 'uppercase', letterSpacing: 0.4 }}>Kerakli suv</div>
+          <div style={{ fontSize: 11.5, color: '#3d5a3d', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+            Kerakli suv ({Math.round(temp)}°C · {recentRain.toFixed(1)}mm yomg'ir)
+          </div>
           <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 28, fontWeight: 700, color: 'var(--leaf)', lineHeight: 1 }}>
             {fmt(safeWater)} m³
           </div>
@@ -98,7 +106,7 @@ export function IrrigationModal({ onClose, weather }: { onClose: () => void; wea
         </div>
         <div style={{ fontSize: 13, color: '#5a4a35', lineHeight: 1.5 }}>
           {recentRain > 10
-            ? `So'nggi 3 kunda ${recentRain.toFixed(1)} mm yog'in tushdi — sug'orishni bir kunga kechiktiring.`
+            ? `Keyingi 3 kunda ${recentRain.toFixed(1)} mm yog'in prognozi bor — sug'orishni kechiktiring.`
             : tempBoost > 1.1
               ? `Issiq havo (${Math.round(temp)}°C) — tongda 06:00-08:00 oralig'ida sug'oring, bug'lanish kam bo'ladi.`
               : `Optimal sharoit. Tomchilatib sug'orish bilan ${Math.round(safeWater * 0.6)} m³ bilan ham yetadi (-40%).`
@@ -109,18 +117,229 @@ export function IrrigationModal({ onClose, weather }: { onClose: () => void; wea
   )
 }
 
+export function FertilizerModal({ onClose }: { onClose: () => void }) {
+  const [crop, setCrop] = useState('pomidor')
+  const [area, setArea] = useState(1)
+  const npk = calculateNPK(crop, area)
+
+  return (
+    <Modal onClose={onClose} title="🧪 O'g'it (NPK) kalkulyatori" sub="Ekin va maydon asosida aniq mineral o'g'it normasi">
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
+        <div>
+          <label className="input-label">Ekin</label>
+          <select className="input" value={crop} onChange={(e) => setCrop(e.target.value)}>
+            <option value="pomidor">🍅 Pomidor</option>
+            <option value="paxta">☁️ Paxta</option>
+            <option value="bug'doy">🌾 Bug'doy</option>
+            <option value="sholi">🌾 Sholi</option>
+            <option value="kartoshka">🥔 Kartoshka</option>
+            <option value="qovun">🍈 Qovun</option>
+            <option value="uzum">🍇 Uzum</option>
+            <option value="piyoz">🧅 Piyoz</option>
+          </select>
+        </div>
+        <div>
+          <label className="input-label">Maydon (ga)</label>
+          <input type="number" className="input" min="0.1" step="0.1" value={area} onChange={(e) => setArea(parseFloat(e.target.value) || 0.1)} />
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 12 }}>
+        {[
+          { label: 'Karbamid (N)', kg: npk.ureaKg, pure: npk.nKg, color: '#2d6a2f' },
+          { label: 'Ammofos (P)', kg: npk.ammophosKg, pure: npk.pKg, color: '#b45309' },
+          { label: 'Kaliy xlorid (K)', kg: npk.potashKg, pure: npk.kKg, color: '#1d4ed8' },
+        ].map((item) => (
+          <div key={item.label} style={{ background: 'var(--mist)', borderRadius: 12, padding: 10, textAlign: 'center' }}>
+            <div style={{ fontSize: 10.5, color: '#5a4a35', fontWeight: 600 }}>{item.label}</div>
+            <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 22, fontWeight: 700, color: item.color, marginTop: 2 }}>
+              {item.kg} kg
+            </div>
+            <div style={{ fontSize: 10, color: '#7a6850' }}>({item.pure} kg sof)</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ padding: 12, background: '#fff8e1', borderRadius: 11, borderLeft: '3px solid var(--amber)', fontSize: 12.5, color: '#5a4a35' }}>
+        <b>💡 Agronom eslatmasi:</b> {npk.note}
+      </div>
+    </Modal>
+  )
+}
+
+export function XorazmModal({ onClose }: { onClose: () => void }) {
+  const [ec, setEc] = useState(4.2)
+  const [area, setArea] = useState(1)
+  const [soil, setSoil] = useState<'sandy' | 'loamy' | 'clay'>('loamy')
+  const leach = calculateSalinityLeaching(ec, area, soil)
+
+  return (
+    <Modal onClose={onClose} title="🏜️ Xorazm Rejimi" sub="Sho'rlangan tuproq melioratsiyasi va hududiy ekin kalendari">
+      <div style={{
+        background: 'linear-gradient(135deg, #1a3d1f, #2d6a2f)',
+        borderRadius: 16,
+        padding: 16,
+        color: '#fff',
+        marginBottom: 14,
+      }}>
+        <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.7, color: 'rgba(255,255,255,0.7)' }}>
+          Sho'r yuvish hisoblagichi (EC = {ec.toFixed(1)} dS/m)
+        </div>
+        <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 32, fontWeight: 700, marginTop: 4 }}>
+          {fmt(leach.totalM3)} m³ suv
+        </div>
+        <div style={{ fontSize: 12, color: '#86efac', marginTop: 2 }}>
+          {leach.level} · {leach.passes} marta yuvish ({leach.perHa} m³/ga)
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 10 }}>
+        <label className="input-label">Tuproq sho'rlanishi EC (dS/m): {ec.toFixed(1)}</label>
+        <input type="range" min="0.5" max="12" step="0.1" value={ec} onChange={(e) => setEc(parseFloat(e.target.value))} style={{ width: '100%' }} />
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+        <div>
+          <label className="input-label">Maydon (ga)</label>
+          <input type="number" className="input" min="0.1" step="0.5" value={area} onChange={(e) => setArea(parseFloat(e.target.value) || 0.1)} />
+        </div>
+        <div>
+          <label className="input-label">Tuproq turi</label>
+          <select className="input" value={soil} onChange={(e) => setSoil(e.target.value as any)}>
+            <option value="sandy">Qumloq</option>
+            <option value="loamy">Loyqa</option>
+            <option value="clay">Og'ir gilli</option>
+          </select>
+        </div>
+      </div>
+
+      <div style={{ padding: 10, background: 'rgba(45,106,47,0.08)', borderRadius: 10, fontSize: 12.5, color: '#2d1f0a', marginBottom: 14 }}>
+        💧 {leach.advice}
+      </div>
+
+      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--soil)', marginBottom: 8, textTransform: 'uppercase' }}>
+        📅 Xorazm ekin kalendari
+      </div>
+      {XORAZM_CALENDAR.map((item) => (
+        <div key={item.crop} className="task-card" style={{ marginBottom: 8 }}>
+          <div className="task-icon" style={{ background: 'rgba(45,106,47,0.1)' }}>{item.icon}</div>
+          <div className="task-body">
+            <div className="task-title">{item.crop} <span style={{ fontSize: 11, color: 'var(--leaf)' }}>({item.months})</span></div>
+            <div style={{ fontSize: 12, color: '#5a4a35', marginTop: 2 }}>{item.tip}</div>
+          </div>
+        </div>
+      ))}
+    </Modal>
+  )
+}
+
+export function SensorModal({ onClose }: { onClose: () => void }) {
+  const [readings, setReadings] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [simulating, setSimulating] = useState(false)
+  const [advice, setAdvice] = useState<string | null>(null)
+
+  const load = async () => {
+    setLoading(true)
+    try {
+      const r = await fetch('/api/sensors')
+      const data = await r.json()
+      if (data.readings) setReadings(data.readings)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { load() }, [])
+
+  const simulateEsp32 = async () => {
+    setSimulating(true)
+    try {
+      const payload = {
+        device_id: 'esp32-xorazm-01',
+        region: 'Xorazm',
+        soil_moisture: Number((28 + Math.random() * 35).toFixed(1)),
+        soil_temp: Number((18 + Math.random() * 10).toFixed(1)),
+        ec_salinity: Number((1.8 + Math.random() * 5.2).toFixed(1)),
+        ph: Number((6.6 + Math.random() * 1.4).toFixed(1)),
+        battery_pct: Math.floor(75 + Math.random() * 25),
+      }
+      const r = await fetch('/api/sensors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await r.json()
+      if (data.reading) {
+        setReadings((prev) => [data.reading, ...prev].slice(0, 10))
+        setAdvice(data.advice)
+      }
+    } finally {
+      setSimulating(false)
+    }
+  }
+
+  const latest = readings[0]
+
+  return (
+    <Modal onClose={onClose} title="📡 IoT Tuproq Sensori" sub="ESP32 + namlik/EC sho'rlanish datchigi (~$10)">
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: 30 }}><div className="spinner" style={{ margin: '0 auto' }}></div></div>
+      ) : latest ? (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
+            <div style={{ background: 'var(--mist)', borderRadius: 12, padding: 12 }}>
+              <div style={{ fontSize: 11, color: '#5a4a35' }}>💧 Tuproq namligi</div>
+              <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 28, fontWeight: 700, color: latest.soil_moisture < 35 ? '#dc2626' : 'var(--leaf)' }}>
+                {latest.soil_moisture}%
+              </div>
+            </div>
+            <div style={{ background: '#fff8e1', borderRadius: 12, padding: 12 }}>
+              <div style={{ fontSize: 11, color: '#5a4a35' }}>🧂 Sho'rlanish (EC)</div>
+              <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 28, fontWeight: 700, color: latest.ec_salinity >= 4 ? '#dc2626' : '#b45309' }}>
+                {latest.ec_salinity} <span style={{ fontSize: 12 }}>dS/m</span>
+              </div>
+            </div>
+            <div style={{ background: 'rgba(26,18,8,0.04)', borderRadius: 12, padding: 12 }}>
+              <div style={{ fontSize: 11, color: '#5a4a35' }}>🌡️ Tuproq harorati</div>
+              <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 22, fontWeight: 700 }}>{latest.soil_temp}°C</div>
+            </div>
+            <div style={{ background: 'rgba(26,18,8,0.04)', borderRadius: 12, padding: 12 }}>
+              <div style={{ fontSize: 11, color: '#5a4a35' }}>⚗️ pH · Batareya</div>
+              <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 22, fontWeight: 700 }}>{latest.ph} · {latest.battery_pct}%</div>
+            </div>
+          </div>
+
+          {advice && (
+            <div style={{ padding: 10, background: 'rgba(45,106,47,0.08)', borderRadius: 10, fontSize: 12.5, marginBottom: 12 }}>
+              🤖 <b>AI Tavsiya:</b> {advice}
+            </div>
+          )}
+        </>
+      ) : null}
+
+      <button className="btn btn-primary btn-block" onClick={simulateEsp32} disabled={simulating}>
+        {simulating ? 'Yuborilmoqda...' : '📡 ESP32 Yangi Signal Yuborish (Demo)'}
+      </button>
+      <div style={{ fontSize: 11, color: '#7a6850', marginTop: 8, textAlign: 'center' }}>
+        Endpoint: <code>POST /api/sensors</code> — ESP32 WiFi dan to'g'ridan-to'g'ri JSON qabul qiladi
+      </div>
+    </Modal>
+  )
+}
+
 export function RotationModal({ onClose }: { onClose: () => void }) {
   const [thisYear, setThisYear] = useState('paxta')
   const next = ROTATION_DB[thisYear]
-  const thisOpt = CROP_OPTIONS.find(c => c.id === thisYear)
+  const thisOpt = CROP_OPTIONS.find((c) => c.id === thisYear)
 
   return (
     <Modal onClose={onClose} title="🔄 Ekin almashlab ekish" sub="AI tuproq sog'ligini saqlash uchun maslahat beradi">
       <div style={{ marginBottom: 14 }}>
         <label className="input-label">Bu yil</label>
         <select className="input" value={thisYear} onChange={(e) => setThisYear(e.target.value)}>
-          {Object.keys(ROTATION_DB).map(k => {
-            const c = CROP_OPTIONS.find(o => o.id === k)
+          {Object.keys(ROTATION_DB).map((k) => {
+            const c = CROP_OPTIONS.find((o) => o.id === k)
             return c ? <option key={k} value={k}>{c.icon} {c.name}</option> : null
           })}
         </select>
@@ -203,8 +422,8 @@ export function CarbonModal({ onClose }: { onClose: () => void }) {
       {[
         { n: 1, t: 'Ekologik amaliyot', d: "Tomchilatib sug'orish, organik o'g'it, ekin almashlab ekish — barchasi yozib boriladi" },
         { n: 2, t: 'Tasdiqlash', d: "Verra yoki Gold Standard auditori ma'lumotlarni tekshiradi (yiliga 1 marta)" },
-        { n: 3, t: 'Kredit sotish', d: 'Xalqaro kompaniyalar (Microsoft, Google) kredit sotib oladi — sizning hisobingizga tushadi' }
-      ].map(s => (
+        { n: 3, t: 'Kredit sotish', d: 'Xalqaro kompaniyalar (Microsoft, Google) kredit sotib oladi — sizning hisobingizga tushadi' },
+      ].map((s) => (
         <div key={s.n} className="task-card">
           <div className="task-icon" style={{ background: 'var(--leaf)', color: '#fff', fontFamily: 'var(--font-fraunces), serif', fontWeight: 700 }}>
             {s.n}
@@ -229,7 +448,7 @@ export function TwinModal({ onClose }: { onClose: () => void }) {
       if (r > 0.6) { status = 'h'; ndvi = 0.78; advice = "Sog'lom o'sish" }
       else if (r > 0.35) { status = 'm'; ndvi = 0.55; advice = "O'rta — kuzatuv kerak" }
       else if (r > 0.15) { status = 'w'; ndvi = 0.35; advice = 'Suv yetishmaydi' }
-      else { status = 'd'; ndvi = 0.18; advice = 'Tezda sug\'oring!' }
+      else { status = 'd'; ndvi = 0.18; advice = "Tezda sug'oring!" }
       return { id: i, status, ndvi, advice }
     })
   }, [])
@@ -238,7 +457,7 @@ export function TwinModal({ onClose }: { onClose: () => void }) {
   const healthyPct = Math.round((stats.h || 0) / field.length * 100)
 
   const colors: Record<string, string> = {
-    h: '#2d6a2f', m: '#84a73d', w: '#d18a3a', d: '#9a4a2a'
+    h: '#2d6a2f', m: '#84a73d', w: '#d18a3a', d: '#9a4a2a',
   }
 
   return (
@@ -250,7 +469,7 @@ export function TwinModal({ onClose }: { onClose: () => void }) {
         marginBottom: 14,
       }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 3, marginBottom: 14 }}>
-          {field.map(p => (
+          {field.map((p) => (
             <div
               key={p.id}
               onClick={() => setSelectedPlot(p)}
@@ -340,18 +559,18 @@ export function PestReportModal({
     <Modal onClose={onClose} title="🐛 Zararkunanda hisoboti" sub="Hisobotingiz boshqa fermerlarga yordam beradi">
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Zararkunanda nomi</label>
-        <input className="input" value={name} onChange={e => setName(e.target.value)} placeholder="masalan: Oq pashsha, Trips" />
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="masalan: Oq pashsha, Trips" />
       </div>
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Ekin</label>
-        <select className="input" value={crop} onChange={e => setCrop(e.target.value)}>
-          {['Pomidor', 'Paxta', "Bug'doy", 'Kartoshka', 'Qovun', 'Uzum', 'Piyoz', 'Karam', "Bog'"].map(c => <option key={c}>{c}</option>)}
+        <select className="input" value={crop} onChange={(e) => setCrop(e.target.value)}>
+          {['Pomidor', 'Paxta', "Bug'doy", 'Sholi', 'Kartoshka', 'Qovun', 'Uzum', 'Piyoz', 'Karam', "Bog'"].map((c) => <option key={c}>{c}</option>)}
         </select>
       </div>
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Viloyat</label>
-        <select className="input" value={region} onChange={e => setRegion(e.target.value)}>
-          {['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', "Farg'ona", 'Namangan', 'Qashqadaryo', 'Surxondaryo', 'Xorazm', 'Jizzax', 'Sirdaryo', 'Navoiy', "Qoraqalpog'iston"].map(r => <option key={r}>{r}</option>)}
+        <select className="input" value={region} onChange={(e) => setRegion(e.target.value)}>
+          {['Xorazm', 'Toshkent', 'Samarqand', 'Buxoro', 'Andijon', "Farg'ona", 'Namangan', 'Qashqadaryo', 'Surxondaryo', 'Jizzax', 'Sirdaryo', 'Navoiy', "Qoraqalpog'iston"].map((r) => <option key={r}>{r}</option>)}
         </select>
       </div>
       <div style={{ marginBottom: 14 }}>
@@ -360,15 +579,17 @@ export function PestReportModal({
           {[
             { v: 'low', t: 'Past' },
             { v: 'medium', t: "O'rta" },
-            { v: 'high', t: 'Yuqori' }
-          ].map(s => (
+            { v: 'high', t: 'Yuqori' },
+          ].map((s) => (
             <button
               key={s.v}
               className={'btn btn-sm' + (severity === s.v ? ' btn-primary' : ' btn-ghost')}
               style={{ flex: 1 }}
               onClick={() => setSeverity(s.v)}
               type="button"
-            >{s.t}</button>
+            >
+              {s.t}
+            </button>
           ))}
         </div>
       </div>

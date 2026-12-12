@@ -1,0 +1,316 @@
+// ============================================================
+// SMART AGRO AI — AGRO FEATURES ENGINE
+// Xorazm rejimi, Agro-kredit skoring, Gamifikatsiya, NPK, QR, Spray Window
+// ============================================================
+
+export interface WeatherSnapshot {
+  current?: {
+    temperature_2m: number
+    apparent_temperature: number
+    weather_code: number
+    wind_speed_10m: number
+    relative_humidity_2m: number
+    precipitation: number
+  }
+  daily?: {
+    time?: string[]
+    temperature_2m_max?: number[]
+    temperature_2m_min?: number[]
+    precipitation_sum?: number[]
+    wind_speed_10m_max?: number[]
+  }
+}
+
+// ── 1. SPRAY WINDOW (Dori sepish oynasi) ──────────────────────
+export interface SprayAdvice {
+  status: 'optimal' | 'caution' | 'avoid'
+  label: string
+  reason: string
+  bestHours: string
+}
+
+export function evaluateSprayWindow(weather?: WeatherSnapshot | null): SprayAdvice {
+  const c = weather?.current
+  if (!c) {
+    return {
+      status: 'caution',
+      label: 'Ob-havo kutilmoqda',
+      reason: "Shamol tezligi 12 km/s dan past va yog'in bo'lmaganda purkang.",
+      bestHours: '06:00 – 09:00 yoki 18:00 – 20:30',
+    }
+  }
+
+  const wind = c.wind_speed_10m ?? 0
+  const rain = c.precipitation ?? 0
+  const temp = c.temperature_2m ?? 22
+
+  if (rain > 0.3) {
+    return {
+      status: 'avoid',
+      label: "Purkash tavsiya etilmaydi",
+      reason: `Hozir yog'ingarchilik (${rain.toFixed(1)} mm) — preparat yuvilib ketadi.`,
+      bestHours: "Yog'in to'xtagandan 4 soat keyin",
+    }
+  }
+  if (wind > 18) {
+    return {
+      status: 'avoid',
+      label: 'Kuchli shamol — purkamang',
+      reason: `Shamol ${Math.round(wind)} km/s — dori qo'shni maydonga uchib ketadi.`,
+      bestHours: 'Kechqurun 19:00 – 21:00 oralig\'ida tekshiring',
+    }
+  }
+  if (temp > 32) {
+    return {
+      status: 'caution',
+      label: 'Issiq — faqat kechqurun',
+      reason: `Harorat ${Math.round(temp)}°C — kunduzi barg kuyishi va tez bug'lanish xavfi bor.`,
+      bestHours: '05:30 – 08:00 yoki 19:00 – 21:00',
+    }
+  }
+  if (wind > 12) {
+    return {
+      status: 'caution',
+      label: 'Ehtiyotkorlik bilan purkang',
+      reason: `Shamol ${Math.round(wind)} km/s — past bosimli purkagichdan foydalaning.`,
+      bestHours: '06:00 – 08:30',
+    }
+  }
+  return {
+    status: 'optimal',
+    label: 'Purkash uchun ideal vaqt',
+    reason: `Harorat ${Math.round(temp)}°C, shamol ${Math.round(wind)} km/s, yog'in yo'q.`,
+    bestHours: 'Hozir yoki 18:00 – 20:00',
+  }
+}
+
+// ── 2. XORAZM REJIMI (Hududiy kalendar + Sho'r yuvish) ────────
+export interface RegionalTask {
+  crop: string
+  icon: string
+  months: string
+  tip: string
+}
+
+export const XORAZM_CALENDAR: RegionalTask[] = [
+  {
+    crop: 'Sholi (Guruch)',
+    icon: '🌾',
+    months: 'Aprel – Sentabr',
+    tip: "Xorazm sholisi uchun suv qatlamini 5-8 sm ushlab turing, sho'r ko'tarilmasligi uchun drenajni ochiq saqlang.",
+  },
+  {
+    crop: 'Paxta (Xorazm-127 / Sulton)',
+    icon: '☁️',
+    months: 'Aprel – Oktabr',
+    tip: "Ekishdan oldin tuproq EC ko'rsatkichini tekshiring; shonalash davrida kaliy bilan oziqlantiring.",
+  },
+  {
+    crop: 'Qovun (Gurvak / Mirzachuli)',
+    icon: '🍈',
+    months: 'May – Avgust',
+    tip: "Tuzli tuproqda jo'yak ustidan emas, yon tomonidan sug'oring; shira va o'rgimchakkanani erta tekshiring.",
+  },
+  {
+    crop: 'Kuzgi sho\'r yuvish',
+    icon: '💧',
+    months: 'Noyabr – Fevral',
+    tip: "Xorazm tuproqlari uchun gektariga 2,500 – 4,500 m³ suv bilan 2-3 marta sho'r yuvish eng muhim agro-tadbir.",
+  },
+]
+
+export function calculateSalinityLeaching(ecDsM: number, areaHa: number, soilType: 'sandy' | 'loamy' | 'clay') {
+  // O'zbekiston melioratsiya qoidalari asosida taxminiy sho'r yuvish normasi (m³/ga)
+  let basePerHa = 1500
+  let level = 'Sho\'rlanmagan'
+  let passes = 1
+
+  if (ecDsM >= 8) {
+    basePerHa = 4500
+    level = "Kuchli sho'rlangan"
+    passes = 3
+  } else if (ecDsM >= 4) {
+    basePerHa = 3000
+    level = "O'rtacha sho'rlangan"
+    passes = 2
+  } else if (ecDsM >= 2) {
+    basePerHa = 1800
+    level = "Kuchsiz sho'rlangan"
+    passes = 1
+  }
+
+  const soilFactor = soilType === 'clay' ? 1.2 : soilType === 'sandy' ? 0.8 : 1.0
+  const perHa = Math.round(basePerHa * soilFactor)
+  const totalM3 = Math.round(perHa * Math.max(0.1, areaHa))
+
+  return {
+    level,
+    perHa,
+    totalM3,
+    passes,
+    advice:
+      ecDsM >= 4
+        ? `Suvni ${passes} marta bo'lib bering (oraliq 5-7 kun), zovur-drenaj ishlayotganini tekshiring.`
+        : "Engil profilaktik sug'orish va organik go'ng/gips qo'shish yetarli.",
+  }
+}
+
+// ── 3. NPK FERTILIZER CALCULATOR ──────────────────────────────
+export const NPK_STANDARDS: Record<string, { n: number; p: number; k: number; note: string }> = {
+  pomidor: { n: 140, p: 90, k: 160, note: 'Meva tugishda kaliy (K) va kalsiy muhim.' },
+  paxta: { n: 180, p: 100, k: 80, note: "Azotni 3 ga bo'lib bering: ekish, shonalash, gullash." },
+  "bug'doy": { n: 120, p: 70, k: 50, note: "Bahorgi tup-tugish davrida azotli oziqlantirish hosilni +20% oshiradi." },
+  kartoshka: { n: 130, p: 95, k: 170, note: "Kaliy tugunak sifati va saqlanishini yaxshilaydi." },
+  sholi: { n: 150, p: 80, k: 70, note: "Ammoniy sulfat Xorazm sho'r tuprog'ida karbamiddan samaraliroq." },
+  qovun: { n: 90, p: 70, k: 120, note: "Gullashdan keyin azotni kamaytiring, kaliy shirinlikni oshiradi." },
+  uzum: { n: 85, p: 65, k: 110, note: "Bahor va meva to'lishida fosfor-kaliy bering." },
+  piyoz: { n: 110, p: 80, k: 100, note: "Piyoz boshi shakllanishida azotni to'xtating." },
+}
+
+export function calculateNPK(crop: string, areaHa: number) {
+  const std = NPK_STANDARDS[crop] || { n: 120, p: 80, k: 100, note: "Muvozanatli NPK qo'llang." }
+  const ha = Math.max(0.1, areaHa)
+  // Sof modda -> real o'g'it (Karbamid 46% N, Ammofos 46% P2O5, Kaliy xlorid 60% K2O)
+  const ureaKg = Math.round((std.n * ha) / 0.46)
+  const ammophosKg = Math.round((std.p * ha) / 0.46)
+  const potashKg = Math.round((std.k * ha) / 0.60)
+  return {
+    nKg: Math.round(std.n * ha),
+    pKg: Math.round(std.p * ha),
+    kKg: Math.round(std.k * ha),
+    ureaKg,
+    ammophosKg,
+    potashKg,
+    note: std.note,
+  }
+}
+
+// ── 4. AGRO-KREDIT SKORING (0 - 1000) ─────────────────────────
+export interface CreditScoreResult {
+  score: number
+  grade: 'A+' | 'A' | 'B' | 'C'
+  maxLoanUzs: string
+  interestHint: string
+  factors: { label: string; points: number; max: number }[]
+  nextStep: string
+}
+
+export function calculateCreditScore(input: {
+  diagnoses: number
+  chats: number
+  listings: number
+  pestReports: number
+  hasPhone: boolean
+  hasLocation: boolean
+}): CreditScoreResult {
+  const profilePts = (input.hasPhone ? 100 : 0) + (input.hasLocation ? 100 : 0)
+  const diagPts = Math.min(250, input.diagnoses * 50)
+  const activityPts = Math.min(200, input.chats * 15 + input.pestReports * 40)
+  const marketPts = Math.min(200, input.listings * 65)
+  const basePts = 150
+
+  const score = Math.min(1000, basePts + profilePts + diagPts + activityPts + marketPts)
+
+  let grade: CreditScoreResult['grade'] = 'C'
+  let maxLoanUzs = '15 mln so\'m'
+  let interestHint = '22% yillik'
+  if (score >= 800) {
+    grade = 'A+'
+    maxLoanUzs = '150 mln so\'m'
+    interestHint = '14% imtiyozli'
+  } else if (score >= 620) {
+    grade = 'A'
+    maxLoanUzs = '80 mln so\'m'
+    interestHint = '16% agro-kredit'
+  } else if (score >= 420) {
+    grade = 'B'
+    maxLoanUzs = '40 mln so\'m'
+    interestHint = '19% standart'
+  }
+
+  let nextStep = "Profilingizni to'ldiring va AI tashxisdan foydalaning."
+  if (!input.hasPhone) nextStep = "Telefon raqamingizni qo'shing (+100 ball)."
+  else if (input.diagnoses < 3) nextStep = "Kamida 3 ta o'simlik tashxisi o'tkazing (+50 ball/ta)."
+  else if (input.listings < 2) nextStep = "Bozorga mahsulot yoki forward kontrakt joylang (+65 ball)."
+  else if (input.pestReports < 1) nextStep = "Hamjamiyatga zararkunanda hisoboti yuboring (+40 ball)."
+
+  return {
+    score,
+    grade,
+    maxLoanUzs,
+    interestHint,
+    factors: [
+      { label: 'Profil tasdiqlanganligi', points: profilePts, max: 200 },
+      { label: 'AI Dala monitoringi', points: diagPts, max: 250 },
+      { label: 'Hamjamiyat & Agronom faolligi', points: activityPts, max: 200 },
+      { label: 'Bozor aylanmasi', points: marketPts, max: 200 },
+    ],
+    nextStep,
+  }
+}
+
+// ── 5. GAMIFICATION & LEADERBOARD ─────────────────────────────
+export function calculateFarmerPoints(input: {
+  diagnoses: number
+  chats: number
+  listings: number
+  pestReports: number
+}) {
+  const points =
+    input.diagnoses * 25 +
+    input.pestReports * 30 +
+    input.listings * 35 +
+    input.chats * 5
+
+  let level = 'Yangi Fermer 🌱'
+  if (points >= 500) level = 'Oltin Agronom 🏆'
+  else if (points >= 250) level = 'Tajribali Dehqon 🌾'
+  else if (points >= 100) level = 'Faol Fermer 🚜'
+
+  return { points, level }
+}
+
+// ── 6. DETERMINISTIC SVG QR MATRIX (Traceability Passport) ────
+export function generateQrMatrix(seedText: string, size = 21): boolean[][] {
+  const grid: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false))
+
+  const placeFinder = (r0: number, c0: number) => {
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        const border = r === 0 || r === 6 || c === 0 || c === 6
+        const center = r >= 2 && r <= 4 && c >= 2 && c <= 4
+        grid[r0 + r][c0 + c] = border || center
+      }
+    }
+  }
+
+  placeFinder(0, 0)
+  placeFinder(0, size - 7)
+  placeFinder(size - 7, 0)
+
+  // Deterministic hash stream from seedText
+  let hash = 2166136261
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const inTopLeft = r < 8 && c < 8
+      const inTopRight = r < 8 && c >= size - 8
+      const inBotLeft = r >= size - 8 && c < 8
+      if (inTopLeft || inTopRight || inBotLeft) continue
+
+      if (r === 6 || c === 6) {
+        grid[r][c] = (r + c) % 2 === 0
+        continue
+      }
+
+      hash ^= (r * 31 + c * 17) & 0xff
+      hash = Math.imul(hash, 16777619)
+      grid[r][c] = ((hash >>> 16) & 1) === 1
+    }
+  }
+  return grid
+}
