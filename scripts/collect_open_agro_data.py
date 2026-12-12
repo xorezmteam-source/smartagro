@@ -7,6 +7,7 @@ Ixtiyoriy tekshiruv: --verify-ollama (lokal Ollama) yoki --verify-claude (Anthro
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -19,26 +20,27 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
+PIPELINE_DATA = ROOT / "data_pipeline" / "data"
 SUPABASE_DIR = ROOT / "supabase"
 DISEASES_TS = ROOT / "lib" / "diseases-db.ts"
 
 HEADERS = {"User-Agent": "SmartAgroAI-OpenCollector/2.0 (INHA Tashkent)"}
 
 UZ_REGIONS = [
-    ("Xorazm", 41.55, 60.63, "high"),
+    ("Xorazm", 41.51, 60.53, "high"),
     ("Qoraqalpog'iston", 42.45, 59.61, "high"),
     ("Toshkent viloyati", 41.00, 69.50, "low"),
-    ("Toshkent shahar", 41.31, 69.24, "low"),
-    ("Samarqand", 39.65, 66.96, "low"),
-    ("Buxoro", 39.77, 64.46, "high"),
-    ("Andijon", 40.78, 72.34, "low"),
-    ("Farg'ona", 40.39, 71.79, "moderate"),
-    ("Namangan", 41.00, 71.67, "low"),
+    ("Toshkent shahar", 41.22, 69.38, "low"),
+    ("Samarqand", 39.72, 66.85, "low"),
+    ("Buxoro", 39.84, 64.35, "high"),
+    ("Andijon", 40.72, 72.25, "low"),
+    ("Farg'ona", 40.44, 71.68, "moderate"),
+    ("Namangan", 40.94, 71.55, "low"),
     ("Qashqadaryo", 38.86, 65.79, "moderate"),
     ("Surxondaryo", 37.94, 67.57, "moderate"),
-    ("Jizzax", 40.12, 67.84, "moderate"),
-    ("Sirdaryo", 40.38, 68.70, "high"),
-    ("Navoiy", 40.08, 65.38, "moderate"),
+    ("Jizzax", 40.18, 67.74, "moderate"),
+    ("Sirdaryo", 40.42, 68.62, "high"),
+    ("Navoiy", 40.15, 65.28, "moderate"),
 ]
 
 WIKI_TOPICS = [
@@ -362,6 +364,55 @@ def main():
             "output": summary,
             "source": "Uzbekistan Pesticide Registry",
         })
+
+    # 5/5 FAOSTAT Uzbekistan production summary (if downloaded by data_pipeline)
+    fao_prod = PIPELINE_DATA / "fao" / "production_uzbekistan.csv"
+    if fao_prod.exists():
+        print("5/5 Integrating FAOSTAT Uzbekistan crop statistics...")
+        latest_by_item = {}
+        with fao_prod.open("r", encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                elem = row.get("Element", "")
+                if elem not in ("Production", "Yield", "Area harvested"):
+                    continue
+                item = row.get("Item", "")
+                year = int(row.get("Year") or 0)
+                val = row.get("Value", "")
+                unit = row.get("Unit", "")
+                if not item or not val or year < 2018:
+                    continue
+                key = (item, elem)
+                if key not in latest_by_item or year > latest_by_item[key][0]:
+                    latest_by_item[key] = (year, val, unit)
+
+        items_grouped = {}
+        for (item, elem), (year, val, unit) in latest_by_item.items():
+            items_grouped.setdefault(item, {})[elem] = (year, val, unit)
+
+        for item, metrics in sorted(items_grouped.items())[:25]:
+            parts = [f"{e}: {v} {u} ({y})" for e, (y, v, u) in metrics.items()]
+            summary = f"O'zbekiston bo'yicha {item} statistikasi (FAOSTAT): " + "; ".join(parts) + "."
+            slug = f"fao-{re.sub(r'[^a-z0-9]+', '-', item.lower()).strip('-')}"
+            knowledge_records.append({
+                "slug": slug,
+                "category": "fao_stats",
+                "crop": item.lower(),
+                "region": "O'zbekiston",
+                "title_uz": f"FAOSTAT: {item} (O'zbekiston)",
+                "scientific_name": "FAOSTAT Official",
+                "summary_uz": summary,
+                "treatments": [],
+                "source_name": "FAOSTAT",
+                "source_url": "https://www.fao.org/faostat/",
+                "verified_by": verifier,
+            })
+            training_samples.append({
+                "topic": "fao_statistics",
+                "instruction": f"O'zbekistonda {item} yetishtirish va hosildorlik statistikasi qanday?",
+                "input": f"Ekin: {item}, Mamlakat: Uzbekistan",
+                "output": summary,
+                "source": "FAOSTAT",
+            })
 
     # Save JSON knowledge
     bundle = {
