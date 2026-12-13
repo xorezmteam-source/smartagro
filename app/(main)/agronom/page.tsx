@@ -11,6 +11,7 @@ interface ChatMessage {
 
 const SUGGESTIONS = [
   'Pomidor barglari sariqaribdi',
+  'Hosildorlikni +35% qanday oshirish mumkin?',
   "Paxtaga qachon sug'orish kerak?",
   "Xorazmda tuproq sho'rlanishiga nima qilish kerak?",
   "Sholi kasalliklaridan qanday saqlanish?",

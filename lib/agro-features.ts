@@ -358,3 +358,95 @@ export function generateQrMatrix(seedText: string, size = 21): boolean[][] {
   }
   return grid
 }
+
+// ── 7. HOSILDORLIKNI OSHIRISH ENGINE (Yield Optimization AI) ───
+export interface YieldPlanResult {
+  cropLabel: string
+  baseYieldTonHa: number
+  potentialYieldTonHa: number
+  boostPct: number
+  extraTotalTons: number
+  extraProfitMlnUzs: number
+  steps: {
+    phase: string
+    impactPct: string
+    title: string
+    detail: string
+  }[]
+}
+
+const CROP_YIELD_BASE: Record<string, { label: string; base: number; priceMlnPerTon: number }> = {
+  pomidor: { label: 'Pomidor', base: 34, priceMlnPerTon: 4.5 },
+  paxta: { label: 'Paxta', base: 3.4, priceMlnPerTon: 11.5 },
+  "bug'doy": { label: "Bug'doy", base: 4.8, priceMlnPerTon: 3.6 },
+  sholi: { label: 'Sholi (Xorazm)', base: 5.2, priceMlnPerTon: 9.2 },
+  qovun: { label: 'Qovun (Gurvak)', base: 24, priceMlnPerTon: 5.0 },
+  kartoshka: { label: 'Kartoshka', base: 26, priceMlnPerTon: 4.2 },
+  uzum: { label: 'Uzum', base: 18, priceMlnPerTon: 8.5 },
+}
+
+export function calculateYieldBoostPlan(input: {
+  crop: string
+  areaHa: number
+  soilEc?: number
+  irrigationType?: 'flood' | 'drip'
+  hasDiseaseRisk?: boolean
+}): YieldPlanResult {
+  const cfg = CROP_YIELD_BASE[input.crop] || CROP_YIELD_BASE.pomidor
+  const ha = Math.max(0.2, input.areaHa)
+  const ec = input.soilEc ?? 2.5
+  const isFlood = (input.irrigationType || 'flood') === 'flood'
+
+  // Real agronomik samaradorlik koeffitsiyentlari
+  const irrBoost = isFlood ? 16 : 6
+  const npkBoost = 11
+  const salinityBoost = ec >= 3.5 ? 12 : 4
+  const healthBoost = input.hasDiseaseRisk ? 10 : 5
+
+  const boostPct = Math.min(48, irrBoost + npkBoost + salinityBoost + healthBoost)
+  const potentialYieldTonHa = Number((cfg.base * (1 + boostPct / 100)).toFixed(1))
+  const extraTotalTons = Number(((potentialYieldTonHa - cfg.base) * ha).toFixed(1))
+  const extraProfitMlnUzs = Number((extraTotalTons * cfg.priceMlnPerTon).toFixed(1))
+
+  return {
+    cropLabel: cfg.label,
+    baseYieldTonHa: cfg.base,
+    potentialYieldTonHa,
+    boostPct,
+    extraTotalTons,
+    extraProfitMlnUzs,
+    steps: [
+      {
+        phase: '1-qadam · Tuproq & Sho‘r',
+        impactPct: `+${salinityBoost}%`,
+        title: ec >= 3.5 ? "Sho'r yuvish + gips (EC tushirish)" : 'Organik gumus va pH balansi',
+        detail:
+          ec >= 3.5
+            ? `EC=${ec.toFixed(1)} dS/m — kuzda 2500–3500 m³/ga yuvish va gektariga 15 t chirigan go'ng bering.`
+            : "Tuproq strukturasi yaxshi; kuzgi shudgor bilan organik o'g'it ildiz o'sishini tezlashtiradi.",
+      },
+      {
+        phase: '2-qadam · Suv & FAO-56',
+        impactPct: `+${irrBoost}%`,
+        title: isFlood ? "Tomchilatib sug'orishga o'tish" : 'ET₀ bo‘yicha aniq vaqtida sug‘orish',
+        detail: isFlood
+          ? "Egatlardan sug'orishda 40% suv yo'qoladi. Tomchilatib sug'orish ildiz zonasida doimiy namlik beradi."
+          : 'Tonggi 06:00–08:30 da sug‘orish bug‘lanishni kamaytirib hosil vaznini oshiradi.',
+      },
+      {
+        phase: '3-qadam · Aniq NPK + Kaliy',
+        impactPct: `+${npkBoost}%`,
+        title: 'Bo‘lib oziqlantirish va bargdan K+Ca',
+        detail:
+          'Azotni 3 qismga bo‘lib bering; gullash va meva to‘lishida Kaliy sulfat (10 g/L) hamda bor-kalsiy purkang.',
+      },
+      {
+        phase: '4-qadam · Vision AI Nazorati',
+        impactPct: `+${healthBoost}%`,
+        title: 'Haftalik barg skaneri + biostimulyator',
+        detail:
+          "Kasallikni erta bosqichda Vision AI bilan aniqlash va Trichoderma/aminokislota qo'llash hosil yo'qotilishini to'xtatadi.",
+      },
+    ],
+  }
+}

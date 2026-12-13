@@ -160,6 +160,18 @@ def create_ollama_model():
     if res.returncode != 0:
         sys.exit(res.returncode)
 
+    vision_mf = ROOT / "ai_model" / "Modelfile.vision"
+    if vision_mf.exists():
+        lst = subprocess.run(["ollama", "list"], capture_output=True, text=True).stdout
+        if "qwen3-vl:2b-instruct" in lst:
+            print("[ollama] 'smartagro-vision' multimodal modeli yaratilmoqda...")
+            vres = subprocess.run(
+                ["ollama", "create", "smartagro-vision", "-f", str(vision_mf)],
+                capture_output=True,
+                text=True,
+            )
+            print(vres.stdout + vres.stderr)
+
 
 def rag_lookup(query: str, top_k: int = 3) -> str:
     if not RAG_EMBED_JSON.exists():

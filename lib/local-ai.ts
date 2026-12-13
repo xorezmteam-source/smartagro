@@ -22,7 +22,7 @@ export function getOllamaConfig() {
   const chatModel = process.env.SMARTAGRO_MODEL_NAME || process.env.OLLAMA_MODEL || 'smartagro-ai'
   const fallbackModel = process.env.OLLAMA_FALLBACK_MODEL || 'qwen3:4b-instruct'
   const embedModel = process.env.OLLAMA_EMBED_MODEL || 'nomic-embed-text'
-  const visionModel = process.env.OLLAMA_VISION_MODEL || ''
+  const visionModel = process.env.OLLAMA_VISION_MODEL || 'smartagro-vision'
   return { baseUrl, chatModel, fallbackModel, embedModel, visionModel }
 }
 

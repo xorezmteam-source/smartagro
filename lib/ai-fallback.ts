@@ -73,6 +73,10 @@ export async function generateFallbackAgronomReply(
     return `${location && location.toLowerCase().includes('xorazm') ? 'Xorazm hududi uchun: ' : ''}${leach.tip}\n\n${sholi.crop} bo'yicha: ${sholi.tip}`
   }
 
+  if (q.includes('hosil') || q.includes("ko'pay") || q.includes('oshir')) {
+    return "Hosildorlikni +25–40% oshirish uchun 3 qadam eng katta natija beradi: 1) Tomchilatib sug'orish va **FAO-56 ET₀** jadvaliga o'tish; 2) Azotni 3 bo'lib berib, gullash/meva to'lishida **Kaliy sulfat** (10 g/L) qo'shish; 3) Xorazm kabi sho'rlangan yerlarda kuzgi sho'r yuvish (EC < 2 dS/m) va haftalik AI barg skaneri orqali kasallikni erta to'xtatish."
+  }
+
   if (q.includes("sug'or") || q.includes('suv')) {
     return "Sug'orishni ertalab 06:00-08:00 yoki kechqurun 18:00-20:00 da o'tkazing — kunduzi suvning 35% gacha qismi bug'lanib ketadi. Tomchilatib sug'orish 40% suv tejaydi; aniq norma uchun Bosh sahifadagi 'Suv' kalkulyatoridan foydalaning."
   }
@@ -119,6 +123,11 @@ export function getFallbackVisionDiagnosis(cropHint?: string) {
         method: `${t.dose} — ${t.frequency}`,
       })),
       prevention: d.prevention.slice(0, 3),
+      yield_impact: `O'z vaqtida davolash bilan ${cropHint || 'ekin'} hosilining 15–30% yo'qotilishi oldi olinadi.`,
+      yield_boost: [
+        "Sug'orishni tonggi 06:00–08:30 ga o'tkazib, zamburug' namligini kamaytiring.",
+        "Barg tiklanishi uchun kaliy sulfat (10 g/L) va dengiz o'ti biostimulyatori bering.",
+      ],
       fallback_mode: true,
     }
   }
@@ -135,6 +144,11 @@ export function getFallbackVisionDiagnosis(cropHint?: string) {
     description: `${fb.description} (Zaxira bilim bazasi orqali baholandi)`,
     treatment: fb.treatment,
     prevention: fb.prevention,
+    yield_impact: "Erta davolash hosilning 20–30% qismini saqlab qoladi.",
+    yield_boost: [
+      "Tomchilatib sug'orishga o'tib suv va o'g'it samaradorligini +30% oshiring.",
+      "Meva tugish fazasida kaliy va kalsiyli barg oziqlantirish qo'llang.",
+    ],
     fallback_mode: true,
   }
 }

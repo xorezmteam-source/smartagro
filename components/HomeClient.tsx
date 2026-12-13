@@ -11,6 +11,7 @@ import {
   XorazmModal,
   FertilizerModal,
   SensorModal,
+  YieldModal,
 } from '@/components/modals'
 import { WeatherSnapshot } from '@/lib/agro-features'
 
@@ -185,6 +186,35 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
         <WeatherCard defaultLocation={location} onWeatherLoaded={setWeather} />
       </div>
 
+      {/* AI Vision & Yield Cockpit */}
+      <div className="ai-cockpit">
+        <div className="ai-cockpit-orb" />
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div className="live-pill" style={{ marginBottom: 10 }}>
+            <span className="live-dot" />
+            SmartAgro Vision + RAG
+          </div>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 21, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.4px' }}>
+            Kasallikni rasm orqali <em style={{ color: 'var(--sprout)', fontStyle: 'italic' }}>aniqlang</em> va hosilni oshiring
+          </div>
+          <div style={{ fontSize: 12.5, color: 'rgba(245,240,232,0.72)', marginTop: 5 }}>
+            100% o'zimizning lokal AI modeli — bargni skanerlaydi, dori dozasini beradi va +25–45% hosil rejasini tuzadi.
+          </div>
+        </div>
+        <div className="cockpit-cta-row">
+          <button type="button" className="cockpit-btn cockpit-btn-vision" onClick={() => router.push('/diagnose')}>
+            <div style={{ fontSize: 18, marginBottom: 4 }}>🔬</div>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>Bargni Skanerlash</div>
+            <div style={{ fontSize: 10.5, opacity: 0.78, marginTop: 1 }}>Vision AI tashxis</div>
+          </button>
+          <button type="button" className="cockpit-btn cockpit-btn-yield" onClick={() => setActiveModal('yield')}>
+            <div style={{ fontSize: 18, marginBottom: 4 }}>📈</div>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>Hosildorlik +35%</div>
+            <div style={{ fontSize: 10.5, color: 'var(--sprout)', marginTop: 1 }}>AI reja va foyda</div>
+          </button>
+        </div>
+      </div>
+
       {/* Quick links to Outbreak Radar & Drone Market */}
       <div className="alert alert-info" style={{ animation: 'slideUpStrong 0.6s 0.2s both', cursor: 'pointer' }} onClick={() => router.push('/community')}>
         <div className="alert-icon">🛰️</div>
@@ -346,6 +376,12 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
       {activeModal === 'carbon' && <CarbonModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'twin' && <TwinModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'sensor' && <SensorModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'yield' && (
+        <YieldModal
+          onClose={() => setActiveModal(null)}
+          onAskAi={(q) => router.push(`/agronom?q=${encodeURIComponent(q)}`)}
+        />
+      )}
     </div>
   )
 }

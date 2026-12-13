@@ -57,8 +57,12 @@ export default function TopBar({ userName }: { userName?: string }) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="live-pill">
+            <span className="live-dot" />
+            VISION AI
+          </div>
           <div style={{
-            padding: '7px 11px',
+            padding: '7px 10px',
             borderRadius: 9,
             background: 'rgba(255,255,255,0.06)',
             fontSize: 10.5,

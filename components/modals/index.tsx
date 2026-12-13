@@ -7,6 +7,7 @@ import {
   calculateSalinityLeaching,
   calculateNPK,
   calculateFao56Irrigation,
+  calculateYieldBoostPlan,
   WeatherSnapshot,
 } from '@/lib/agro-features'
 import { getAllSoilProfiles } from '@/lib/knowledge-rag'
@@ -627,6 +628,137 @@ export function PestReportModal({
       <button className="btn btn-primary btn-block btn-lg" onClick={submit} disabled={!name.trim() || submitting}>
         {submitting ? <div className="spinner"></div> : '📤 Hisobot yuborish'}
       </button>
+    </Modal>
+  )
+}
+
+export function YieldModal({ onClose, onAskAi }: { onClose: () => void; onAskAi?: (prompt: string) => void }) {
+  const [crop, setCrop] = useState('pomidor')
+  const [area, setArea] = useState(2)
+  const [soilEc, setSoilEc] = useState(3.2)
+  const [irrigationType, setIrrigationType] = useState<'flood' | 'drip'>('flood')
+
+  const plan = calculateYieldBoostPlan({
+    crop,
+    areaHa: area,
+    soilEc,
+    irrigationType,
+    hasDiseaseRisk: true,
+  })
+
+  return (
+    <Modal onClose={onClose} title="📈 Hosildorlikni Oshirish AI" sub="FAO-56 + NPK + Sho'r nazorati + Vision AI asosida hosil rejasi">
+      <div style={{
+        background: 'linear-gradient(135deg, #132c17 0%, #245728 65%, #377a3b 100%)',
+        borderRadius: 18,
+        padding: 18,
+        color: 'var(--cream)',
+        marginBottom: 14,
+        position: 'relative',
+        overflow: 'hidden',
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+          <div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: 1.5, color: 'var(--sprout)', textTransform: 'uppercase' }}>
+              Kutilayotgan o'sish
+            </div>
+            <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 38, fontWeight: 700, lineHeight: 1.05, marginTop: 4 }}>
+              +{plan.boostPct}% <span style={{ fontSize: 15, fontWeight: 500, color: 'rgba(245,240,232,0.75)' }}>hosil</span>
+            </div>
+            <div style={{ fontSize: 12.5, color: 'rgba(245,240,232,0.82)', marginTop: 4 }}>
+              {plan.baseYieldTonHa} → <b style={{ color: '#86efac' }}>{plan.potentialYieldTonHa} t/ga</b> · Jami +{plan.extraTotalTons} tonna
+            </div>
+          </div>
+          <div style={{
+            background: 'rgba(134,239,172,0.16)',
+            border: '1px solid rgba(134,239,172,0.35)',
+            borderRadius: 12,
+            padding: '8px 11px',
+            textAlign: 'right',
+          }}>
+            <div style={{ fontSize: 10, color: 'rgba(245,240,232,0.7)' }}>Qo'shimcha daromad</div>
+            <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 18, fontWeight: 700, color: '#fde68a' }}>
+              +{plan.extraProfitMlnUzs} mln
+            </div>
+          </div>
+        </div>
+        <div className="yield-bar-track" style={{ background: 'rgba(255,255,255,0.14)', marginTop: 12 }}>
+          <div className="yield-bar-fill" style={{ width: `${Math.min(100, 50 + plan.boostPct)}%` }} />
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+        <div>
+          <label className="input-label">Ekin turi</label>
+          <select className="input" value={crop} onChange={(e) => setCrop(e.target.value)}>
+            <option value="pomidor">🍅 Pomidor</option>
+            <option value="paxta">☁️ Paxta</option>
+            <option value="sholi">🍚 Sholi (Xorazm)</option>
+            <option value="bug'doy">🌾 Bug'doy</option>
+            <option value="qovun">🍈 Qovun</option>
+            <option value="kartoshka">🥔 Kartoshka</option>
+            <option value="uzum">🍇 Uzum</option>
+          </select>
+        </div>
+        <div>
+          <label className="input-label">Maydon (gektar)</label>
+          <input type="number" className="input" min="0.2" step="0.5" value={area} onChange={(e) => setArea(parseFloat(e.target.value) || 0.2)} />
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 10 }}>
+        <label className="input-label">Tuproq sho'rlanishi EC: {soilEc.toFixed(1)} dS/m</label>
+        <input type="range" min="0.5" max="10" step="0.1" value={soilEc} onChange={(e) => setSoilEc(parseFloat(e.target.value))} style={{ width: '100%' }} />
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+        <button
+          type="button"
+          className={'btn btn-sm ' + (irrigationType === 'flood' ? 'btn-primary' : 'btn-ghost')}
+          style={{ flex: 1 }}
+          onClick={() => setIrrigationType('flood')}
+        >
+          🌊 Egatdan sug'orish
+        </button>
+        <button
+          type="button"
+          className={'btn btn-sm ' + (irrigationType === 'drip' ? 'btn-primary' : 'btn-ghost')}
+          style={{ flex: 1 }}
+          onClick={() => setIrrigationType('drip')}
+        >
+          💧 Tomchilatib sug'orish
+        </button>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
+        {plan.steps.map((s) => (
+          <div key={s.phase} className="task-card" style={{ marginBottom: 0, cursor: 'default' }}>
+            <div className="task-body">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
+                <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--leaf)', fontWeight: 700 }}>{s.phase}</span>
+                <span className="chip chip-green">{s.impactPct}</span>
+              </div>
+              <div className="task-title" style={{ fontSize: 13.5 }}>{s.title}</div>
+              <div style={{ fontSize: 12, color: '#5a4a35', lineHeight: 1.45, marginTop: 2 }}>{s.detail}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {onAskAi && (
+        <button
+          type="button"
+          className="btn btn-primary btn-block"
+          onClick={() => {
+            onClose()
+            onAskAi(
+              `${area} gektar ${plan.cropLabel} dalasi (EC ${soilEc.toFixed(1)} dS/m, ${irrigationType === 'drip' ? 'tomchilatib' : "egatdan sug'orish"}) uchun hosildorlikni +${plan.boostPct}% oshirish bo'yicha aniq o'g'it va sug'orish rejasini tuzib bering.`
+            )
+          }}
+        >
+          🤖 Smart Agro AI dan batafsil reja olish
+        </button>
+      )}
     </Modal>
   )
 }

@@ -18,6 +18,8 @@ interface DiagnosisResult {
   description?: string
   treatment?: { name: string; method: string }[]
   prevention?: string[]
+  yield_impact?: string
+  yield_boost?: string[]
   fallback_mode?: boolean
   outbreak_alert?: { region: string; count: number; disease: string } | null
   context_used?: {
@@ -26,6 +28,7 @@ interface DiagnosisResult {
     soil: string
     rag_source: string
     rag_hits: number
+    ai_engine?: string
   }
 }
 
@@ -390,25 +393,44 @@ export default function DiagnosePage() {
       {image && (
         <>
           <div className="diag-result" style={{ marginBottom: 14 }}>
-            <div className={analyzing ? 'scanning-img' : ''}>
+            <div className={analyzing ? 'scanning-stage' : ''}>
               <img src={image} alt="Tahlil uchun" className="dr-img" />
+              {analyzing && (
+                <>
+                  <div className="scan-beam" />
+                  <div className="hud-corner hud-tl" />
+                  <div className="hud-corner hud-tr" />
+                  <div className="hud-corner hud-bl" />
+                  <div className="hud-corner hud-br" />
+                </>
+              )}
             </div>
           </div>
 
           {analyzing && (
             <div style={{
               textAlign: 'center',
-              padding: '30px 20px',
-              background: 'linear-gradient(135deg, var(--soil), var(--earth))',
+              padding: '26px 20px',
+              background: 'linear-gradient(135deg, var(--soil), #1d351f)',
               borderRadius: 20,
               color: 'var(--cream)',
               marginBottom: 14,
               position: 'relative',
               overflow: 'hidden',
+              border: '1px solid rgba(134, 239, 172, 0.2)',
             }}>
-              <div className="spinner-lg" style={{ margin: '0 auto 14px', borderTopColor: 'var(--sprout)' }}></div>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>AI tahlil qilmoqda...</div>
-              <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 13, color: 'rgba(245,240,232,0.7)' }}>Smart AI suratni o'rganmoqda</div>
+              <div className="spinner-lg" style={{ margin: '0 auto 12px', borderTopColor: 'var(--sprout)' }}></div>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>Vision AI suratni o'qimoqda...</div>
+              <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 12.5, color: 'rgba(245,240,232,0.72)', marginBottom: 12 }}>
+                Barg belgilari, kasallik va hosildorlik rejasi hisoblanmoqda
+              </div>
+              <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
+                {['1. Vision Scan', '2. Tuproq & Ob-havo', '3. Davo + Hosil'].map((step) => (
+                  <span key={step} className="live-pill" style={{ fontSize: 9 }}>
+                    {step}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
 
@@ -447,16 +469,41 @@ export default function DiagnosePage() {
                     </div>
                   ) : (
                     <>
-                      <div className="dr-name">{result.disease_name}</div>
-                      {result.disease_sci && <div className="dr-sci">{result.disease_sci}</div>}
-                      {result.confidence !== undefined && (
-                        <div className="dr-conf">
-                          <div className="dr-conf-bar">
-                            <div className="dr-conf-fill" style={{ width: `${confidence}%` }}></div>
-                          </div>
-                          <div className="dr-conf-val">{confidence}%</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                        <div style={{ flex: 1 }}>
+                          {result.context_used?.ai_engine && (
+                            <span className="chip chip-green" style={{ marginBottom: 6, display: 'inline-block' }}>
+                              {result.context_used.ai_engine.includes('vision') || result.context_used.ai_engine.includes('vl')
+                                ? `👁️ ${result.context_used.ai_engine}`
+                                : `🤖 ${result.context_used.ai_engine}`}
+                            </span>
+                          )}
+                          <div className="dr-name" style={{ marginBottom: 2 }}>{result.disease_name}</div>
+                          {result.disease_sci && <div className="dr-sci">{result.disease_sci}</div>}
                         </div>
-                      )}
+                        {result.confidence !== undefined && (
+                          <div className="gauge-wrap" title={`Ishonch: ${confidence}%`}>
+                            <svg width="68" height="68" viewBox="0 0 68 68" className="gauge-ring">
+                              <circle cx="34" cy="34" r="30" fill="none" stroke="rgba(26,18,8,0.08)" strokeWidth="6" />
+                              <circle
+                                cx="34"
+                                cy="34"
+                                r="30"
+                                fill="none"
+                                stroke={confidence >= 80 ? '#2d6a2f' : '#d97706'}
+                                strokeWidth="6"
+                                strokeLinecap="round"
+                                strokeDasharray="188.5"
+                                strokeDashoffset={188.5 - (188.5 * confidence) / 100}
+                                className="gauge-progress"
+                              />
+                            </svg>
+                            <div style={{ position: 'absolute', fontFamily: 'var(--mono)', fontSize: 12.5, fontWeight: 700, color: 'var(--soil)' }}>
+                              {confidence}%
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </>
                   )}
 
@@ -488,6 +535,29 @@ export default function DiagnosePage() {
                           ))}
                         </ul>
                       </div>
+                    </div>
+                  )}
+
+                  {(result.yield_impact || (result.yield_boost && result.yield_boost.length > 0)) && (
+                    <div className="yield-box">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                        <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--leaf)', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                          📈 Hosildorlikni Saqlash va Oshirish
+                        </div>
+                        <span className="chip chip-green">+20–35%</span>
+                      </div>
+                      {result.yield_impact && (
+                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--soil)', marginBottom: 6 }}>
+                          {cleanText(result.yield_impact)}
+                        </div>
+                      )}
+                      {result.yield_boost && result.yield_boost.length > 0 && (
+                        <ul style={{ paddingLeft: 18, margin: 0, fontSize: 12.5, color: '#3d2d1a' }}>
+                          {result.yield_boost.map((yb, i) => (
+                            <li key={i} style={{ marginBottom: 3 }}>{cleanText(yb)}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   )}
 

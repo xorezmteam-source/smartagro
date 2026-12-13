@@ -72,12 +72,17 @@ export default function WeatherCard({
     return (
       <div className="wcard">
         <div className="wcard-top">
-          <div>
+          <div style={{ flex: 1 }}>
             <div className="wcard-loc">{sourceIcon} {displayRegion}</div>
-            <div className="wcard-temp">--°</div>
-            <div className="wcard-cond">Ob-havo yuklanmoqda...</div>
+            <div className="skeleton-line" style={{ width: 108, height: 52, margin: '8px 0 10px' }} />
+            <div className="skeleton-line" style={{ width: 170, height: 14 }} />
           </div>
-          <div className="wcard-icon">⛅</div>
+          <div className="wcard-icon" style={{ animation: 'floaty 3s ease-in-out infinite' }}>⛅</div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+          <div className="skeleton-line" style={{ flex: 1, height: 28 }} />
+          <div className="skeleton-line" style={{ flex: 1, height: 28 }} />
+          <div className="skeleton-line" style={{ flex: 1, height: 28 }} />
         </div>
       </div>
     )
