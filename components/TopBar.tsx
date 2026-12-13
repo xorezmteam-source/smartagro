@@ -1,11 +1,20 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useState } from 'react'
 
+const NAV_LINKS = [
+  { href: '/', label: 'Bosh sahifa', icon: '🏠' },
+  { href: '/diagnose', label: 'Vision Tashxis', icon: '🔬' },
+  { href: '/agronom', label: 'AI Agronom', icon: '🌱' },
+  { href: '/community', label: 'Hamjamiyat', icon: '👥' },
+  { href: '/market', label: 'Bozor', icon: '🛒' },
+]
+
 export default function TopBar({ userName }: { userName?: string }) {
   const router = useRouter()
+  const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const handleSignOut = async () => {
@@ -15,64 +24,53 @@ export default function TopBar({ userName }: { userName?: string }) {
     router.refresh()
   }
 
+  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
+
   return (
     <>
       <header className="topbar">
-        {/* Premium brand mark — leaf icon + wordmark */}
-        <div className="tb-brand">
+        <div className="tb-brand" onClick={() => router.push('/')}>
           <div className="tb-mark">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Stylized leaf with stem — premium brand mark */}
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
               <path
-                d="M12 3C7.5 3 4 6.5 4 11c0 4.5 3.5 8 8 8 0-4.5 3.5-8 8-8 0-4.5-3.5-8-8-8z"
-                fill="url(#leafGrad)"
-                opacity="0.9"
+                d="M12 3C7.2 3 4 6.7 4 11.2c0 4.4 3.5 7.8 8 9.8 4.5-2 8-5.4 8-9.8C20 6.7 16.8 3 12 3z"
+                fill="url(#leafGradTop)"
               />
-              <path
-                d="M12 19V12"
-                stroke="#86efac"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M12 14L8 10M12 14L16 10"
-                stroke="#86efac"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                opacity="0.6"
-              />
+              <path d="M12 19V9M12 13l-3.5-3M12 15l3.5-3" stroke="#ecfdf5" strokeWidth="1.7" strokeLinecap="round" />
               <defs>
-                <linearGradient id="leafGrad" x1="4" y1="3" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#86efac"/>
-                  <stop offset="0.5" stopColor="#4caf50"/>
-                  <stop offset="1" stopColor="#2d6a2f"/>
+                <linearGradient id="leafGradTop" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#6ee7b7" />
+                  <stop offset="1" stopColor="#059669" />
                 </linearGradient>
               </defs>
             </svg>
           </div>
-          <div className="tb-wordmark">
+          <div>
             <div className="tb-name">Smart<span>Agro</span></div>
-            <div className="tb-tagline">FERMER · AI</div>
+            <div className="tb-tagline">VISION · AI</div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {/* Desktop horizontal nav */}
+        <nav className="tb-nav" aria-label="Asosiy menyu">
+          {NAV_LINKS.map((item) => (
+            <button
+              key={item.href}
+              type="button"
+              className={'tb-nav-link' + (isActive(item.href) ? ' active' : '')}
+              onClick={() => router.push(item.href)}
+            >
+              <span>{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div className="live-pill">
             <span className="live-dot" />
-            VISION AI
+            AI FAOL
           </div>
-          <div style={{
-            padding: '7px 10px',
-            borderRadius: 9,
-            background: 'rgba(255,255,255,0.06)',
-            fontSize: 10.5,
-            fontWeight: 600,
-            color: 'rgba(245,240,232,0.85)',
-            letterSpacing: '0.8px',
-            textTransform: 'uppercase',
-            border: '1px solid rgba(255,255,255,0.04)',
-            fontFamily: 'var(--mono)',
-          }}>UZ</div>
           <button className="tb-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menyu">
             👤
           </button>
@@ -85,7 +83,7 @@ export default function TopBar({ userName }: { userName?: string }) {
             position: 'fixed',
             inset: 0,
             zIndex: 99,
-            background: 'rgba(15,10,4,0.4)',
+            background: 'rgba(4,13,10,0.45)',
             backdropFilter: 'blur(4px)',
           }}
           onClick={() => setMenuOpen(false)}
@@ -93,50 +91,38 @@ export default function TopBar({ userName }: { userName?: string }) {
           <div
             style={{
               position: 'absolute',
-              top: 68,
-              right: 16,
-              background: 'var(--paper)',
+              top: 72,
+              right: 20,
+              background: '#fff',
               borderRadius: 16,
-              boxShadow: '0 20px 60px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)',
+              boxShadow: '0 20px 60px rgba(4,13,10,0.22)',
               padding: 8,
               minWidth: 220,
-              animation: 'scaleIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)',
-              transformOrigin: 'top right',
+              animation: 'scaleIn 0.2s ease-out',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             {userName && (
-              <div style={{ 
-                padding: '12px 14px', 
-                borderBottom: '1px solid rgba(0,0,0,0.06)',
-                marginBottom: 4,
-              }}>
-                <div style={{ 
-                  fontFamily: 'var(--serif)',
-                  fontSize: 15, 
-                  fontWeight: 700, 
-                  color: 'var(--soil)',
-                  letterSpacing: '-0.2px',
-                }}>{userName}</div>
-                <div style={{ 
-                  fontSize: 10.5, 
-                  color: 'var(--leaf)',
-                  fontFamily: 'var(--mono)',
-                  letterSpacing: 0.8,
-                  textTransform: 'uppercase',
-                  fontWeight: 600,
-                  marginTop: 2,
-                }}>🌱 Bepul tier</div>
+              <div style={{ padding: '10px 12px', borderBottom: '1px solid #f1f5f9', marginBottom: 4 }}>
+                <div style={{ fontFamily: 'var(--serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)' }}>
+                  {userName}
+                </div>
+                <div style={{ fontSize: 10.5, color: 'var(--leaf)', fontFamily: 'var(--mono)', fontWeight: 700, marginTop: 2 }}>
+                  FAOL HISOB
+                </div>
               </div>
             )}
+
             <button
+              type="button"
               className="btn btn-ghost btn-block btn-sm"
-              style={{ justifyContent: 'flex-start', marginTop: 4 }}
+              style={{ justifyContent: 'flex-start', marginBottom: 4 }}
               onClick={() => { setMenuOpen(false); router.push('/profile') }}
             >
-              ⚙️ Profil
+              👤 Profil va Kredit Skoring
             </button>
             <button
+              type="button"
               className="btn btn-ghost btn-block btn-sm"
               style={{ justifyContent: 'flex-start', color: 'var(--danger)' }}
               onClick={handleSignOut}

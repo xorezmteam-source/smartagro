@@ -1,14 +1,14 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { translateAuthError } from '@/lib/auth-errors'
 
 export default function SignupPage() {
   const router = useRouter()
   const supabase = createClient()
-  const cardRef = useRef<HTMLDivElement>(null)
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -16,33 +16,27 @@ export default function SignupPage() {
   const [showPwd, setShowPwd] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
+
   const [needsVerification, setNeedsVerification] = useState(false)
+  const [otpCode, setOtpCode] = useState('')
+  const [cooldown, setCooldown] = useState(0)
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!cardRef.current) return
-    const rect = cardRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const cx = rect.width / 2
-    const cy = rect.height / 2
-    const rotX = ((y - cy) / cy) * -3
-    const rotY = ((x - cx) / cx) * 3
-    cardRef.current.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
-  }
-
-  const handleMouseLeave = () => {
-    if (cardRef.current) {
-      cardRef.current.style.transform = 'perspective(1200px) rotateX(0) rotateY(0)'
-    }
-  }
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000)
+    return () => clearTimeout(t)
+  }, [cooldown])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    setInfo(null)
 
+    const cleanEmail = email.trim()
     const { data, error: err } = await supabase.auth.signUp({
-      email: email.trim(),
+      email: cleanEmail,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
@@ -51,254 +45,271 @@ export default function SignupPage() {
     })
 
     if (err) {
-      setError(err.message)
+      setError(translateAuthError(err.message))
       setLoading(false)
-    } else if (data.user && !data.session) {
-      setNeedsVerification(true)
-      setLoading(false)
-    } else {
-      router.push('/')
-      router.refresh()
+      return
     }
+
+    // Supabase returns identities: [] when an account already exists with this email
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setError("Bu email allaqachon ro'yxatdan o'tgan. Kirish sahifasidan parol yoki Email kod bilan kiring.")
+      setLoading(false)
+      return
+    }
+
+    if (data.user && !data.session) {
+      setNeedsVerification(true)
+      setCooldown(60)
+      setInfo(`${cleanEmail} manziliga tasdiqlash kodi va havola yuborildi.`)
+      setLoading(false)
+      return
+    }
+
+    router.push('/')
+    router.refresh()
   }
 
-  if (needsVerification) {
-    return (
-      <div className="auth-bg">
-        <div className="auth-blob-1"></div>
-        <div className="auth-blob-2"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
+  const verifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (otpCode.trim().length < 6) {
+      setError('6 xonali kodni kiriting')
+      return
+    }
+    setLoading(true)
+    setError(null)
 
-        <div className="auth-card" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 72, marginBottom: 20, animation: 'floaty 3s ease-in-out infinite' }}>📬</div>
-          <h1 style={{
-            fontFamily: 'var(--serif)',
-            fontSize: 26,
-            fontWeight: 700,
-            color: 'var(--soil)',
-            marginBottom: 10,
-            letterSpacing: '-0.5px',
-          }}>
-            Emailingizni tasdiqlang
-          </h1>
-          <p style={{ fontSize: 14, color: '#7a6850', lineHeight: 1.6, marginBottom: 24 }}>
-            <b style={{ color: 'var(--leaf)' }}>{email}</b> manziliga tasdiqlash xati yuborildi.
-            Pochta qutingizni tekshiring va tasdiqlash havolasini bosing.
-          </p>
-          <div className="alert alert-info" style={{ textAlign: 'left', marginBottom: 20 }}>
-            <div className="alert-icon">💡</div>
-            <div style={{ flex: 1 }}>
-              <div className="alert-title">Xatni topa olmadingizmi?</div>
-              <div className="alert-text">Spam papkasini tekshiring yoki 2 daqiqa kuting</div>
-            </div>
-          </div>
-          <Link href="/login" className="btn btn-primary btn-block btn-lg" style={{ textDecoration: 'none' }}>
-            Login sahifasiga qaytish →
-          </Link>
-        </div>
-      </div>
-    )
+    const { error: err } = await supabase.auth.verifyOtp({
+      email: email.trim(),
+      token: otpCode.trim(),
+      type: 'signup',
+    })
+
+    if (err) {
+      setError(translateAuthError(err.message))
+      setLoading(false)
+      return
+    }
+
+    router.push('/')
+    router.refresh()
+  }
+
+  const resendCode = async () => {
+    setLoading(true)
+    setError(null)
+    setInfo(null)
+    const { error: err } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    })
+    setLoading(false)
+    if (err) {
+      setError(translateAuthError(err.message))
+    } else {
+      setCooldown(60)
+      setInfo('Tasdiqlash xati va kodi qayta yuborildi! Spam/Promotions papkasini ham tekshiring.')
+    }
   }
 
   return (
     <div className="auth-bg">
-      <div className="auth-blob-1"></div>
-      <div className="auth-blob-2"></div>
-      <div className="particle"></div>
-      <div className="particle"></div>
-      <div className="particle"></div>
-      <div className="particle"></div>
-      <div className="particle"></div>
-      <div className="particle"></div>
-      <div className="particle"></div>
-      <div className="particle"></div>
+      <div className="auth-blob-1" />
+      <div className="auth-blob-2" />
+      <div className="auth-grid-bg" />
 
-      <div
-        ref={cardRef}
-        className="auth-card"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{ transition: 'transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)' }}
-      >
-        <div className="auth-logo">
-          <div className="auth-logo-icon">🌱</div>
-          <div className="auth-logo-text">
-            Smart <span>Agro</span> AI
+      <div className="auth-split">
+        <div className="auth-showcase">
+          <div className="live-pill" style={{ width: 'fit-content', marginBottom: 18 }}>
+            <span className="live-dot" />
+            SmartAgro AI Platforma
+          </div>
+          <h1 className="auth-hero-title">
+            1 daqiqada <span>aqlli</span> fermer hisobini oching
+          </h1>
+          <p className="auth-hero-desc">
+            Barg rasmi orqali kasallik tashxisi, Xorazm sho&apos;r yuvish hisoblagichi, +35% hosildorlik AI rejasi va Agro-Bozor — barchasi bitta tizimda.
+          </p>
+          <div className="auth-feature-grid">
+            <div className="auth-feature-tile">
+              <div className="aft-icon">📸</div>
+              <div className="aft-title">Vision Skayner</div>
+              <div className="aft-sub">20+ ekin kasalliklarini tezkor aniqlash</div>
+            </div>
+            <div className="auth-feature-tile">
+              <div className="aft-icon">🌾</div>
+              <div className="aft-title">Hosildorlik AI</div>
+              <div className="aft-sub">NPK + sug&apos;orishdan maksimal foyda</div>
+            </div>
           </div>
         </div>
 
-        <div className="auth-sub">Bepul AI agronomingiz — bir daqiqa ichida</div>
-
-        <form onSubmit={submit}>
-          <div style={{ marginBottom: 14 }}>
-            <label className="input-label">Ismingiz</label>
-            <input
-              type="text"
-              className="input"
-              placeholder="Karim aka"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
-              disabled={loading}
-            />
+        <div className="auth-card">
+          <div className="auth-logo">
+            <div className="auth-logo-mark">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3C7.2 3 4 6.7 4 11.2c0 4.4 3.5 7.8 8 9.8 4.5-2 8-5.4 8-9.8C20 6.7 16.8 3 12 3z" fill="url(#lgSign)" />
+                <path d="M12 19V9M12 13l-3.5-3M12 15l3.5-3" stroke="#ecfdf5" strokeWidth="1.7" strokeLinecap="round" />
+                <defs>
+                  <linearGradient id="lgSign" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#34d399" />
+                    <stop offset="1" stopColor="#059669" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className="auth-logo-text">
+              Smart<span>Agro</span> AI
+            </div>
           </div>
 
-          <div style={{ marginBottom: 14 }}>
-            <label className="input-label">Email</label>
-            <input
-              type="email"
-              className="input"
-              placeholder="sizning@email.uz"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-              disabled={loading}
-            />
-          </div>
+          {needsVerification ? (
+            <div>
+              <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                <div style={{ fontSize: 44, marginBottom: 8 }}>📬</div>
+                <h2 style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 700, color: 'var(--soil)' }}>
+                  Emailni tasdiqlang
+                </h2>
+                <p style={{ fontSize: 13, color: '#64748b', marginTop: 6, lineHeight: 1.5 }}>
+                  <b style={{ color: 'var(--leaf)' }}>{email}</b> manziliga xat yuborildi. Havolani bosing yoki quyiga 6 xonali kodni kiriting:
+                </p>
+              </div>
 
-          <div style={{ marginBottom: 16 }}>
-            <label className="input-label">Parol (kamida 6 belgi)</label>
-            <div style={{ position: 'relative' }}>
-              <input
-                type={showPwd ? 'text' : 'password'}
-                className="input"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                minLength={6}
-                required
-                disabled={loading}
-                style={{ paddingRight: 50 }}
-              />
+              {info && (
+                <div className="alert alert-info" style={{ marginBottom: 12 }}>
+                  <div className="alert-icon">💡</div>
+                  <div style={{ flex: 1 }}><div className="alert-text">{info}</div></div>
+                </div>
+              )}
+
+              {error && (
+                <div className="alert alert-danger" style={{ marginBottom: 12 }}>
+                  <div className="alert-icon">⚠️</div>
+                  <div style={{ flex: 1 }}><div className="alert-text">{error}</div></div>
+                </div>
+              )}
+
+              <form onSubmit={verifyOtp}>
+                <div style={{ marginBottom: 12 }}>
+                  <label className="input-label">6 xonali tasdiqlash kodi</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    className="input otp-input"
+                    placeholder="• • • • • •"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                    required
+                  />
+                </div>
+                <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading || otpCode.length < 6}>
+                  {loading ? <div className="spinner" /> : 'Tasdiqlash va kirish →'}
+                </button>
+              </form>
+
               <button
                 type="button"
-                onClick={() => setShowPwd(!showPwd)}
-                style={{
-                  position: 'absolute',
-                  right: 8,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'rgba(26,18,8,0.05)',
-                  border: 'none',
-                  width: 36,
-                  height: 36,
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  fontSize: 14,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+                className="btn btn-ghost btn-block btn-sm"
+                style={{ marginTop: 10 }}
+                onClick={resendCode}
+                disabled={loading || cooldown > 0}
               >
-                {showPwd ? '🙈' : '👁'}
+                {cooldown > 0 ? `Qayta yuborish (${cooldown}s)` : '🔄 Kod / xatni qayta yuborish'}
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-ghost btn-block btn-sm"
+                style={{ marginTop: 6 }}
+                onClick={() => { setNeedsVerification(false); setError(null) }}
+              >
+                ← Emailni o&apos;zgartirish
               </button>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="auth-sub">Yangi fermer hisobini yaratish</div>
 
-          {error && (
-            <div className="alert alert-danger" style={{ marginBottom: 14 }}>
-              <div className="alert-icon">⚠️</div>
-              <div style={{ flex: 1 }}>
-                <div className="alert-title">Ro'yxatdan o'tish xatosi</div>
-                <div className="alert-text">{error}</div>
-              </div>
-            </div>
+              <form onSubmit={submit}>
+                <div style={{ marginBottom: 13 }}>
+                  <label className="input-label">Ismingiz</label>
+                  <input
+                    type="text"
+                    className="input"
+                    placeholder="Javohir aka"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    required
+                    disabled={loading}
+                  />
+                </div>
+
+                <div style={{ marginBottom: 13 }}>
+                  <label className="input-label">Email manzil</label>
+                  <input
+                    type="email"
+                    className="input"
+                    placeholder="fermer@agro.uz"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                    required
+                    disabled={loading}
+                  />
+                </div>
+
+                <div style={{ marginBottom: 16 }}>
+                  <label className="input-label">Parol (kamida 6 belgi)</label>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type={showPwd ? 'text' : 'password'}
+                      className="input"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      minLength={6}
+                      required
+                      disabled={loading}
+                      style={{ paddingRight: 48 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPwd(!showPwd)}
+                      className="pwd-eye-btn"
+                      aria-label="Parolni ko'rsatish"
+                    >
+                      {showPwd ? '🙈' : '👁'}
+                    </button>
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="alert alert-danger" style={{ marginBottom: 14 }}>
+                    <div className="alert-icon">⚠️</div>
+                    <div style={{ flex: 1 }}>
+                      <div className="alert-title">Ro&apos;yxatdan o&apos;tish xatosi</div>
+                      <div className="alert-text">{error}</div>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-block btn-lg"
+                  disabled={loading || !email || !password || password.length < 6}
+                >
+                  {loading ? <div className="spinner" /> : 'Hisob ochish →'}
+                </button>
+              </form>
+
+              <div className="auth-divider">ALLAQACHON BOR</div>
+
+              <Link href="/login" className="btn btn-ghost btn-block btn-lg" style={{ textDecoration: 'none' }}>
+                Tizimga kirish
+              </Link>
+            </>
           )}
-
-          <button
-            type="submit"
-            className="btn btn-primary btn-block btn-lg"
-            disabled={loading || !email || !password || password.length < 6}
-            style={{ marginBottom: 14 }}
-          >
-            {loading ? (
-              <>
-                <div className="spinner"></div>
-                Yaratilmoqda...
-              </>
-            ) : (
-              <>
-                Hisob ochish
-                <span style={{ fontSize: 16 }}>→</span>
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="auth-divider">ALLAQACHON BOR</div>
-
-        <Link href="/login" className="btn btn-ghost btn-block btn-lg" style={{ textDecoration: 'none' }}>
-          Tizimga kirish
-        </Link>
-
-        <div style={{
-          display: 'flex',
-          justifyContent: 'center',
-          gap: 6,
-          marginTop: 22,
-          paddingTop: 18,
-          borderTop: '1px solid rgba(26, 18, 8, 0.07)',
-          flexWrap: 'wrap',
-        }}>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            fontFamily: 'var(--mono)',
-            fontSize: 9.5,
-            letterSpacing: 0.6,
-            color: 'var(--leaf)',
-            background: 'rgba(45, 106, 47, 0.08)',
-            padding: '5px 10px',
-            borderRadius: 16,
-            textTransform: 'uppercase',
-            fontWeight: 600,
-          }}>🆓 Bepul</div>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            fontFamily: 'var(--mono)',
-            fontSize: 9.5,
-            letterSpacing: 0.6,
-            color: 'var(--clay)',
-            background: 'rgba(26, 18, 8, 0.04)',
-            padding: '5px 10px',
-            borderRadius: 16,
-            textTransform: 'uppercase',
-            fontWeight: 600,
-          }}>🔒 Xavfsiz</div>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            fontFamily: 'var(--mono)',
-            fontSize: 9.5,
-            letterSpacing: 0.6,
-            color: 'var(--clay)',
-            background: 'rgba(26, 18, 8, 0.04)',
-            padding: '5px 10px',
-            borderRadius: 16,
-            textTransform: 'uppercase',
-            fontWeight: 600,
-          }}>⚡ Tez</div>
-        </div>
-        <div style={{
-          textAlign: 'center',
-          fontFamily: 'var(--serif)',
-          fontStyle: 'italic',
-          fontSize: 12,
-          color: '#7a6850',
-          marginTop: 14,
-          lineHeight: 1.4,
-        }}>
-          O'zbekistondagi <b style={{ color: 'var(--leaf)', fontWeight: 600 }}>birinchi</b> kuchli AI agronom
         </div>
       </div>
     </div>

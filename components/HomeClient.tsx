@@ -104,114 +104,65 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
         </div>
       )}
 
-      {/* Top row: avatar */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 20, marginBottom: 4 }}>
-        <div className="home-avatar">{initials}</div>
-      </div>
-
       {/* Editorial greeting */}
-      <div style={{ marginBottom: 20, animation: 'fadeIn 0.5s 0.05s both' }}>
-        <div style={{
-          fontFamily: 'var(--mono)',
-          fontSize: 10,
-          letterSpacing: 2,
-          color: 'var(--clay)',
-          textTransform: 'uppercase',
-          fontWeight: 600,
-          marginBottom: 8,
-        }}>
-          {timeOfDay}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, animation: 'fadeIn 0.45s both' }}>
+        <div>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 10.5, letterSpacing: 1.5, color: 'var(--leaf)', textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>
+            {timeOfDay}
+          </div>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 700, color: 'var(--soil)', letterSpacing: '-0.6px', lineHeight: 1.1 }}>
+            {greeting}, <span style={{ color: 'var(--leaf)' }}>{userName}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+            <span className="chip chip-green">📍 {location}</span>
+            {isXorazmUser && (
+              <button
+                onClick={() => setActiveModal('xorazm')}
+                className="chip chip-amber"
+                style={{ border: 'none', cursor: 'pointer' }}
+              >
+                🏜️ Xorazm rejimi faol
+              </button>
+            )}
+          </div>
         </div>
-        <div style={{
-          fontFamily: 'var(--serif)',
-          fontSize: 32,
-          fontWeight: 700,
-          color: 'var(--soil)',
-          letterSpacing: '-0.8px',
-          lineHeight: 1.05,
-        }}>
-          {greeting},
+        <div className="home-avatar" onClick={() => router.push('/profile')} style={{ cursor: 'pointer' }}>
+          {initials}
         </div>
-        <div style={{
-          fontFamily: 'var(--serif)',
-          fontStyle: 'italic',
-          fontWeight: 500,
-          fontSize: 28,
-          color: 'var(--leaf)',
-          letterSpacing: '-0.5px',
-          lineHeight: 1.1,
-          marginTop: 2,
-        }}>
-          {userName}
+      </div>
+
+      {/* Responsive Bento Top Grid: Weather + AI Vision & Yield Cockpit */}
+      <div className="bento-home-top">
+        <div style={{ animation: 'slideUpStrong 0.55s 0.05s both' }}>
+          <WeatherCard defaultLocation={location} onWeatherLoaded={setWeather} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
-          <span style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            background: 'rgba(45, 106, 47, 0.08)',
-            color: 'var(--leaf)',
-            padding: '3px 9px',
-            borderRadius: 6,
-            fontWeight: 600,
-            fontSize: 10.5,
-            fontFamily: 'var(--mono)',
-            letterSpacing: 0.8,
-            textTransform: 'uppercase',
-          }}>
-            📍 {location}
-          </span>
-          {isXorazmUser && (
-            <button
-              onClick={() => setActiveModal('xorazm')}
-              style={{
-                background: 'rgba(200, 150, 42, 0.14)',
-                color: '#92400e',
-                border: 'none',
-                padding: '3px 9px',
-                borderRadius: 6,
-                fontWeight: 700,
-                fontSize: 10.5,
-                cursor: 'pointer',
-              }}
-            >
-              🏜️ Xorazm rejimi faol
+
+        <div className="ai-cockpit">
+          <div className="ai-cockpit-orb" />
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div className="live-pill" style={{ marginBottom: 10 }}>
+              <span className="live-dot" />
+              SmartAgro Vision + RAG
+            </div>
+            <div style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.4px' }}>
+              Kasallikni rasm orqali <span style={{ color: 'var(--sprout)' }}>aniqlang</span> va hosilni oshiring
+            </div>
+            <div style={{ fontSize: 12.5, color: 'rgba(248,250,252,0.75)', marginTop: 6, lineHeight: 1.5 }}>
+              O&apos;zimizning lokal Vision AI bargni skanerlaydi, tasdiqlangan dori dozasini beradi va +25–45% hosildorlik rejasini tuzadi.
+            </div>
+          </div>
+          <div className="cockpit-cta-row">
+            <button type="button" className="cockpit-btn cockpit-btn-vision" onClick={() => router.push('/diagnose')}>
+              <div style={{ fontSize: 18, marginBottom: 4 }}>🔬</div>
+              <div style={{ fontSize: 13, fontWeight: 700 }}>Bargni Skanerlash</div>
+              <div style={{ fontSize: 10.5, opacity: 0.82, marginTop: 1 }}>Vision AI tashxis</div>
             </button>
-          )}
-        </div>
-      </div>
-
-      {/* Weather with real callback */}
-      <div style={{ animation: 'slideUpStrong 0.6s 0.1s both' }}>
-        <WeatherCard defaultLocation={location} onWeatherLoaded={setWeather} />
-      </div>
-
-      {/* AI Vision & Yield Cockpit */}
-      <div className="ai-cockpit">
-        <div className="ai-cockpit-orb" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div className="live-pill" style={{ marginBottom: 10 }}>
-            <span className="live-dot" />
-            SmartAgro Vision + RAG
+            <button type="button" className="cockpit-btn cockpit-btn-yield" onClick={() => setActiveModal('yield')}>
+              <div style={{ fontSize: 18, marginBottom: 4 }}>📈</div>
+              <div style={{ fontSize: 13, fontWeight: 700 }}>Hosildorlik +35%</div>
+              <div style={{ fontSize: 10.5, color: 'var(--sprout)', marginTop: 1 }}>AI reja va foyda</div>
+            </button>
           </div>
-          <div style={{ fontFamily: 'var(--serif)', fontSize: 21, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.4px' }}>
-            Kasallikni rasm orqali <em style={{ color: 'var(--sprout)', fontStyle: 'italic' }}>aniqlang</em> va hosilni oshiring
-          </div>
-          <div style={{ fontSize: 12.5, color: 'rgba(245,240,232,0.72)', marginTop: 5 }}>
-            100% o'zimizning lokal AI modeli — bargni skanerlaydi, dori dozasini beradi va +25–45% hosil rejasini tuzadi.
-          </div>
-        </div>
-        <div className="cockpit-cta-row">
-          <button type="button" className="cockpit-btn cockpit-btn-vision" onClick={() => router.push('/diagnose')}>
-            <div style={{ fontSize: 18, marginBottom: 4 }}>🔬</div>
-            <div style={{ fontSize: 13, fontWeight: 700 }}>Bargni Skanerlash</div>
-            <div style={{ fontSize: 10.5, opacity: 0.78, marginTop: 1 }}>Vision AI tashxis</div>
-          </button>
-          <button type="button" className="cockpit-btn cockpit-btn-yield" onClick={() => setActiveModal('yield')}>
-            <div style={{ fontSize: 18, marginBottom: 4 }}>📈</div>
-            <div style={{ fontSize: 13, fontWeight: 700 }}>Hosildorlik +35%</div>
-            <div style={{ fontSize: 10.5, color: 'var(--sprout)', marginTop: 1 }}>AI reja va foyda</div>
-          </button>
         </div>
       </div>
 
@@ -357,14 +308,13 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
         </div>
 
         <div style={{
-          fontFamily: 'var(--serif)',
-          fontStyle: 'italic',
+          fontFamily: 'var(--sans)',
           fontSize: 13.5,
-          color: 'rgba(245,240,232,0.75)',
+          color: 'rgba(248,250,252,0.78)',
           lineHeight: 1.6,
           position: 'relative',
         }}>
-          Kuzgi sho'r yuvish, tomchilatib sug'orish va kaliyli oziqlantirish hosilni 25–35% oshiradi. Batafsil "Xorazm" tugmasini bosing.
+          Kuzgi sho&apos;r yuvish, tomchilatib sug&apos;orish va kaliyli oziqlantirish hosilni 25–35% oshiradi. Batafsil &quot;Xorazm&quot; yoki &quot;Hosildorlik +35%&quot; tugmasini bosing.
         </div>
       </div>
 

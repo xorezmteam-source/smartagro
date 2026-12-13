@@ -6,7 +6,7 @@ const items = [
   { id: 'home', icon: '🏠', label: 'Bosh', href: '/' },
   { id: 'diagnose', icon: '🔬', label: 'Tashxis', href: '/diagnose' },
   { id: 'agronom', icon: '🌱', label: 'Agronom', href: '/agronom' },
-  { id: 'community', icon: '👥', label: 'Hamjamiyat', href: '/community' },
+  { id: 'community', icon: '👥', label: 'Radar', href: '/community' },
   { id: 'market', icon: '🛒', label: 'Bozor', href: '/market' },
 ]
 
@@ -20,10 +20,11 @@ export default function BotNav() {
   }
 
   return (
-    <nav className="botnav">
+    <nav className="botnav" aria-label="Mobil navigatsiya">
       {items.map((it) => (
         <button
           key={it.id}
+          type="button"
           className={'bn-item' + (isActive(it.href) ? ' active' : '')}
           onClick={() => router.push(it.href)}
         >
