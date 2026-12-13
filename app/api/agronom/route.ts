@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { anthropic, MODEL, getAgronomSystemPrompt } from '@/lib/anthropic'
+import { getAgronomSystemPrompt } from '@/lib/anthropic'
 import { generateFallbackAgronomReply } from '@/lib/ai-fallback'
 import { retrieveAgroKnowledge } from '@/lib/knowledge-rag'
+import { chatWithOwnAI, semanticSearchOllama } from '@/lib/local-ai'
 import { normalizeQueryToLatin, matchOutputScript } from '@/lib/uz-translit'
 import { createClient } from '@/lib/supabase/server'
 import { checkRateLimit, sanitizeText } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
-export const maxDuration = 30
+export const maxDuration = 45
 
 export async function POST(req: NextRequest) {
   try {
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
       .single()
 
     const trimmed = body.messages
-      .slice(-20)
+      .slice(-12)
       .map((m: any) => ({
         role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
         content: sanitizeText(m.content, 4000),
@@ -62,19 +63,23 @@ export async function POST(req: NextRequest) {
     const isXorazm = userLocation.toLowerCase().includes('xorazm') || userLocation.toLowerCase().includes('qoraqalpog')
     const rawUserText = trimmed[trimmed.length - 1]?.content || ''
 
-    // Lotin/Kirill avtomatik aniqlash (Stage 6.4)
     const { latin: normalizedQuery, wasCyrillic } = normalizeQueryToLatin(rawUserText)
 
-    const rag = await retrieveAgroKnowledge(normalizedQuery, cropHint, userLocation, supabase)
+    // 1. O'zimizning SQL + Ollama vector RAG qidiruvi
+    const [rag, vecHits] = await Promise.all([
+      retrieveAgroKnowledge(normalizedQuery, cropHint, userLocation, supabase),
+      semanticSearchOllama(normalizedQuery, 3),
+    ])
+
     const soilInfo = rag.soil
       ? `Tuproq (ISRIC SoilGrids - ${rag.soil.region}): pH=${rag.soil.ph_water}, loy=${rag.soil.clay_pct}%, qum=${rag.soil.sand_pct}%, sho'rlanish=${rag.soil.salinity_risk}.`
       : ''
-    const ragFacts = [
-      soilInfo,
-      ...rag.entries.map((e) => `[${e.source_name}] ${e.title_uz}: ${e.summary_uz}`),
-    ]
-      .filter(Boolean)
-      .join('\n')
+
+    const mergedDocs = new Map<string, string>()
+    rag.entries.forEach((e) => mergedDocs.set(e.slug, `[${e.source_name}] ${e.title_uz}: ${e.summary_uz}`))
+    vecHits.forEach((v) => mergedDocs.set(v.slug, `[VectorRAG:${v.source_name}] ${v.title_uz}: ${v.summary_uz}`))
+
+    const ragFacts = [soilInfo, ...Array.from(mergedDocs.values())].filter(Boolean).join('\n')
 
     const locationContext = userLocation
       ? `\n\nFoydalanuvchi joylashuvi: ${userLocation}.${profile?.lat ? ` (GPS: ${profile.lat.toFixed(2)}, ${profile.lng?.toFixed(2)})` : ''}${isXorazm ? " Hudud sho'rlangan tuproqli (Xorazm/Orolbo'yi) — sholi, paxta, qovun va sho'r yuvish xususiyatlarini hisobga oling." : ''}`
@@ -83,32 +88,23 @@ export async function POST(req: NextRequest) {
     const scriptInstruction = wasCyrillic
       ? "\nMUHIM: Foydalanuvchi kirill yozuvida yozdi — javobni O'ZBEK KIRILL yozuvida bering."
       : ''
-    const ragSection = ragFacts ? `\n\n══════ SQL VA OCHIQ MANBALAR (RAG) ══════\n${ragFacts}\nFaqat shu hujjatlar va tasdiqlangan preparatlar doirasida aniq doza ayting.` : ''
+    const ragSection = ragFacts
+      ? `\n\n══════ O'ZIMIZNING RAG BILIM BAZASI ══════\n${ragFacts}\nFaqat shu hujjatlar va tasdiqlangan preparatlar doirasida aniq doza ayting.`
+      : ''
+
     const systemPrompt = getAgronomSystemPrompt(cropHint || undefined) + locationContext + ragSection + scriptInstruction
 
+    // 2. O'zimizning Ollama modeli (smartagro-ai -> qwen3:4b-instruct -> fallback)
     let text = ''
-    let fallbackUsed = false
+    let modelUsed = 'local-knowledge-engine'
 
-    if (process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_API_KEY.includes('xxxxx')) {
-      try {
-        const response = await anthropic.messages.create({
-          model: MODEL,
-          max_tokens: 800,
-          system: systemPrompt,
-          messages: trimmed,
-        })
-        text = response.content
-          .filter((b: any) => b.type === 'text')
-          .map((b: any) => b.text)
-          .join('\n')
-          .trim()
-      } catch (aiErr) {
-        console.warn('Claude fallback triggered in /api/agronom:', aiErr)
-      }
+    const ownRes = await chatWithOwnAI([{ role: 'system', content: systemPrompt }, ...trimmed])
+    if (ownRes?.text) {
+      text = ownRes.text
+      modelUsed = `ollama:${ownRes.model}`
     }
 
     if (!text) {
-      fallbackUsed = true
       text = await generateFallbackAgronomReply(normalizedQuery, userLocation, ragFacts)
     }
 
@@ -129,9 +125,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         text,
-        fallback_mode: fallbackUsed,
-        rag_source: rag.source,
-        rag_hits: rag.entries.length,
+        model: modelUsed,
+        rag_source: vecHits.length > 0 ? `${rag.source}+ollama-vec` : rag.source,
+        rag_hits: mergedDocs.size,
         script: wasCyrillic ? 'cyrillic' : 'latin',
       },
       {

@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { anthropic, MODEL, getAgronomSystemPrompt } from '@/lib/anthropic'
+import { getAgronomSystemPrompt } from '@/lib/anthropic'
 import { generateFallbackAgronomReply } from '@/lib/ai-fallback'
 import { retrieveAgroKnowledge } from '@/lib/knowledge-rag'
+import { chatWithOwnAI, semanticSearchOllama } from '@/lib/local-ai'
 import { normalizeQueryToLatin, matchOutputScript } from '@/lib/uz-translit'
 import { runVisionDiagnosisPipeline } from '@/lib/vision-diagnose'
 
 // ============================================================
-// SMART AGRO AI — DIRECT TELEGRAM BOT (Dialogflow'siz + Rasm + Ovoz + Lotin/Kirill)
+// SMART AGRO AI — 100% SELF-OWNED TELEGRAM BOT (Ollama + RAG + Vision)
 // ============================================================
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || ''
@@ -50,7 +51,7 @@ async function sendMainMenu(chatId: number, text: string) {
   await send(chatId, text, {
     reply_markup: {
       keyboard: [
-        [{ text: "🔬 Barg rasmi yuborish" }, { text: "💧 Sug'orish maslahat" }],
+        [{ text: '🔬 Barg rasmi yuborish' }, { text: "💧 Sug'orish maslahat" }],
         [{ text: '💰 Mahsulot sotish' }, { text: '🛒 Mahsulot sotib olish' }],
         [{ text: '🌐 Saytga kirish' }, { text: '🆘 Yordam' }],
       ],
@@ -66,33 +67,36 @@ async function sendMainMenu(chatId: number, text: string) {
   })
 }
 
-async function askDirectAgronom(rawQuestion: string): Promise<string> {
+async function askOwnAgronom(rawQuestion: string): Promise<string> {
   const { latin, wasCyrillic } = normalizeQueryToLatin(rawQuestion)
   let supabase: any = null
   try { supabase = createClient() } catch { supabase = null }
 
-  const rag = await retrieveAgroKnowledge(latin, undefined, undefined, supabase)
-  const ragFacts = rag.entries.map((e) => `[${e.source_name}] ${e.title_uz}: ${e.summary_uz}`).join('\n')
+  const [rag, vecHits] = await Promise.all([
+    retrieveAgroKnowledge(latin, undefined, undefined, supabase),
+    semanticSearchOllama(latin, 3),
+  ])
+
+  const ragFacts = [
+    ...rag.entries.map((e) => `[${e.source_name}] ${e.title_uz}: ${e.summary_uz}`),
+    ...vecHits.map((v) => `[VectorRAG] ${v.title_uz}: ${v.summary_uz}`),
+  ].join('\n')
 
   let reply = ''
-  if (process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_API_KEY.includes('xxxxx')) {
-    try {
-      const res = await anthropic.messages.create({
-        model: MODEL,
-        max_tokens: 550,
-        system:
-          getAgronomSystemPrompt() +
-          (ragFacts ? `\n\nBilim bazasi (faqat shu hujjatlardan doza ayting):\n${ragFacts}` : '') +
-          (wasCyrillic ? "\nFoydalanuvchi kirillda yozdi — javobni o'zbek kirillida bering." : ''),
-        messages: [{ role: 'user', content: rawQuestion }],
-      })
-      reply = res.content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n').trim()
-    } catch {
-      // Fallback below
-    }
-  }
+  const own = await chatWithOwnAI([
+    {
+      role: 'system',
+      content:
+        getAgronomSystemPrompt() +
+        (ragFacts ? `\n\nBilim bazasi (faqat shu hujjatlardan doza ayting):\n${ragFacts}` : '') +
+        (wasCyrillic ? "\nFoydalanuvchi kirillda yozdi — javobni o'zbek kirillida bering." : ''),
+    },
+    { role: 'user', content: rawQuestion },
+  ])
 
-  if (!reply) {
+  if (own?.text) {
+    reply = own.text
+  } else {
     reply = await generateFallbackAgronomReply(latin, undefined, ragFacts)
   }
 
@@ -111,19 +115,15 @@ async function downloadTelegramFileBase64(fileId: string): Promise<{ base64: str
   return { base64: buffer.toString('base64'), buffer }
 }
 
-async function transcribeVoice(buffer: Buffer): Promise<string | null> {
-  const openaiKey = process.env.OPENAI_API_KEY
-  if (!openaiKey) return null
+async function transcribeLocalStt(buffer: Buffer): Promise<string | null> {
+  // O'zimizning lokal Whisper / MMS STT serveri (STT_API_URL berilgan bo'lsa)
+  const sttUrl = process.env.STT_API_URL
+  if (!sttUrl) return null
   try {
     const form = new FormData()
     form.append('file', new Blob([new Uint8Array(buffer)], { type: 'audio/ogg' }), 'voice.ogg')
-    form.append('model', 'whisper-1')
     form.append('language', 'uz')
-    const r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${openaiKey}` },
-      body: form,
-    })
+    const r = await fetch(sttUrl, { method: 'POST', body: form, signal: AbortSignal.timeout(20000) })
     if (r.ok) {
       const data = await r.json()
       return data.text || null
@@ -216,8 +216,8 @@ export async function POST(req: NextRequest) {
         await send(
           chatId,
           isCorrect
-            ? '✅ Rahmat! Fikringiz Xorazm benchmark datasetiga saqlandi.'
-            : "🙏 Rahmat! Bu holat agronom Tohir tekshiruviga yuborildi."
+            ? '✅ Rahmat! Fikringiz double-training datasetiga saqlandi.'
+            : '🙏 Rahmat! Bu holat agronom tekshiruviga va qayta treningga yuborildi.'
         )
       }
       return NextResponse.json({ ok: true })
@@ -230,7 +230,7 @@ export async function POST(req: NextRequest) {
     const firstName: string = msg.from?.first_name || 'Foydalanuvchi'
     const session = sessions.get(chatId)
 
-    // 1. RASM YUBORILGANDA -> 6.2-QADAM: Web ilova bilan bir xil Vision + RAG pipeline!
+    // 1. RASM YUBORILGANDA -> O'zimizning Ollama Vision + RAG pipeline
     if (Array.isArray(msg.photo) && msg.photo.length > 0) {
       await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
       const largest = msg.photo[msg.photo.length - 1]
@@ -279,18 +279,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true })
     }
 
-    // 2. OVOZLI XABAR -> 6.3-QADAM
+    // 2. OVOZLI XABAR -> O'zimizning lokal STT + smartagro-ai
     if (msg.voice && !text) {
       await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
       const voiceFile = await downloadTelegramFileBase64(msg.voice.file_id)
-      const transcript = voiceFile ? await transcribeVoice(voiceFile.buffer) : null
+      const transcript = voiceFile ? await transcribeLocalStt(voiceFile.buffer) : null
       if (transcript) {
-        const answer = await askDirectAgronom(transcript)
+        const answer = await askOwnAgronom(transcript)
         await send(chatId, `🎙️ <i>"${transcript}"</i>\n\n🌱 ${answer}`)
       } else {
         await send(
           chatId,
-          `🎙️ Ovozli xabaringiz qabul qilindi! Savolingizni matn qilib yozing yoki veb-ilovadagi ovozli agronomni oching:`,
+          `🎙️ Ovozli xabar qabul qilindi! Savolingizni matn qilib yozing yoki veb-ilovadagi ovozli agronomni oching:`,
           {
             reply_markup: {
               inline_keyboard: [[{ text: '🎙️ Ovozli AI Agronom', web_app: { url: `${SITE_URL}/agronom` } }]],
@@ -310,7 +310,7 @@ export async function POST(req: NextRequest) {
       sessions.set(chatId, { mode: 'ai', chatLog: [] })
       await sendMainMenu(
         chatId,
-        `🌾 <b>Smart Agro AI</b> ga xush kelibsiz, <b>${firstName}</b>!\n\nBarg rasmini yuboring yoki o'zbek tilida (lotin/kirill) savol bering!`
+        `🌾 <b>Smart Agro AI</b> ga xush kelibsiz, <b>${firstName}</b>!\n\nO'zimizning mustaqil AI agronom (Ollama + RAG) xizmatingizda. Barg rasmini yuboring yoki lotin/kirillda savol bering!`
       )
       return NextResponse.json({ ok: true })
     }
@@ -336,7 +336,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (text === '🔬 Barg rasmi yuborish') {
-      await send(chatId, "📸 Kasallangan barg yoki o'simlik rasmini shu chatga yuboring — AI darhol tashxis qo'yadi!")
+      await send(chatId, "📸 Kasallangan barg yoki o'simlik rasmini shu chatga yuboring — o'zimizning AI darhol tashxis qo'yadi!")
       return NextResponse.json({ ok: true })
     }
 
@@ -367,9 +367,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true })
     }
 
-    // 3. BARCHA MATNLI SAVOLLAR -> TO'G'RIDAN-TO'G'RI CLAUDE + RAG (Dialogflow'siz!)
     await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
-    const answer = await askDirectAgronom(text)
+    const answer = await askOwnAgronom(text)
     await send(chatId, answer)
     return NextResponse.json({ ok: true })
   } catch (err) {
@@ -381,8 +380,9 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   return NextResponse.json({
     bot: 'SmartAgroUzBot',
-    engine: 'Direct Claude Vision + SQL RAG (Dialogflow-free)',
-    features: ['photo_diagnosis', 'feedback_buttons', 'latin_cyrillic', 'voice_stt'],
+    engine: 'Self-Owned Ollama (smartagro-ai) + SQL/Vector RAG',
+    external_ai_required: false,
+    features: ['photo_diagnosis', 'feedback_buttons', 'latin_cyrillic', 'local_stt'],
     status: 'active',
   })
 }

@@ -36,3 +36,7 @@ yarn-error.log*
 
 # Local heavy raw datasets (10 GB budget — keep local, only processed JSON/SQL in repo)
 data_pipeline/data/
+__pycache__/
+*.pyc
+rag_context.md
+.aider*

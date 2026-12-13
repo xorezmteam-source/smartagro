@@ -1,6 +1,7 @@
-import { anthropic, MODEL, VISION_DIAGNOSIS_PROMPT } from '@/lib/anthropic'
-import { getFallbackVisionDiagnosis } from '@/lib/ai-fallback'
+import { VISION_DIAGNOSIS_PROMPT } from '@/lib/anthropic'
 import { retrieveAgroKnowledge, getSoilProfile } from '@/lib/knowledge-rag'
+import { semanticSearchOllama } from '@/lib/local-ai'
+import { runLocalOllamaVision } from '@/lib/leaf-vision-local'
 import { DISEASES_BY_CROP } from '@/lib/diseases-db'
 
 const REGION_PIN_MAP: Record<string, [number, number]> = {
@@ -76,17 +77,18 @@ export async function runVisionDiagnosisPipeline(input: DiagnosePipelineInput) {
   const region = normalizeRegion(input.region)
   const cropHint = (input.cropHint || '').trim()
 
-  // 1. Dala konteksti (Ob-havo + SoilGrids tuproq)
-  const [weatherSummary, rag] = await Promise.all([
+  // 1. Dala konteksti (Ob-havo + SoilGrids tuproq) + O'zimizning RAG
+  const [weatherSummary, rag, vecHits] = await Promise.all([
     fetchLiveWeatherSummary(region),
     retrieveAgroKnowledge(cropHint || 'kasallik davolash', cropHint, region, input.supabase),
+    semanticSearchOllama(cropHint || 'kasallik barg dog', 3),
   ])
+
   const soil = rag.soil || getSoilProfile(region)
   const soilSummary = soil
     ? `pH ${soil.ph_water}, loy ${soil.clay_pct}%, qum ${soil.sand_pct}%, sho'rlanish xavfi: ${soil.salinity_risk}`
-    : "Standart tuproq"
+    : 'Standart tuproq'
 
-  // 2. Tasdiqlangan RAG dorilar konteksti
   const verifiedDocs = [
     ...(cropHint && DISEASES_BY_CROP[cropHint.toLowerCase()]
       ? DISEASES_BY_CROP[cropHint.toLowerCase()].map(
@@ -94,8 +96,9 @@ export async function runVisionDiagnosisPipeline(input: DiagnosePipelineInput) {
         )
       : []),
     ...rag.entries.map((e) => `[${e.source_name}] ${e.title_uz}: ${e.summary_uz}`),
+    ...vecHits.map((v) => `[VectorRAG] ${v.title_uz}: ${v.summary_uz}`),
   ]
-    .slice(0, 6)
+    .slice(0, 7)
     .join('\n')
 
   const enrichedSystemPrompt = `${VISION_DIAGNOSIS_PROMPT}
@@ -105,69 +108,35 @@ Hudud: ${region}
 Ob-havo: ${weatherSummary}
 Tuproq (SoilGrids): ${soilSummary}
 
-══════ RAG BILIM BAZASI VA TASDIQLANGAN DOZALAR ══════
-${verifiedDocs || "Mavjud bilim bazasidan foydalaning."}
+══════ O'ZIMIZNING RAG BILIM BAZASI VA TASDIQLANGAN DOZALAR ══════
+${verifiedDocs || 'Mavjud bilim bazasidan foydalaning.'}
 
-MUHIM QOIDA: Preparat nomi va dozasini FAQAT yuqoridagi bilim bazasidagi tasdiqlangan preparatlar doirasida yozing.`
+MUHIM QOIDA: Preparat nomi va dozasini FAQAT yuqoridagi tasdiqlangan bazadan oling. Boshqa tashqi API'ga murojaat qilmang.`
 
-  // 3. Claude Vision (yoki zaxira baza)
-  let parsed: any = null
-  if (process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_API_KEY.includes('xxxxx')) {
-    try {
-      const response = await anthropic.messages.create({
-        model: MODEL,
-        max_tokens: 1500,
-        system: enrichedSystemPrompt,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'image',
-                source: {
-                  type: 'base64',
-                  media_type: input.mediaType as any,
-                  data: input.base64,
-                },
-              },
-              {
-                type: 'text',
-                text: cropHint
-                  ? `Ekin turi taxminan: ${cropHint}. Hudud: ${region}. Rasmni tahlil qiling va JSON qaytaring.`
-                  : `Hudud: ${region}. Ushbu o'simlik suratini tahlil qiling va JSON qaytaring.`,
-              },
-            ],
-          },
-        ],
-      })
+  const userPrompt = cropHint
+    ? `Ekin turi: ${cropHint}. Hudud: ${region}. Rasm va dala kontekstini tahlil qilib JSON qaytaring.`
+    : `Hudud: ${region}. O'simlik rasmini tahlil qilib JSON qaytaring.`
 
-      const text = response.content
-        .filter((b: any) => b.type === 'text')
-        .map((b: any) => b.text)
-        .join('\n')
+  // 2. 100% O'ZIMIZNING OLLAMA VISION / SMARTAGRO-AI + LOCAL DB PIPELINE
+  const localOut = await runLocalOllamaVision(
+    input.base64,
+    input.mediaType,
+    enrichedSystemPrompt,
+    userPrompt,
+    cropHint
+  )
+  const parsed = localOut?.parsed
+  const modelUsed = localOut?.modelUsed || 'local-disease-db'
 
-      const jsonMatch = text.match(/\{[\s\S]*\}/)
-      if (jsonMatch) {
-        parsed = JSON.parse(jsonMatch[0])
-      }
-    } catch (visionErr) {
-      console.warn('Claude Vision fallback triggered:', visionErr)
-    }
-  }
-
-  if (!parsed) {
-    parsed = getFallbackVisionDiagnosis(cropHint)
-  }
-
-  if (parsed.is_plant === false) {
+  if (!parsed || parsed.is_plant === false) {
     return {
       is_plant: false,
       description:
-        parsed.description || "Suratda o'simlik topilmadi. Iltimos, barg yoki o'simlik suratini yuklang.",
+        parsed?.description || "Suratda o'simlik topilmadi. Iltimos, barg yoki o'simlik suratini yuklang.",
     }
   }
 
-  // 4. Natijani Supabase'ga yozish + Epidemiya Radari
+  // 3. Natijani Supabase'ga yozish + Epidemiya Radari
   let diagnosisId: string | null = null
   let outbreakAlert: { region: string; count: number; disease: string } | null = null
 
@@ -229,8 +198,9 @@ MUHIM QOIDA: Preparat nomi va dozasini FAQAT yuqoridagi bilim bazasidagi tasdiql
       region,
       weather: weatherSummary,
       soil: soilSummary,
-      rag_source: rag.source,
-      rag_hits: rag.entries.length,
+      rag_source: vecHits.length > 0 ? `${rag.source}+ollama-vec` : rag.source,
+      rag_hits: rag.entries.length + vecHits.length,
+      ai_engine: modelUsed,
     },
   }
 }
