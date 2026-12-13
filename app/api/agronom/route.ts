@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { anthropic, MODEL, getAgronomSystemPrompt } from '@/lib/anthropic'
 import { generateFallbackAgronomReply } from '@/lib/ai-fallback'
 import { retrieveAgroKnowledge } from '@/lib/knowledge-rag'
+import { normalizeQueryToLatin, matchOutputScript } from '@/lib/uz-translit'
 import { createClient } from '@/lib/supabase/server'
 import { checkRateLimit, sanitizeText } from '@/lib/rate-limit'
 
@@ -59,10 +60,12 @@ export async function POST(req: NextRequest) {
     const userLocation = sanitizeText(body.region || profile?.location || '', 120)
     const cropHint = sanitizeText(body.crop || '', 50)
     const isXorazm = userLocation.toLowerCase().includes('xorazm') || userLocation.toLowerCase().includes('qoraqalpog')
-    const lastUserText = trimmed[trimmed.length - 1]?.content || ''
+    const rawUserText = trimmed[trimmed.length - 1]?.content || ''
 
-    // SQL Full-Text Search + Open-Source SoilGrids/GBIF/Wikipedia RAG
-    const rag = await retrieveAgroKnowledge(lastUserText, cropHint, userLocation, supabase)
+    // Lotin/Kirill avtomatik aniqlash (Stage 6.4)
+    const { latin: normalizedQuery, wasCyrillic } = normalizeQueryToLatin(rawUserText)
+
+    const rag = await retrieveAgroKnowledge(normalizedQuery, cropHint, userLocation, supabase)
     const soilInfo = rag.soil
       ? `Tuproq (ISRIC SoilGrids - ${rag.soil.region}): pH=${rag.soil.ph_water}, loy=${rag.soil.clay_pct}%, qum=${rag.soil.sand_pct}%, sho'rlanish=${rag.soil.salinity_risk}.`
       : ''
@@ -77,8 +80,11 @@ export async function POST(req: NextRequest) {
       ? `\n\nFoydalanuvchi joylashuvi: ${userLocation}.${profile?.lat ? ` (GPS: ${profile.lat.toFixed(2)}, ${profile.lng?.toFixed(2)})` : ''}${isXorazm ? " Hudud sho'rlangan tuproqli (Xorazm/Orolbo'yi) — sholi, paxta, qovun va sho'r yuvish xususiyatlarini hisobga oling." : ''}`
       : ''
 
-    const ragSection = ragFacts ? `\n\n══════ SQL VA OCHIQ MANBALAR (RAG) ══════\n${ragFacts}` : ''
-    const systemPrompt = getAgronomSystemPrompt(cropHint || undefined) + locationContext + ragSection
+    const scriptInstruction = wasCyrillic
+      ? "\nMUHIM: Foydalanuvchi kirill yozuvida yozdi — javobni O'ZBEK KIRILL yozuvida bering."
+      : ''
+    const ragSection = ragFacts ? `\n\n══════ SQL VA OCHIQ MANBALAR (RAG) ══════\n${ragFacts}\nFaqat shu hujjatlar va tasdiqlangan preparatlar doirasida aniq doza ayting.` : ''
+    const systemPrompt = getAgronomSystemPrompt(cropHint || undefined) + locationContext + ragSection + scriptInstruction
 
     let text = ''
     let fallbackUsed = false
@@ -103,8 +109,10 @@ export async function POST(req: NextRequest) {
 
     if (!text) {
       fallbackUsed = true
-      text = await generateFallbackAgronomReply(lastUserText, userLocation, ragFacts)
+      text = await generateFallbackAgronomReply(normalizedQuery, userLocation, ragFacts)
     }
+
+    text = matchOutputScript(text, wasCyrillic)
 
     const userMsg = trimmed[trimmed.length - 1]
     if (userMsg?.role === 'user') {
@@ -124,6 +132,7 @@ export async function POST(req: NextRequest) {
         fallback_mode: fallbackUsed,
         rag_source: rag.source,
         rag_hits: rag.entries.length,
+        script: wasCyrillic ? 'cyrillic' : 'latin',
       },
       {
         headers: {

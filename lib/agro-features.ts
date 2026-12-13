@@ -17,7 +17,51 @@ export interface WeatherSnapshot {
     temperature_2m_max?: number[]
     temperature_2m_min?: number[]
     precipitation_sum?: number[]
+    et0_fao_evapotranspiration?: number[]
     wind_speed_10m_max?: number[]
+  }
+}
+
+// ── 1B. FAO-56 PENMAN-MONTEITH ET0 IRRIGATION ADVISOR ─────────
+export const CROP_KC: Record<string, number> = {
+  pomidor: 1.05,
+  paxta: 1.15,
+  "bug'doy": 0.95,
+  kartoshka: 1.05,
+  qovun: 0.95,
+  piyoz: 0.90,
+  uzum: 0.80,
+  sabzi: 0.95,
+  sholi: 1.20,
+}
+
+export function calculateFao56Irrigation(
+  crop: string,
+  areaHa: number,
+  soil: 'sandy' | 'loamy' | 'clay',
+  weather?: WeatherSnapshot | null
+) {
+  const kc = CROP_KC[crop] || 1.0
+  const soilFactor = soil === 'sandy' ? 1.18 : soil === 'clay' ? 0.88 : 1.0
+  const et0Today = weather?.daily?.et0_fao_evapotranspiration?.[0]
+  const rain3Days = weather?.daily?.precipitation_sum?.slice(0, 3).reduce((a, b) => a + (b || 0), 0) || 0
+  const temp = weather?.current?.temperature_2m ?? 25
+
+  // ETc = ET0 * Kc (mm/kun). 1 mm / gektar = 10 m³ suv
+  const fallbackEt0 = temp > 30 ? 6.2 : temp > 24 ? 4.8 : 3.4
+  const et0Used = typeof et0Today === 'number' && et0Today > 0 ? et0Today : fallbackEt0
+  const effectiveRainDaily = (rain3Days * 0.7) / 3
+  const netMmPerDay = Math.max(0, et0Used * kc * soilFactor - effectiveRainDaily)
+  const m3PerDay = Math.round(netMmPerDay * Math.max(0.1, areaHa) * 10)
+  const needIrrigation = netMmPerDay >= 1.2
+
+  return {
+    et0Mm: Number(et0Used.toFixed(1)),
+    kc,
+    rain3Days: Number(rain3Days.toFixed(1)),
+    m3PerDay,
+    needIrrigation,
+    verdict: needIrrigation ? "Bugun sug'orish kerak" : "Bugun sug'orish shart emas",
   }
 }
 

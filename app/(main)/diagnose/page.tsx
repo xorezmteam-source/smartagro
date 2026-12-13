@@ -7,6 +7,7 @@ import { DISEASES_BY_CROP } from '@/lib/diseases-db'
 import { showToast } from '@/components/Toast'
 
 interface DiagnosisResult {
+  diagnosis_id?: string | null
   is_plant?: boolean
   plant_type?: string
   is_healthy?: boolean
@@ -19,6 +20,13 @@ interface DiagnosisResult {
   prevention?: string[]
   fallback_mode?: boolean
   outbreak_alert?: { region: string; count: number; disease: string } | null
+  context_used?: {
+    region: string
+    weather: string
+    soil: string
+    rag_source: string
+    rag_hits: number
+  }
 }
 
 interface OfflineItem {
@@ -55,6 +63,9 @@ export default function DiagnosePage() {
   const [selectedCrop, setSelectedCrop] = useState<string>('')
   const [recentHistory, setRecentHistory] = useState<any[]>([])
   const [offlineQueue, setOfflineQueue] = useState<OfflineItem[]>([])
+  const [feedbackSent, setFeedbackSent] = useState<'yes' | 'no' | null>(null)
+  const [showCorrection, setShowCorrection] = useState(false)
+  const [correctName, setCorrectName] = useState('')
 
   useEffect(() => {
     ;(async () => {
@@ -106,6 +117,32 @@ export default function DiagnosePage() {
     setResult(null)
     setError(null)
     setShowConfetti(false)
+    setFeedbackSent(null)
+    setShowCorrection(false)
+    setCorrectName('')
+  }
+
+  const sendFeedback = async (isCorrect: boolean, overrideDisease = '') => {
+    try {
+      await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          diagnosis_id: result?.diagnosis_id || null,
+          source: 'web',
+          crop: result?.plant_type || selectedCrop || null,
+          predicted_disease: result?.disease_name || null,
+          is_correct: isCorrect,
+          correct_disease: overrideDisease || null,
+          region: result?.context_used?.region || null,
+        }),
+      })
+      setFeedbackSent(isCorrect ? 'yes' : 'no')
+      setShowCorrection(false)
+      showToast(isCorrect ? "Rahmat! Test datasetiga qo'shildi ✅" : "Rahmat! Agronom tekshiruviga yuborildi 🙏")
+    } catch {
+      showToast('Fikr yuborishda xatolik')
+    }
   }
 
   const handleFile = async (file: File) => {
@@ -454,7 +491,51 @@ export default function DiagnosePage() {
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+                  {result.context_used && (
+                    <div style={{ fontSize: 11, color: '#5a4a35', background: 'rgba(45,106,47,0.06)', borderRadius: 10, padding: '8px 10px', marginTop: 12 }}>
+                      📍 <b>Dala konteksti:</b> {result.context_used.region} · {result.context_used.weather} · {result.context_used.soil} ({result.context_used.rag_source}, {result.context_used.rag_hits} RAG hujjat)
+                    </div>
+                  )}
+
+                  {/* "Tashxis to'g'rimi?" feedback tugmasi */}
+                  <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: 'rgba(26,18,8,0.04)' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--soil)', marginBottom: 8 }}>
+                      📊 Tashxis to'g'rimi? (Benchmark dataseti uchun)
+                    </div>
+                    {feedbackSent ? (
+                      <div style={{ fontSize: 12, color: 'var(--leaf)', fontWeight: 600 }}>
+                        {feedbackSent === 'yes'
+                          ? "✅ Tasdiqlandi! Sizning fikringiz bilan AI aniqligi oshadi."
+                          : "🙏 Xato belgilandi — Tohir (agronom) tekshiruviga yuborildi."}
+                      </div>
+                    ) : (
+                      <>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button type="button" className="btn btn-primary btn-sm" style={{ flex: 1 }} onClick={() => sendFeedback(true)}>
+                            👍 Ha, to'g'ri
+                          </button>
+                          <button type="button" className="btn btn-ghost btn-sm" style={{ flex: 1 }} onClick={() => setShowCorrection(true)}>
+                            👎 Yo'q, xato
+                          </button>
+                        </div>
+                        {showCorrection && (
+                          <div style={{ marginTop: 8, display: 'flex', gap: 6 }}>
+                            <input
+                              className="input"
+                              placeholder="To'g'ri kasallik nomi (ixtiyoriy)"
+                              value={correctName}
+                              onChange={(e) => setCorrectName(e.target.value)}
+                            />
+                            <button type="button" className="btn btn-soil btn-sm" onClick={() => sendFeedback(false, correctName)}>
+                              Yuborish
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
                     <button className="btn btn-ghost" style={{ flex: 1 }} onClick={reset}>🔄 Yangi tahlil</button>
                     <button className="btn btn-primary" style={{ flex: 1 }} onClick={askAgronom}>💬 AI dan so'rash</button>
                   </div>

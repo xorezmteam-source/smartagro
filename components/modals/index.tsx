@@ -6,6 +6,7 @@ import {
   XORAZM_CALENDAR,
   calculateSalinityLeaching,
   calculateNPK,
+  calculateFao56Irrigation,
   WeatherSnapshot,
 } from '@/lib/agro-features'
 import { getAllSoilProfiles } from '@/lib/knowledge-rag'
@@ -42,32 +43,27 @@ const fmt = (n: number) => {
 export function IrrigationModal({ onClose, weather }: { onClose: () => void; weather?: WeatherSnapshot | null }) {
   const [crop, setCrop] = useState('pomidor')
   const [area, setArea] = useState(1)
-  const [soil, setSoil] = useState('loamy')
+  const [soil, setSoil] = useState<'sandy' | 'loamy' | 'clay'>('loamy')
 
-  const baseWeekly = CROP_WATER[crop] || 40
-  const coef = SOIL_COEF[soil] || 1
-  const recentRain = weather?.daily?.precipitation_sum?.slice(0, 3).reduce((a: number, b: number) => a + b, 0) || 0
+  const fao = calculateFao56Irrigation(crop, area, soil, weather)
   const temp = weather?.current?.temperature_2m || 25
-  const tempBoost = temp > 30 ? 1.2 : temp > 25 ? 1.1 : 1
-
-  const dailyWater = Math.round(((baseWeekly * coef * tempBoost) - recentRain * 0.7) * area * 10 / 7)
-  const safeWater = Math.max(0, dailyWater)
 
   return (
-    <Modal onClose={onClose} title="💧 Aqlli sug'orish" sub="Real ob-havo + ekin + tuproq → kerakli suv miqdori">
+    <Modal onClose={onClose} title="💧 Aqlli sug'orish (FAO-56)" sub="Open-Meteo ET₀ + ekin koeffitsienti (Kc) + yog'in">
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Ekin</label>
         <select className="input" value={crop} onChange={(e) => setCrop(e.target.value)}>
           {CROP_OPTIONS.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+          <option value="sholi">🍚 Sholi</option>
         </select>
       </div>
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Maydon (gektar)</label>
-        <input type="number" className="input" value={area} step="0.1" min="0.1" max="100" onChange={(e) => setArea(parseFloat(e.target.value) || 0)} />
+        <input type="number" className="input" value={area} step="0.1" min="0.1" max="100" onChange={(e) => setArea(parseFloat(e.target.value) || 0.1)} />
       </div>
       <div style={{ marginBottom: 12 }}>
         <label className="input-label">Tuproq</label>
-        <select className="input" value={soil} onChange={(e) => setSoil(e.target.value)}>
+        <select className="input" value={soil} onChange={(e) => setSoil(e.target.value as any)}>
           <option value="sandy">Qumloq (suv tez ketadi)</option>
           <option value="loamy">Loyqa (o'rtacha)</option>
           <option value="clay">Gilli (suv ushlaydi)</option>
@@ -75,7 +71,9 @@ export function IrrigationModal({ onClose, weather }: { onClose: () => void; wea
       </div>
 
       <div style={{
-        background: 'linear-gradient(135deg, var(--mist) 0%, #d4e5d6 100%)',
+        background: fao.needIrrigation
+          ? 'linear-gradient(135deg, var(--mist) 0%, #d4e5d6 100%)'
+          : 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
         borderRadius: 14,
         padding: '14px 16px',
         marginTop: 10,
@@ -84,15 +82,17 @@ export function IrrigationModal({ onClose, weather }: { onClose: () => void; wea
         alignItems: 'center',
       }}>
         <div>
-          <div style={{ fontSize: 11.5, color: '#3d5a3d', textTransform: 'uppercase', letterSpacing: 0.4 }}>
-            Kerakli suv ({Math.round(temp)}°C · {recentRain.toFixed(1)}mm yomg'ir)
+          <div style={{ fontSize: 11, fontWeight: 700, color: fao.needIrrigation ? 'var(--leaf)' : '#92400e', textTransform: 'uppercase' }}>
+            {fao.verdict}
           </div>
-          <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 28, fontWeight: 700, color: 'var(--leaf)', lineHeight: 1 }}>
-            {fmt(safeWater)} m³
+          <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 28, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.1 }}>
+            {fmt(fao.m3PerDay)} m³ / kun
           </div>
-          <div style={{ fontSize: 11, color: '#5a7a5e', marginTop: 2 }}>bugun</div>
+          <div style={{ fontSize: 11, color: '#5a4a35', marginTop: 3 }}>
+            ET₀={fao.et0Mm}mm · Kc={fao.kc} · {Math.round(temp)}°C · {fao.rain3Days}mm yog'in
+          </div>
         </div>
-        <div style={{ fontSize: 36 }}>💧</div>
+        <div style={{ fontSize: 36 }}>{fao.needIrrigation ? '💧' : '☔'}</div>
       </div>
 
       <div style={{
@@ -103,14 +103,14 @@ export function IrrigationModal({ onClose, weather }: { onClose: () => void; wea
         borderLeft: '3px solid var(--amber)',
       }}>
         <div style={{ fontSize: 11.5, fontWeight: 600, color: '#b45309', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-          💡 AI tavsiyasi
+          💡 FAO-56 Penman-Monteith tavsiyasi
         </div>
         <div style={{ fontSize: 13, color: '#5a4a35', lineHeight: 1.5 }}>
-          {recentRain > 10
-            ? `Keyingi 3 kunda ${recentRain.toFixed(1)} mm yog'in prognozi bor — sug'orishni kechiktiring.`
-            : tempBoost > 1.1
-              ? `Issiq havo (${Math.round(temp)}°C) — tongda 06:00-08:00 oralig'ida sug'oring, bug'lanish kam bo'ladi.`
-              : `Optimal sharoit. Tomchilatib sug'orish bilan ${Math.round(safeWater * 0.6)} m³ bilan ham yetadi (-40%).`
+          {!fao.needIrrigation
+            ? `3 kunlik yog'in (${fao.rain3Days} mm) yetarli — bugun sug'orish shart emas.`
+            : temp > 29
+              ? `Issiq havo (${Math.round(temp)}°C) — tongda 05:30–08:00 da sug'oring. Tomchilatib sug'orish bilan ${Math.round(fao.m3PerDay * 0.6)} m³ yetadi.`
+              : `Optimal vaqt 06:00–09:00. Tomchilatib sug'orishda 40% suv tejaladi (${Math.round(fao.m3PerDay * 0.6)} m³).`
           }
         </div>
       </div>

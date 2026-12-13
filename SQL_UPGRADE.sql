@@ -262,3 +262,123 @@ from pest_reports
 where created_at >= now() - interval '14 days'
 group by region
 order by total_reports desc;
+
+-- ====== 12. 2-BOSQICH: PGVECTOR + TARIXIY DATA JADVALLARI ======
+create extension if not exists vector;
+
+create table if not exists weather_daily (
+  id bigserial primary key,
+  point text not null,
+  date date not null,
+  temperature_2m_max double precision,
+  temperature_2m_min double precision,
+  temperature_2m_mean double precision,
+  precipitation_sum double precision,
+  et0_fao_evapotranspiration double precision,
+  shortwave_radiation_sum double precision,
+  windspeed_10m_max double precision,
+  unique(point, date)
+);
+create index if not exists idx_weather_daily_point_date on weather_daily(point, date desc);
+
+create table if not exists soil_points (
+  id bigserial primary key,
+  point text not null,
+  lat double precision not null,
+  lon double precision not null,
+  property text not null,
+  depth text not null,
+  mean_value double precision,
+  unique(point, property, depth)
+);
+create index if not exists idx_soil_points_point on soil_points(point);
+
+create table if not exists crop_stats_uz (
+  id bigserial primary key,
+  domain text default 'production',
+  item text not null,
+  element text not null,
+  year integer not null,
+  unit text,
+  value double precision,
+  unique(domain, item, element, year)
+);
+create index if not exists idx_crop_stats_item_year on crop_stats_uz(item, year desc);
+
+-- ====== 13. 3-BOSQICH: DISEASE REFERENCE + PGVECTOR EMBEDDINGS ======
+create table if not exists disease_reference (
+  id bigserial primary key,
+  slug text unique not null,
+  crop text,
+  disease_name text not null,
+  chunk_index integer default 0,
+  content text not null,
+  verified_dose text,
+  source_name text default 'EPPO/Plantwise/UzAgro',
+  verified_by_agronom boolean default false,
+  embedding vector(384),
+  created_at timestamptz default now()
+);
+create index if not exists idx_disease_reference_crop on disease_reference(crop);
+
+alter table disease_reference enable row level security;
+drop policy if exists "Public read disease reference" on disease_reference;
+create policy "Public read disease reference" on disease_reference for select using (true);
+
+create or replace function match_documents(
+  query_embedding vector(384),
+  match_count integer default 5,
+  crop_filter text default null
+)
+returns table (
+  id bigint,
+  slug text,
+  crop text,
+  disease_name text,
+  content text,
+  verified_dose text,
+  source_name text,
+  verified_by_agronom boolean,
+  similarity double precision
+) as $$
+begin
+  return query
+  select
+    d.id,
+    d.slug,
+    d.crop,
+    d.disease_name,
+    d.content,
+    d.verified_dose,
+    d.source_name,
+    d.verified_by_agronom,
+    1 - (d.embedding <=> query_embedding) as similarity
+  from disease_reference d
+  where d.embedding is not null
+    and (crop_filter is null or crop_filter = '' or lower(coalesce(d.crop, '')) = lower(crop_filter))
+  order by d.embedding <=> query_embedding
+  limit greatest(1, least(match_count, 20));
+end;
+$$ language plpgsql stable;
+
+-- ====== 14. 4-BOSQICH: FERMER FIKRI ("TASHXIS TO'G'RIMI?") ======
+create table if not exists feedback (
+  id uuid primary key default gen_random_uuid(),
+  diagnosis_id uuid references diagnoses(id) on delete set null,
+  user_id uuid references auth.users(id) on delete set null,
+  source text default 'web', -- web | telegram
+  crop text,
+  predicted_disease text,
+  is_correct boolean not null,
+  correct_disease text,
+  region text,
+  notes text,
+  created_at timestamptz default now()
+);
+create index if not exists idx_feedback_created on feedback(created_at desc);
+
+alter table feedback enable row level security;
+drop policy if exists "Users read own feedback" on feedback;
+create policy "Users read own feedback" on feedback for select using (auth.uid() = user_id or user_id is null);
+drop policy if exists "Users insert feedback" on feedback;
+create policy "Users insert feedback" on feedback for insert with check (true);

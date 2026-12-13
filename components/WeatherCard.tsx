@@ -15,10 +15,11 @@ export default function WeatherCard({
   const [data, setData] = useState<WeatherSnapshot | null>(null)
   const [location, setLocation] = useState<UserLocation | null>(null)
   const [locStatus, setLocStatus] = useState<'loading' | 'gps' | 'ip' | 'fallback'>('loading')
+  const [showAll16, setShowAll16] = useState(false)
 
   const fetchWeather = (lat: number, lng: number) => {
     fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&forecast_days=5&timezone=auto`
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration,wind_speed_10m_max&forecast_days=16&timezone=auto`
     )
       .then((r) => r.json())
       .then((json: WeatherSnapshot) => {
@@ -84,6 +85,7 @@ export default function WeatherCard({
 
   const c = data.current
   const code = c.weather_code || 0
+  const et0Today = data.daily?.et0_fao_evapotranspiration?.[0]
   const spray = evaluateSprayWindow(data)
   const sprayColor =
     spray.status === 'optimal'
@@ -94,6 +96,8 @@ export default function WeatherCard({
   const sprayTextColor =
     spray.status === 'optimal' ? '#86efac' : spray.status === 'caution' ? '#fde68a' : '#fca5a5'
 
+  const daysSlice = data.daily?.time?.slice(0, showAll16 ? 16 : 5) || []
+
   return (
     <div className="wcard">
       <div className="wcard-top">
@@ -101,18 +105,7 @@ export default function WeatherCard({
           <div className="wcard-loc">
             {sourceIcon} {displayRegion}
             {locStatus === 'ip' && (
-              <span
-                style={{
-                  marginLeft: 6,
-                  fontSize: 9,
-                  padding: '1px 5px',
-                  background: 'rgba(245,158,11,0.25)',
-                  borderRadius: 4,
-                  color: '#fbbf24',
-                }}
-              >
-                IP
-              </span>
+              <span style={{ marginLeft: 6, fontSize: 9, padding: '1px 5px', background: 'rgba(245,158,11,0.25)', borderRadius: 4, color: '#fbbf24' }}>IP</span>
             )}
           </div>
           <div className="wcard-temp">{Math.round(c.temperature_2m)}°</div>
@@ -126,7 +119,7 @@ export default function WeatherCard({
       <div className="wcard-meta">
         <div className="wcm-item">{L.humidity}<b>{Math.round(c.relative_humidity_2m)}%</b></div>
         <div className="wcm-item">{L.wind}<b>{Math.round(c.wind_speed_10m)} km/s</b></div>
-        <div className="wcm-item">{L.rain}<b>{(c.precipitation || 0).toFixed(1)} mm</b></div>
+        <div className="wcm-item">ET₀<b>{typeof et0Today === 'number' ? `${et0Today.toFixed(1)}mm` : '—'}</b></div>
       </div>
 
       {/* Spray Window badge */}
@@ -145,41 +138,59 @@ export default function WeatherCard({
       >
         <div>
           <div style={{ fontWeight: 700, color: sprayTextColor }}>💨 {spray.label}</div>
-          <div style={{ color: 'rgba(245,240,232,0.8)', fontSize: 10.5, marginTop: 1 }}>
-            {spray.bestHours}
-          </div>
+          <div style={{ color: 'rgba(245,240,232,0.8)', fontSize: 10.5, marginTop: 1 }}>{spray.bestHours}</div>
         </div>
       </div>
 
-      {/* 5-day mini strip */}
-      {data.daily?.time && data.daily.time.length > 0 && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(5, 1fr)',
-            gap: 6,
-            marginTop: 10,
-            paddingTop: 10,
-            borderTop: '1px solid rgba(245,240,232,0.12)',
-            textAlign: 'center',
-            fontSize: 10.5,
-          }}
-        >
-          {data.daily.time.slice(0, 5).map((dayStr, idx) => {
-            const d = new Date(dayStr)
-            const dayName = idx === 0 ? 'Bugun' : d.toLocaleDateString('uz-UZ', { weekday: 'short' })
-            const tMax = Math.round(data.daily?.temperature_2m_max?.[idx] ?? 0)
-            const rain = data.daily?.precipitation_sum?.[idx] ?? 0
-            return (
-              <div key={dayStr} style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 8, padding: '5px 2px' }}>
-                <div style={{ color: 'rgba(245,240,232,0.65)', fontSize: 9.5 }}>{dayName}</div>
-                <div style={{ fontWeight: 700, color: '#fff', marginTop: 2 }}>{tMax}°</div>
-                <div style={{ color: rain > 0.5 ? '#93c5fd' : 'rgba(245,240,232,0.5)', fontSize: 9.5 }}>
-                  {rain > 0.5 ? `💧${rain.toFixed(0)}mm` : '☀️'}
+      {/* 5 / 16-day forecast */}
+      {daysSlice.length > 0 && (
+        <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(245,240,232,0.12)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+            <span style={{ fontSize: 10, color: 'rgba(245,240,232,0.6)', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+              {showAll16 ? '16 kunlik prognoz' : '5 kunlik prognoz'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAll16(!showAll16)}
+              style={{
+                background: 'rgba(255,255,255,0.1)',
+                border: 'none',
+                borderRadius: 6,
+                padding: '2px 8px',
+                color: '#86efac',
+                fontSize: 10,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {showAll16 ? 'Qisqa (5 kun)' : '16 kun →'}
+            </button>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(5, 1fr)',
+              gap: 6,
+              textAlign: 'center',
+              fontSize: 10.5,
+            }}
+          >
+            {daysSlice.map((dayStr, idx) => {
+              const d = new Date(dayStr)
+              const dayName = idx === 0 ? 'Bugun' : d.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short' })
+              const tMax = Math.round(data.daily?.temperature_2m_max?.[idx] ?? 0)
+              const rain = data.daily?.precipitation_sum?.[idx] ?? 0
+              return (
+                <div key={dayStr} style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 8, padding: '5px 2px' }}>
+                  <div style={{ color: 'rgba(245,240,232,0.65)', fontSize: 9 }}>{dayName}</div>
+                  <div style={{ fontWeight: 700, color: '#fff', marginTop: 2 }}>{tMax}°</div>
+                  <div style={{ color: rain > 0.5 ? '#93c5fd' : 'rgba(245,240,232,0.5)', fontSize: 9.5 }}>
+                    {rain > 0.5 ? `💧${rain.toFixed(0)}mm` : '☀️'}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
       )}
     </div>
