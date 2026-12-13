@@ -1,7 +1,9 @@
+import crypto from 'crypto'
 import { VISION_DIAGNOSIS_PROMPT } from '@/lib/anthropic'
 import { retrieveAgroKnowledge, getSoilProfile } from '@/lib/knowledge-rag'
 import { semanticSearchOllama } from '@/lib/local-ai'
 import { runLocalOllamaVision } from '@/lib/leaf-vision-local'
+import { cacheGet, cacheSet } from '@/lib/redis-cache'
 import { DISEASES_BY_CROP } from '@/lib/diseases-db'
 
 const REGION_PIN_MAP: Record<string, [number, number]> = {
@@ -117,14 +119,29 @@ MUHIM QOIDA: Preparat nomi va dozasini FAQAT yuqoridagi tasdiqlangan bazadan oli
     ? `Ekin turi: ${cropHint}. Hudud: ${region}. Rasm va dala kontekstini tahlil qilib JSON qaytaring.`
     : `Hudud: ${region}. O'simlik rasmini tahlil qilib JSON qaytaring.`
 
-  // 2. 100% O'ZIMIZNING OLLAMA VISION / SMARTAGRO-AI + LOCAL DB PIPELINE
-  const localOut = await runLocalOllamaVision(
-    input.base64,
-    input.mediaType,
-    enrichedSystemPrompt,
-    userPrompt,
-    cropHint
-  )
+  // 2. Redis Vision Cache + 100% O'ZIMIZNING OLLAMA VISION / RAG PIPELINE
+  const imgHash = crypto
+    .createHash('sha256')
+    .update(`${input.base64.slice(0, 4096)}|${input.base64.length}|${cropHint.toLowerCase()}|${region}`)
+    .digest('hex')
+    .slice(0, 24)
+  const visionCacheKey = `agro:vision:${imgHash}`
+
+  let localOut = await cacheGet<{ parsed: any; modelUsed: string }>(visionCacheKey)
+  if (localOut?.parsed) {
+    localOut = { parsed: localOut.parsed, modelUsed: `${localOut.modelUsed}+cache` }
+  } else {
+    localOut = await runLocalOllamaVision(
+      input.base64,
+      input.mediaType,
+      enrichedSystemPrompt,
+      userPrompt,
+      cropHint
+    )
+    if (localOut?.parsed) {
+      await cacheSet(visionCacheKey, localOut, 43200)
+    }
+  }
   const parsed = localOut?.parsed
   const modelUsed = localOut?.modelUsed || 'local-disease-db'
 

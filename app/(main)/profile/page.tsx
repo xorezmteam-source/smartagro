@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/components/Toast'
 import { calculateCreditScore, calculateFarmerPoints } from '@/lib/agro-features'
+import { PaymentModal } from '@/components/modals'
 
 const REGIONS = [
   'Xorazm', 'Toshkent shahar', 'Toshkent viloyati', 'Samarqand', 'Buxoro',
@@ -21,6 +22,7 @@ export default function ProfilePage() {
   const [stats, setStats] = useState({ diagnoses: 0, chats: 0, listings: 0, pestReports: 0 })
   const [saving, setSaving] = useState(false)
   const [diagnoses, setDiagnoses] = useState<any[]>([])
+  const [payOpen, setPayOpen] = useState(false)
 
   const supabase = createClient()
 
@@ -141,7 +143,7 @@ export default function ProfilePage() {
       {/* Agro-Kredit Skoring kartasi */}
       <div style={{
         background: 'var(--paper)',
-        border: '1px solid rgba(45,106,47,0.22)',
+        border: '1px solid rgba(16,185,129,0.22)',
         borderRadius: 18,
         padding: 16,
         marginBottom: 14,
@@ -186,6 +188,25 @@ export default function ProfilePage() {
           💡 Keyingi qadam: {credit.nextStep}
         </div>
       </div>
+
+      {/* SmartAgro Pro (Payme / Click) */}
+      <div className="ai-cockpit" style={{ marginBottom: 14, height: 'auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <div className="live-pill" style={{ marginBottom: 8 }}>💎 SMARTAGRO PRO</div>
+            <div style={{ fontFamily: 'var(--serif)', fontSize: 19, fontWeight: 700 }}>
+              Cheksiz Vision AI va Hosil Prognozi
+            </div>
+            <div style={{ fontSize: 12.5, color: 'rgba(248,250,252,0.75)', marginTop: 3 }}>
+              29,000 so&apos;m/oy · Payme yoki Click bilan 1-bosishda ulanish ({profile.plan === 'pro' ? '✅ Pro faol' : 'Bepul tarif'})
+            </div>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={() => setPayOpen(true)}>
+            💳 Payme / Click
+          </button>
+        </div>
+      </div>
+      {payOpen && <PaymentModal onClose={() => setPayOpen(false)} />}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 14 }}>
         {[

@@ -30,6 +30,13 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
   const path = request.nextUrl.pathname
 
+  // If Supabase Site URL falls back to `/?code=...` or `/?token_hash=...`, forward cleanly to /auth/callback
+  if (path === '/' && (request.nextUrl.searchParams.get('code') || request.nextUrl.searchParams.get('token_hash'))) {
+    const cbUrl = request.nextUrl.clone()
+    cbUrl.pathname = '/auth/callback'
+    return NextResponse.redirect(cbUrl)
+  }
+
   // Public & recovery routes
   const isPublic =
     path === '/login' ||

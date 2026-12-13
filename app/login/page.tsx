@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { translateAuthError } from '@/lib/auth-errors'
 
-type AuthMode = 'password' | 'otp' | 'forgot'
+type AuthMode = 'password' | 'otp' | 'sms' | 'forgot'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -15,6 +15,10 @@ export default function LoginPage() {
   const [mode, setMode] = useState<AuthMode>('password')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [phone, setPhone] = useState('+998 ')
+  const [smsCode, setSmsCode] = useState('')
+  const [smsSent, setSmsSent] = useState(false)
+  const [tgConfig, setTgConfig] = useState<{ configured: boolean; botUsername: string } | null>(null)
   const [otpCode, setOtpCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [showPwd, setShowPwd] = useState(false)
@@ -35,15 +39,102 @@ export default function LoginPage() {
     return () => clearTimeout(t)
   }, [cooldown])
 
+  useEffect(() => {
+    if (mode !== 'sms') return
+    fetch('/api/auth/telegram')
+      .then((r) => r.json())
+      .then((d) => setTgConfig(d))
+      .catch(() => setTgConfig({ configured: false, botUsername: '' }))
+  }, [mode])
+
+  useEffect(() => {
+    if (mode !== 'sms' || !tgConfig?.configured || !tgConfig?.botUsername) return
+    ;(window as any).onTelegramAuth = async (tgUser: any) => {
+      setLoading(true)
+      setError(null)
+      try {
+        const res = await fetch('/api/auth/telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(tgUser),
+        })
+        const json = await res.json()
+        if (!res.ok) throw new Error(json.error || 'Telegram kirish xatosi')
+        router.push('/')
+        router.refresh()
+      } catch (err: any) {
+        setError(err.message)
+        setLoading(false)
+      }
+    }
+    const slot = document.getElementById('tg-widget-slot')
+    if (slot) {
+      slot.innerHTML = ''
+      const s = document.createElement('script')
+      s.src = 'https://telegram.org/js/telegram-widget.js?22'
+      s.async = true
+      s.setAttribute('data-telegram-login', tgConfig.botUsername)
+      s.setAttribute('data-size', 'large')
+      s.setAttribute('data-radius', '12')
+      s.setAttribute('data-onauth', 'onTelegramAuth(user)')
+      s.setAttribute('data-request-access', 'write')
+      slot.appendChild(s)
+    }
+  }, [mode, tgConfig, router])
+
   const switchMode = (next: AuthMode) => {
     setMode(next)
     setError(null)
     setInfo(null)
     setOtpSent(false)
+    setSmsSent(false)
     setRecoverySent(false)
     setRecoveryVerified(false)
     setNeedsConfirm(false)
     setOtpCode('')
+    setSmsCode('')
+  }
+
+  const sendSmsOtp = async () => {
+    setLoading(true)
+    setError(null)
+    setInfo(null)
+    try {
+      const res = await fetch('/api/auth/sms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send', phone }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error || 'SMS yuborishda xatolik')
+      setSmsSent(true)
+      setCooldown(60)
+      setInfo(`${json.phone} raqamiga 6 xonali SMS kod yuborildi.`)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const verifySmsOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/auth/sms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify', phone, code: smsCode }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error || 'Kod xato')
+      router.push('/')
+      router.refresh()
+    } catch (err: any) {
+      setError(err.message)
+      setLoading(false)
+    }
   }
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
@@ -165,7 +256,7 @@ export default function LoginPage() {
 
     setRecoverySent(true)
     setCooldown(60)
-    setInfo(`${email.trim()} manziliga tiklash havolasi va 6 xonali kod yuborildi.`)
+    setInfo(`${email.trim()} manziliga tiklash havolasi yuborildi. Xatdagi tugmani bosing (agar xatda 6 xonali kod ham bo'lsa quyiga kiriting).`)
   }
 
   const verifyRecoveryOtp = async (e: React.FormEvent) => {
@@ -272,12 +363,15 @@ export default function LoginPage() {
           </div>
 
           {/* Segmented Mode Switch */}
-          <div className="auth-tabs" role="tablist">
+          <div className="auth-tabs auth-tabs-4" role="tablist">
             <button type="button" className={'auth-tab' + (mode === 'password' ? ' active' : '')} onClick={() => switchMode('password')}>
               🔑 Parol
             </button>
             <button type="button" className={'auth-tab' + (mode === 'otp' ? ' active' : '')} onClick={() => switchMode('otp')}>
-              ✉️ Email kod
+              ✉️ Email
+            </button>
+            <button type="button" className={'auth-tab' + (mode === 'sms' ? ' active' : '')} onClick={() => switchMode('sms')}>
+              📱 SMS/TG
             </button>
             <button type="button" className={'auth-tab' + (mode === 'forgot' ? ' active' : '')} onClick={() => switchMode('forgot')}>
               🔄 Tiklash
@@ -444,7 +538,67 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* MODE 3: FORGOT PASSWORD */}
+          {/* MODE 3: SMS OTP (ESKIZ.UZ) & TELEGRAM 1-TAP */}
+          {mode === 'sms' && (
+            <div>
+              <div style={{ marginBottom: 12 }}>
+                <label className="input-label">Telefon raqami (Eskiz SMS OTP)</label>
+                <input
+                  type="tel"
+                  className="input"
+                  placeholder="+998 90 123 45 67"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  disabled={loading}
+                />
+              </div>
+
+              {!smsSent ? (
+                <button type="button" className="btn btn-primary btn-block btn-lg" onClick={sendSmsOtp} disabled={loading}>
+                  {loading ? <div className="spinner" /> : '📱 SMS kod yuborish'}
+                </button>
+              ) : (
+                <form onSubmit={verifySmsOtp}>
+                  <div style={{ marginBottom: 12 }}>
+                    <label className="input-label">SMS da kelgan 6 xonali kod</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      className="input otp-input"
+                      placeholder="• • • • • •"
+                      value={smsCode}
+                      onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, ''))}
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading || smsCode.length < 6}>
+                    {loading ? <div className="spinner" /> : 'SMS kod bilan kirish →'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-block btn-sm"
+                    style={{ marginTop: 8 }}
+                    onClick={sendSmsOtp}
+                    disabled={loading || cooldown > 0}
+                  >
+                    {cooldown > 0 ? `Qayta yuborish (${cooldown}s)` : '🔄 SMS kodni qayta yuborish'}
+                  </button>
+                </form>
+              )}
+
+              <div className="auth-divider">TELEGRAM 1-BOSISH</div>
+              <div id="tg-widget-slot" style={{ display: 'flex', justifyContent: 'center', minHeight: 42 }}>
+                {!tgConfig?.configured && (
+                  <div style={{ fontSize: 12, color: 'var(--clay)', textAlign: 'center', background: '#f8fafc', padding: 10, borderRadius: 12, border: '1px solid #e2e8f0', width: '100%' }}>
+                    ✈️ Telegram 1-bosishda kirish uchun Vercel&apos;da <code>TELEGRAM_BOT_TOKEN</code>, <code>NEXT_PUBLIC_TELEGRAM_BOT_USERNAME</code> va <code>SUPABASE_SERVICE_ROLE_KEY</code> ni ulang.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* MODE 4: FORGOT PASSWORD */}
           {mode === 'forgot' && (
             <div>
               {!recoverySent ? (

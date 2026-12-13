@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/components/Toast'
 import { loadLocationCache, distanceKm } from '@/lib/geolocation'
 import { generateQrMatrix } from '@/lib/agro-features'
-import { Modal } from '@/components/modals'
+import { Modal, PaymentModal } from '@/components/modals'
 
 interface Listing {
   id: string
@@ -227,6 +227,7 @@ export default function MarketPage() {
 
   const [droneOrder, setDroneOrder] = useState({ operator: DRONE_OPERATORS[0].name, crop: 'Paxta', areaHa: '10', region: 'Xorazm', phone: '' })
   const [droneBooked, setDroneBooked] = useState(false)
+  const [payDroneOpen, setPayDroneOpen] = useState(false)
 
   const [form, setForm] = useState({
     name: '',
@@ -718,10 +719,23 @@ export default function MarketPage() {
               <label className="input-label">Aloqa telefoni</label>
               <input className="input" value={droneOrder.phone} onChange={(e) => setDroneOrder({ ...droneOrder, phone: e.target.value })} placeholder="+998 90 123 45 67" />
             </div>
-            <button className="btn btn-primary btn-block" onClick={submitDroneBooking}>
-              {droneBooked ? '✅ Buyurtma qabul qilindi' : '🚁 Dron chaqirish'}
-            </button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" style={{ flex: 1 }} onClick={submitDroneBooking}>
+                {droneBooked ? '✅ Buyurtma qabul qilindi' : '🚁 Dron chaqirish'}
+              </button>
+              <button type="button" className="btn btn-soil" onClick={() => setPayDroneOpen(true)}>
+                💳 Payme / Click
+              </button>
+            </div>
           </div>
+          {payDroneOpen && (
+            <PaymentModal
+              onClose={() => setPayDroneOpen(false)}
+              plan="drone_spray"
+              title={`Dron Uber (${droneOrder.areaHa || 1} ga)`}
+              amountUzs={Math.max(1, Number(droneOrder.areaHa) || 1) * 120000}
+            />
+          )}
         </>
       )}
 

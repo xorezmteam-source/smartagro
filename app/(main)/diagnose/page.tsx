@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { DISEASES_BY_CROP } from '@/lib/diseases-db'
+import { compressImageToWebP } from '@/lib/image-compress'
 import { showToast } from '@/components/Toast'
 
 interface DiagnosisResult {
@@ -69,6 +70,7 @@ export default function DiagnosePage() {
   const [feedbackSent, setFeedbackSent] = useState<'yes' | 'no' | null>(null)
   const [showCorrection, setShowCorrection] = useState(false)
   const [correctName, setCorrectName] = useState('')
+  const [compressStats, setCompressStats] = useState<{ before: number; after: number } | null>(null)
 
   useEffect(() => {
     ;(async () => {
@@ -123,6 +125,7 @@ export default function DiagnosePage() {
     setFeedbackSent(null)
     setShowCorrection(false)
     setCorrectName('')
+    setCompressStats(null)
   }
 
   const sendFeedback = async (isCorrect: boolean, overrideDisease = '') => {
@@ -153,30 +156,32 @@ export default function DiagnosePage() {
       showToast('Faqat rasm fayllarini yuklang')
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
-      showToast('Rasm juda katta (maks 5MB)')
+    if (file.size > 15 * 1024 * 1024) {
+      showToast('Rasm juda katta (maks 15MB)')
       return
     }
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      const base64 = e.target?.result as string
-      setImage(base64)
+    try {
+      const compressed = await compressImageToWebP(file, 800, 0.8)
+      setCompressStats({ before: compressed.originalKb, after: compressed.compressedKb })
+      setImage(compressed.dataUrl)
+
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         const item: OfflineItem = {
           id: String(Date.now()),
-          imageBase64: base64,
-          mediaType: file.type,
+          imageBase64: compressed.dataUrl,
+          mediaType: compressed.mediaType,
           cropHint: selectedCrop,
           createdAt: new Date().toISOString(),
         }
         saveOfflineQueue([item, ...offlineQueue].slice(0, 5))
-        setError("Internet yo'q! Surat offline navbatga saqlandi — tarmoq qaytganda tahlil qilishingiz mumkin.")
-        showToast("Offline navbatga saqlandi 📴")
+        setError("Internet yo'q! Siqilgan WebP surat offline navbatga saqlandi — tarmoq qaytganda yuborishingiz mumkin.")
+        showToast(`Siqildi (${compressed.originalKb}→${compressed.compressedKb} KB) & saqlandi 📴`)
         return
       }
-      analyzeImage(base64, file.type, selectedCrop)
+      analyzeImage(compressed.dataUrl, compressed.mediaType, selectedCrop)
+    } catch {
+      showToast("Rasmni qayta ishlashda xatolik")
     }
-    reader.readAsDataURL(file)
   }
 
   const analyzeImage = async (base64: string, mediaType: string, cropHint = '') => {
@@ -403,6 +408,16 @@ export default function DiagnosePage() {
                   <div className="hud-corner hud-bl" />
                   <div className="hud-corner hud-br" />
                 </>
+              )}
+              {compressStats && (
+                <div style={{
+                  position: 'absolute', bottom: 10, right: 10, zIndex: 5,
+                  background: 'rgba(4,13,10,0.82)', backdropFilter: 'blur(8px)',
+                  color: '#6ee7b7', fontFamily: 'var(--mono)', fontSize: 10, fontWeight: 700,
+                  padding: '4px 9px', borderRadius: 8, border: '1px solid rgba(110,231,183,0.3)',
+                }}>
+                  ⚡ WebP: {compressStats.before}KB → {compressStats.after}KB
+                </div>
               )}
             </div>
           </div>

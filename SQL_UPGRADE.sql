@@ -382,3 +382,32 @@ drop policy if exists "Users read own feedback" on feedback;
 create policy "Users read own feedback" on feedback for select using (auth.uid() = user_id or user_id is null);
 drop policy if exists "Users insert feedback" on feedback;
 create policy "Users insert feedback" on feedback for insert with check (true);
+
+-- ====== 15. MONSTER APP: AGRONOM ADMIN + PAYME / CLICK TO'LOVLAR ======
+alter table profiles add column if not exists role text default 'farmer';
+alter table profiles add column if not exists plan text default 'free';
+alter table profiles add column if not exists telegram_username text;
+
+alter table feedback add column if not exists verified_by_agronom boolean default false;
+alter table feedback add column if not exists agronom_note text;
+
+drop policy if exists "Agronom read all feedback" on feedback;
+create policy "Agronom read all feedback" on feedback for select
+  using (exists (select 1 from profiles p where p.id = auth.uid() and p.role in ('admin', 'agronom')));
+drop policy if exists "Agronom update feedback" on feedback;
+create policy "Agronom update feedback" on feedback for update
+  using (exists (select 1 from profiles p where p.id = auth.uid() and p.role in ('admin', 'agronom')));
+
+create table if not exists payment_orders (
+  id text primary key,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  provider text not null, -- payme | click
+  plan text not null,
+  amount_uzs integer not null,
+  status text default 'pending', -- pending | paid | canceled
+  metadata jsonb default '{}'::jsonb,
+  created_at timestamptz default now()
+);
+alter table payment_orders enable row level security;
+drop policy if exists "Users manage own orders" on payment_orders;
+create policy "Users manage own orders" on payment_orders for all using (auth.uid() = user_id);

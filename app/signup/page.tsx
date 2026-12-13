@@ -60,7 +60,7 @@ export default function SignupPage() {
     if (data.user && !data.session) {
       setNeedsVerification(true)
       setCooldown(60)
-      setInfo(`${cleanEmail} manziliga tasdiqlash kodi va havola yuborildi.`)
+      setInfo(`${cleanEmail} manziliga tasdiqlash havolasi yuborildi. Xatdagi tugmani bosing (yoki kod kelgan bo'lsa quyiga kiriting).`)
       setLoading(false)
       return
     }

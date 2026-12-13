@@ -124,6 +124,14 @@ export default function TopBar({ userName }: { userName?: string }) {
             <button
               type="button"
               className="btn btn-ghost btn-block btn-sm"
+              style={{ justifyContent: 'flex-start', marginBottom: 4 }}
+              onClick={() => { setMenuOpen(false); router.push('/admin') }}
+            >
+              🩺 Agronom Tasdiqlash (/admin)
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-block btn-sm"
               style={{ justifyContent: 'flex-start', color: 'var(--danger)' }}
               onClick={handleSignOut}
             >

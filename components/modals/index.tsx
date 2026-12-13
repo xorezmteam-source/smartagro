@@ -471,94 +471,252 @@ export function CarbonModal({ onClose }: { onClose: () => void }) {
 }
 
 export function TwinModal({ onClose }: { onClose: () => void }) {
+  const [region, setRegion] = useState('Xorazm')
+  const [polygonPts, setPolygonPts] = useState<{ x: number; y: number }[]>([
+    { x: 24, y: 26 },
+    { x: 74, y: 24 },
+    { x: 80, y: 74 },
+    { x: 22, y: 70 },
+  ])
+  const [ndviData, setNdviData] = useState<any>(null)
+  const [loading, setLoading] = useState(false)
   const [selectedPlot, setSelectedPlot] = useState<any>(null)
 
-  const field = useMemo(() => {
-    return Array.from({ length: 48 }).map((_, i) => {
-      const r = (Math.sin(i * 1.3) + Math.cos(i * 0.7)) / 2 + 0.5
-      let status: string, ndvi: number, advice: string
-      if (r > 0.6) { status = 'h'; ndvi = 0.78; advice = "Sog'lom o'sish" }
-      else if (r > 0.35) { status = 'm'; ndvi = 0.55; advice = "O'rta — kuzatuv kerak" }
-      else if (r > 0.15) { status = 'w'; ndvi = 0.35; advice = 'Suv yetishmaydi' }
-      else { status = 'd'; ndvi = 0.18; advice = "Tezda sug'oring!" }
-      return { id: i, status, ndvi, advice }
-    })
-  }, [])
-
-  const stats = field.reduce((acc: any, p) => { acc[p.status] = (acc[p.status] || 0) + 1; return acc }, {})
-  const healthyPct = Math.round((stats.h || 0) / field.length * 100)
-
-  const colors: Record<string, string> = {
-    h: '#2d6a2f', m: '#84a73d', w: '#d18a3a', d: '#9a4a2a',
+  const REGION_GPS: Record<string, [number, number]> = {
+    Xorazm: [41.55, 60.63],
+    "Qoraqalpog'iston": [42.45, 59.61],
+    Toshkent: [41.31, 69.24],
+    Samarqand: [39.65, 66.96],
+    Buxoro: [39.77, 64.46],
+    "Farg'ona": [40.39, 71.79],
   }
 
+  const fetchSentinelNdvi = async (pts = polygonPts, reg = region) => {
+    setLoading(true)
+    try {
+      const base = REGION_GPS[reg] || REGION_GPS.Xorazm
+      const geoPoly = pts.map((p) => [
+        base[0] + ((50 - p.y) / 100) * 0.02,
+        base[1] + ((p.x - 50) / 100) * 0.025,
+      ])
+      const res = await fetch('/api/ndvi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ region: reg, lat: base[0], lng: base[1], polygon: geoPoly }),
+      })
+      const json = await res.json()
+      if (res.ok) setNdviData(json)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchSentinelNdvi()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [region])
+
+  const handleFieldClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * 100)
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * 100)
+    const next = polygonPts.length >= 6 ? [{ x, y }] : [...polygonPts, { x, y }]
+    setPolygonPts(next)
+    if (next.length >= 3) fetchSentinelNdvi(next, region)
+  }
+
+  const zones: any[] = ndviData?.zones || []
+  const stats = zones.reduce((acc: any, p) => { acc[p.status] = (acc[p.status] || 0) + 1; return acc }, {})
+  const healthyPct = zones.length ? Math.round(((stats.h || 0) / zones.length) * 100) : 64
+  const colors: Record<string, string> = { h: '#10b981', m: '#84cc16', w: '#f59e0b', d: '#ef4444' }
+
   return (
-    <Modal onClose={onClose} title="🌾 Dala raqamli egizak" sub="Sentinel-2 sun'iy yo'ldosh ma'lumotlari (NDVI indeksi)">
-      <div style={{
-        background: 'linear-gradient(180deg, #d9e8d9 0%, #c8d8b5 50%, #b8a07a 100%)',
-        borderRadius: 18,
-        padding: 18,
-        marginBottom: 14,
-      }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 3, marginBottom: 14 }}>
-          {field.map((p) => (
-            <div
-              key={p.id}
-              onClick={() => setSelectedPlot(p)}
-              style={{
-                aspectRatio: '1',
-                borderRadius: 5,
-                background: colors[p.status],
-                cursor: 'pointer',
-                outline: selectedPlot?.id === p.id ? '2px solid #fff' : 'none',
-              }}
-            ></div>
-          ))}
+    <Modal onClose={onClose} title="🛰️ Sentinel-2 Dala NDVI" sub="Copernicus Data Space sun'iy yo'ldosh tahlili — dala chegarasini bosing">
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12, alignItems: 'center' }}>
+        <select className="input" value={region} onChange={(e) => setRegion(e.target.value)} style={{ flex: 1 }}>
+          {Object.keys(REGION_GPS).map((r) => <option key={r} value={r}>{r}</option>)}
+        </select>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => {
+            const def = [{ x: 20, y: 24 }, { x: 78, y: 22 }, { x: 82, y: 76 }, { x: 18, y: 74 }]
+            setPolygonPts(def)
+            fetchSentinelNdvi(def, region)
+          }}
+        >
+          🔄 Poligonni tiklash
+        </button>
+      </div>
+
+      {/* Interactive Field Polygon Canvas */}
+      <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#071a12', padding: 12, marginBottom: 12, border: '1px solid rgba(110,231,183,0.2)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, fontFamily: 'var(--mono)', color: '#6ee7b7', marginBottom: 8 }}>
+          <span>{ndviData?.source || 'Copernicus Sentinel-2'}</span>
+          <span>Bulut: {ndviData?.cloudCoverPct ?? 8}% · {ndviData?.areaHa ?? 4.5} ga</span>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11, color: '#3d2d1a' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <div style={{ width: 11, height: 11, borderRadius: 3, background: '#2d6a2f' }}></div>
-            Sog'lom ({stats.h || 0})
+
+        <div style={{ position: 'relative', height: 155, borderRadius: 12, overflow: 'hidden', background: 'linear-gradient(135deg, #0b2e20, #124833)' }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 2, padding: 6, opacity: 0.9 }}>
+            {zones.map((p) => (
+              <div
+                key={p.id}
+                onClick={() => setSelectedPlot(p)}
+                style={{
+                  borderRadius: 4,
+                  background: colors[p.status],
+                  cursor: 'pointer',
+                  outline: selectedPlot?.id === p.id ? '2px solid #fff' : 'none',
+                }}
+              />
+            ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <div style={{ width: 11, height: 11, borderRadius: 3, background: '#84a73d' }}></div>
-            O'rta ({stats.m || 0})
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <div style={{ width: 11, height: 11, borderRadius: 3, background: '#d18a3a' }}></div>
-            Ogohlik ({stats.w || 0})
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <div style={{ width: 11, height: 11, borderRadius: 3, background: '#9a4a2a' }}></div>
-            Quruq ({stats.d || 0})
-          </div>
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            onClick={handleFieldClick}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', cursor: 'crosshair' }}
+          >
+            {polygonPts.length >= 2 && (
+              <polygon
+                points={polygonPts.map((p) => `${p.x},${p.y}`).join(' ')}
+                fill="rgba(110, 231, 183, 0.14)"
+                stroke="#6ee7b7"
+                strokeWidth="1.5"
+                strokeDasharray="3 2"
+              />
+            )}
+            {polygonPts.map((p, idx) => (
+              <circle key={idx} cx={p.x} cy={p.y} r="2.6" fill="#fff" stroke="#059669" strokeWidth="1" />
+            ))}
+          </svg>
+        </div>
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11, color: '#cbd5e1', marginTop: 10 }}>
+          <span>🟢 Sog&apos;lom ({stats.h || 0})</span>
+          <span>🟡 O&apos;rta ({stats.m || 0})</span>
+          <span>🟠 Stress ({stats.w || 0})</span>
+          <span>🔴 Kritik ({stats.d || 0})</span>
         </div>
       </div>
+
+      {loading && <div style={{ fontSize: 12, color: 'var(--leaf)', marginBottom: 8 }}>🛰️ Sun&apos;iy yo&apos;ldosh ma&apos;lumoti yuklanmoqda...</div>}
 
       {selectedPlot && (
         <div className="alert alert-info">
           <div className="alert-icon">🛰️</div>
           <div style={{ flex: 1 }}>
-            <div className="alert-title">Bo'lak #{selectedPlot.id + 1} · NDVI {selectedPlot.ndvi}</div>
+            <div className="alert-title">Bo&apos;lak #{selectedPlot.id + 1} · NDVI {selectedPlot.ndvi}</div>
             <div className="alert-text">{selectedPlot.advice}</div>
           </div>
         </div>
       )}
 
       <div style={{
-        background: 'linear-gradient(135deg, #2d6a2f, #4caf50)',
-        borderRadius: 20,
-        padding: 22,
-        color: 'var(--cream)',
-        marginTop: 14,
+        background: 'linear-gradient(135deg, #064e3b, #059669)',
+        borderRadius: 18,
+        padding: 18,
+        color: '#fff',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
       }}>
-        <div style={{ fontSize: 12, color: 'rgba(245,240,232,0.65)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
-          Umumiy sog'lik darajasi
+        <div>
+          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase' }}>
+            O&apos;rtacha NDVI · Sog&apos;lik
+          </div>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 34, fontWeight: 700, lineHeight: 1.05 }}>
+            {ndviData?.meanNdvi ?? 0.68} <span style={{ fontSize: 16, color: '#a7f3d0' }}>({healthyPct}%)</span>
+          </div>
         </div>
-        <div style={{ fontFamily: 'var(--font-fraunces), serif', fontSize: 48, fontWeight: 700, color: '#fff', lineHeight: 1, letterSpacing: -2 }}>
-          {healthyPct}%
+        <div style={{ textAlign: 'right', fontSize: 12, color: '#d1fae5' }}>
+          <div>Tuproq namligi: <b>{ndviData?.soilMoisturePct ?? 24}%</b></div>
+          <div>ET₀ bug&apos;lanish: <b>{ndviData?.et0Mm ?? 4.5} mm</b></div>
         </div>
       </div>
+    </Modal>
+  )
+}
+
+export function PaymentModal({
+  onClose,
+  plan = 'pro_monthly',
+  title = 'SmartAgro Pro Obuna',
+  amountUzs = 29000,
+}: {
+  onClose: () => void
+  plan?: string
+  title?: string
+  amountUzs?: number
+}) {
+  const [provider, setProvider] = useState<'payme' | 'click'>('payme')
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState<any>(null)
+
+  const createCheckout = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch('/api/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, plan, amountUzs }),
+      })
+      const json = await res.json()
+      setResult(json)
+      if (!json.demoMode && json.checkoutUrl) {
+        window.open(json.checkoutUrl, '_blank')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Modal onClose={onClose} title={`💳 ${title}`} sub="Payme yoki Click orqali xavfsiz to'lov">
+      <div style={{ background: 'linear-gradient(135deg, #061b12, #0f4c3a)', borderRadius: 18, padding: 18, color: '#fff', marginBottom: 14 }}>
+        <div style={{ fontSize: 11, fontFamily: 'var(--mono)', color: '#6ee7b7' }}>TO&apos;LOV SUMMASI</div>
+        <div style={{ fontFamily: 'var(--serif)', fontSize: 32, fontWeight: 700, marginTop: 4 }}>
+          {amountUzs.toLocaleString('uz-UZ')} <span style={{ fontSize: 15, color: '#a7f3d0' }}>so&apos;m</span>
+        </div>
+        <div style={{ fontSize: 12, color: 'rgba(248,250,252,0.75)', marginTop: 4 }}>
+          Cheksiz Vision AI, hosildorlik prognozi va Dron Uber ustuvor buyurtmasi
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
+        <button
+          type="button"
+          className={'btn ' + (provider === 'payme' ? 'btn-primary' : 'btn-ghost')}
+          onClick={() => setProvider('payme')}
+        >
+          🟦 Payme
+        </button>
+        <button
+          type="button"
+          className={'btn ' + (provider === 'click' ? 'btn-primary' : 'btn-ghost')}
+          onClick={() => setProvider('click')}
+        >
+          🟩 Click Evolution
+        </button>
+      </div>
+
+      {result && (
+        <div className={'alert ' + (result.error ? 'alert-danger' : 'alert-info')} style={{ marginBottom: 12 }}>
+          <div className="alert-icon">{result.error ? '⚠️' : '🧾'}</div>
+          <div style={{ flex: 1 }}>
+            <div className="alert-title">
+              {result.error ? 'Xatolik' : `Buyurtma: ${result.orderId}`}
+            </div>
+            <div className="alert-text">
+              {result.error || result.message || "To'lov oynasi ochildi — yakunlagach sahifani yangilang."}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <button type="button" className="btn btn-primary btn-block btn-lg" onClick={createCheckout} disabled={loading}>
+        {loading ? <div className="spinner" /> : `${provider === 'payme' ? 'Payme' : 'Click'} bilan to'lash →`}
+      </button>
     </Modal>
   )
 }

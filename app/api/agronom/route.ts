@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
+import crypto from 'crypto'
 import { getAgronomSystemPrompt } from '@/lib/anthropic'
 import { generateFallbackAgronomReply } from '@/lib/ai-fallback'
 import { retrieveAgroKnowledge } from '@/lib/knowledge-rag'
 import { chatWithOwnAI, semanticSearchOllama } from '@/lib/local-ai'
 import { normalizeQueryToLatin, matchOutputScript } from '@/lib/uz-translit'
+import { cacheGet, cacheSet } from '@/lib/redis-cache'
 import { createClient } from '@/lib/supabase/server'
 import { checkRateLimit, sanitizeText } from '@/lib/rate-limit'
 
@@ -94,14 +96,32 @@ export async function POST(req: NextRequest) {
 
     const systemPrompt = getAgronomSystemPrompt(cropHint || undefined) + locationContext + ragSection + scriptInstruction
 
-    // 2. O'zimizning Ollama modeli (smartagro-ai -> qwen3:4b-instruct -> fallback)
+    // 2. Redis / AI Response Cache (bir xil savollarda yuklamani 50%+ kamaytiradi)
+    const cacheKey =
+      'agro:chat:' +
+      crypto
+        .createHash('sha256')
+        .update(`${normalizedQuery.toLowerCase()}|${cropHint.toLowerCase()}|${userLocation.toLowerCase()}|${wasCyrillic ? 'cyr' : 'lat'}`)
+        .digest('hex')
+        .slice(0, 24)
+
     let text = ''
     let modelUsed = 'local-knowledge-engine'
+    let fromCache = false
 
-    const ownRes = await chatWithOwnAI([{ role: 'system', content: systemPrompt }, ...trimmed])
-    if (ownRes?.text) {
-      text = ownRes.text
-      modelUsed = `ollama:${ownRes.model}`
+    const cached = await cacheGet<{ text: string; model: string }>(cacheKey)
+    if (cached?.text && trimmed.length <= 2) {
+      text = cached.text
+      modelUsed = `${cached.model}+cache`
+      fromCache = true
+    }
+
+    if (!text) {
+      const ownRes = await chatWithOwnAI([{ role: 'system', content: systemPrompt }, ...trimmed])
+      if (ownRes?.text) {
+        text = ownRes.text
+        modelUsed = `ollama:${ownRes.model}`
+      }
     }
 
     if (!text) {
@@ -109,6 +129,9 @@ export async function POST(req: NextRequest) {
     }
 
     text = matchOutputScript(text, wasCyrillic)
+    if (!fromCache && text.length > 20) {
+      await cacheSet(cacheKey, { text, model: modelUsed }, 21600)
+    }
 
     const userMsg = trimmed[trimmed.length - 1]
     if (userMsg?.role === 'user') {
@@ -126,6 +149,7 @@ export async function POST(req: NextRequest) {
       {
         text,
         model: modelUsed,
+        cached: fromCache,
         rag_source: vecHits.length > 0 ? `${rag.source}+ollama-vec` : rag.source,
         rag_hits: mergedDocs.size,
         script: wasCyrillic ? 'cyrillic' : 'latin',

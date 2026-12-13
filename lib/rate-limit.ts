@@ -3,7 +3,7 @@
 // Supabase orqali (alohida Redis kerak emas)
 // ============================================================
 
-import { createClient } from '@/lib/supabase/server'
+import { redisIncrWindow } from '@/lib/redis-cache'
 
 interface RateLimitConfig {
   window: number      // soniyada
@@ -11,10 +11,10 @@ interface RateLimitConfig {
 }
 
 const LIMITS: Record<string, RateLimitConfig> = {
-  agronom: { window: 60, maxRequests: 20 },      // chat: 20 / daqiqa
-  diagnose: { window: 60, maxRequests: 10 },      // vision: 10 / daqiqa (qimmat)
-  auth: { window: 300, maxRequests: 10 },         // login: 10 / 5 daqiqa
-  general: { window: 60, maxRequests: 60 },       // umumiy: 60 / daqiqa
+  agronom: { window: 60, maxRequests: 25 },
+  diagnose: { window: 60, maxRequests: 12 },
+  auth: { window: 300, maxRequests: 12 },
+  general: { window: 60, maxRequests: 80 },
 }
 
 export async function checkRateLimit(
@@ -22,45 +22,18 @@ export async function checkRateLimit(
   type: keyof typeof LIMITS = 'general'
 ): Promise<{ allowed: boolean; remaining: number; resetIn: number }> {
   const config = LIMITS[type]
-  const now = Math.floor(Date.now() / 1000)
-  const windowStart = now - config.window
+  const bucket = Math.floor(Date.now() / (config.window * 1000))
+  const key = `rl:${type}:${identifier}:${bucket}`
 
   try {
-    const supabase = createClient()
-    
-    // Eski log'larni tozalash + yangisini hisoblash
-    const { count, error } = await supabase
-      .from('rate_limits')
-      .select('*', { count: 'exact', head: true })
-      .eq('identifier', identifier)
-      .eq('endpoint', type)
-      .gte('created_at', new Date(windowStart * 1000).toISOString())
-
-    if (error) {
-      // Agar jadval yo'q bo'lsa, ruxsat berib qo'yamiz (graceful degradation)
-      console.error('Rate limit check failed:', error)
-      return { allowed: true, remaining: config.maxRequests, resetIn: 0 }
-    }
-
-    const used = count || 0
-    const remaining = Math.max(0, config.maxRequests - used)
-    const allowed = used < config.maxRequests
-
-    if (allowed) {
-      // Yangi log qo'shish
-      await supabase.from('rate_limits').insert({
-        identifier,
-        endpoint: type,
-      })
-    }
-
+    const count = await redisIncrWindow(key, config.window)
+    const remaining = Math.max(0, config.maxRequests - count)
     return {
-      allowed,
+      allowed: count <= config.maxRequests,
       remaining,
       resetIn: config.window,
     }
-  } catch (e) {
-    // Xatolik bo'lsa ham ruxsat beramiz (DoS qilmaymiz o'zimizni)
+  } catch {
     return { allowed: true, remaining: config.maxRequests, resetIn: 0 }
   }
 }
