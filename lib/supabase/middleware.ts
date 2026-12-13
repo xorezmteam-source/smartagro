@@ -37,8 +37,9 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(cbUrl)
   }
 
-  // Public & recovery routes
+  // Public & recovery routes (/ showcases Visit-Bali-style cinematic experience when logged out)
   const isPublic =
+    path === '/' ||
     path === '/login' ||
     path === '/signup' ||
     path === '/reset-password' ||

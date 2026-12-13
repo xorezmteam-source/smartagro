@@ -39,7 +39,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://telegram.org",
-      "media-src 'self' blob:",
+      "media-src 'self' blob: https://upload.wikimedia.org",
       "connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://catalogue.dataspace.copernicus.eu wss://*.supabase.co",
       "frame-src 'self' https://oauth.telegram.org",
       "frame-ancestors 'self'",

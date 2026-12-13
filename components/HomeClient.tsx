@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import WeatherCard from '@/components/WeatherCard'
+import GyroCard3D from '@/components/GyroCard3D'
+import VoiceDemoBar from '@/components/VoiceDemoBar'
 import {
   IrrigationModal,
   RotationModal,
@@ -131,39 +133,46 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
         </div>
       </div>
 
-      {/* Responsive Bento Top Grid: Weather + AI Vision & Yield Cockpit */}
+      {/* Responsive Bento Top Grid: Weather + AI Vision & Yield Cockpit with 6DoF 3D Gyro Tilt */}
       <div className="bento-home-top">
-        <div style={{ animation: 'slideUpStrong 0.55s 0.05s both' }}>
+        <GyroCard3D intensity={9} style={{ borderRadius: 22 }}>
           <WeatherCard defaultLocation={location} onWeatherLoaded={setWeather} />
-        </div>
+        </GyroCard3D>
 
-        <div className="ai-cockpit">
-          <div className="ai-cockpit-orb" />
-          <div style={{ position: 'relative', zIndex: 1 }}>
-            <div className="live-pill" style={{ marginBottom: 10 }}>
-              <span className="live-dot" />
-              SmartAgro Vision + RAG
+        <GyroCard3D intensity={10} style={{ borderRadius: 22 }}>
+          <div className="ai-cockpit">
+            <div className="ai-cockpit-orb" />
+            <div style={{ position: 'relative', zIndex: 1 }}>
+              <div className="live-pill" style={{ marginBottom: 10 }}>
+                <span className="live-dot" />
+                SmartAgro Vision + RAG
+              </div>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.4px' }}>
+                Kasallikni rasm orqali <span style={{ color: 'var(--sprout)' }}>aniqlang</span> va hosilni oshiring
+              </div>
+              <div style={{ fontSize: 12.5, color: 'rgba(248,250,252,0.75)', marginTop: 6, lineHeight: 1.5 }}>
+                O&apos;zimizning lokal Vision AI bargni skanerlaydi, tasdiqlangan dori dozasini beradi va +25–45% hosildorlik rejasini tuzadi.
+              </div>
             </div>
-            <div style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.4px' }}>
-              Kasallikni rasm orqali <span style={{ color: 'var(--sprout)' }}>aniqlang</span> va hosilni oshiring
-            </div>
-            <div style={{ fontSize: 12.5, color: 'rgba(248,250,252,0.75)', marginTop: 6, lineHeight: 1.5 }}>
-              O&apos;zimizning lokal Vision AI bargni skanerlaydi, tasdiqlangan dori dozasini beradi va +25–45% hosildorlik rejasini tuzadi.
+            <div className="cockpit-cta-row">
+              <button type="button" className="cockpit-btn cockpit-btn-vision" onClick={() => router.push('/diagnose')}>
+                <div style={{ fontSize: 18, marginBottom: 4 }}>🔬</div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Bargni Skanerlash</div>
+                <div style={{ fontSize: 10.5, opacity: 0.82, marginTop: 1 }}>Vision AI tashxis</div>
+              </button>
+              <button type="button" className="cockpit-btn cockpit-btn-yield" onClick={() => setActiveModal('yield')}>
+                <div style={{ fontSize: 18, marginBottom: 4 }}>📈</div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Hosildorlik +35%</div>
+                <div style={{ fontSize: 10.5, color: 'var(--sprout)', marginTop: 1 }}>AI reja va foyda</div>
+              </button>
             </div>
           </div>
-          <div className="cockpit-cta-row">
-            <button type="button" className="cockpit-btn cockpit-btn-vision" onClick={() => router.push('/diagnose')}>
-              <div style={{ fontSize: 18, marginBottom: 4 }}>🔬</div>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>Bargni Skanerlash</div>
-              <div style={{ fontSize: 10.5, opacity: 0.82, marginTop: 1 }}>Vision AI tashxis</div>
-            </button>
-            <button type="button" className="cockpit-btn cockpit-btn-yield" onClick={() => setActiveModal('yield')}>
-              <div style={{ fontSize: 18, marginBottom: 4 }}>📈</div>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>Hosildorlik +35%</div>
-              <div style={{ fontSize: 10.5, color: 'var(--sprout)', marginTop: 1 }}>AI reja va foyda</div>
-            </button>
-          </div>
-        </div>
+        </GyroCard3D>
+      </div>
+
+      {/* Live Voice AI Demo Bar */}
+      <div style={{ marginBottom: 14 }}>
+        <VoiceDemoBar compact />
       </div>
 
       {/* Quick links to Outbreak Radar & Drone Market */}
