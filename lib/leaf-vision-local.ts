@@ -1,4 +1,4 @@
-import { getOllamaConfig, semanticSearchOllama } from './local-ai'
+import { getOllamaConfig, resolveCloudOpenWeightEndpoints, semanticSearchOllama } from './local-ai'
 import { DISEASES, DISEASES_BY_CROP, Disease } from './diseases-db'
 import { getFallbackVisionDiagnosis } from './ai-fallback'
 
@@ -134,7 +134,90 @@ export async function runLocalOllamaVision(
         }
       }
     } catch {
-      // fall through to Ollama Vision
+      // fall through to Cloud Open-Weight Vision
+    }
+  }
+
+  // 0.5. Bulutdagi bepul ochiq-vaznli Vision GPU (Groq Llama-4-Scout / HF Qwen2.5-VL / vLLM)
+  for (const ep of resolveCloudOpenWeightEndpoints()) {
+    if (!ep.visionModel) continue
+    try {
+      const res = await fetch(`${ep.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(ep.apiKey ? { Authorization: `Bearer ${ep.apiKey}` } : {}),
+        },
+        body: JSON.stringify({
+          model: ep.visionModel,
+          temperature: 0.2,
+          max_tokens: 260,
+          messages: [
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'text',
+                  text: `${cropHint ? `Crop hint: ${cropHint}. ` : ''}Analyze this plant photo and reply ONLY JSON with keys: is_plant (bool), plant_type (string), is_healthy (bool), visual_findings (string), suspected_condition (late_blight|early_blight|powdery_mildew|bacterial_spot|rust|aphids_mites|salinity_burn|healthy), severity (low|moderate|high), confidence (0..1).`,
+                },
+                {
+                  type: 'image_url',
+                  image_url: { url: `data:${mediaType || 'image/jpeg'};base64,${base64}` },
+                },
+              ],
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(20000),
+      })
+      if (!res.ok) continue
+      const data = await res.json()
+      const raw = data?.choices?.[0]?.message?.content || ''
+      const match = raw.match(/\{[\s\S]*\}/)
+      if (!match) continue
+      const v = JSON.parse(match[0])
+      if (v.is_plant === false) {
+        return {
+          parsed: {
+            is_plant: false,
+            description:
+              "Suratda o'simlik yoki barg topilmadi. Iltimos, kasallangan barg, poya yoki meva rasmini yaqindan yuklang.",
+          },
+          modelUsed: `${ep.name}:${ep.visionModel}`,
+        }
+      }
+      const matchedDisease = matchDiseaseFromVision(
+        String(v.suspected_condition || ''),
+        String(v.visual_findings || ''),
+        cropHint,
+        v.plant_type
+      )
+      const plantType = cropHint || String(v.plant_type || "o'simlik")
+      return {
+        parsed: {
+          is_plant: true,
+          plant_type: plantType,
+          is_healthy: Boolean(v.is_healthy === true || v.suspected_condition === 'healthy'),
+          disease_name: v.is_healthy ? "Sog'lom o'simlik" : matchedDisease.name_uz,
+          disease_sci: v.is_healthy ? '' : matchedDisease.name_lat,
+          severity: ['low', 'moderate', 'high'].includes(v.severity) ? v.severity : matchedDisease.severity,
+          confidence: typeof v.confidence === 'number' ? Math.min(0.97, Math.max(0.65, v.confidence)) : 0.9,
+          description: `Cloud Vision (${ep.visionModel}): ${v.visual_findings || matchedDisease.symptoms[0]}`,
+          treatment: v.is_healthy
+            ? []
+            : matchedDisease.treatments.slice(0, 3).map((t) => ({ name: t.name, method: `${t.dose} — ${t.frequency}` })),
+          prevention: v.is_healthy
+            ? ['Haftada 1 marta profilaktik ko‘rik o‘tkazing.']
+            : matchedDisease.prevention.slice(0, 3),
+          yield_impact: `Erta aniqlash ${plantType} hosilining 20–30% yo'qotilishini to'xtatadi.`,
+          yield_boost: [
+            "Tonggi 06:00–08:30 da sug'oring va Kaliy sulfat (10 g/L) bilan bargdan quvvat bering.",
+          ],
+        },
+        modelUsed: `${ep.name}:${ep.visionModel}`,
+      }
+    } catch {
+      // fall through to next cloud vision or local Ollama
     }
   }
 

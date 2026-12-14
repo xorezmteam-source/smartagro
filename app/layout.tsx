@@ -21,11 +21,15 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 })
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartagro-zeta.vercel.app'
+
 export const metadata: Metadata = {
-  title: "Smart Agro AI — O'zbekistondagi zamonaviy AI agronom",
+  metadataBase: new URL(siteUrl),
+  title: "Fermerchi.uz · Smart Agro AI — O'zbekistondagi zamonaviy AI agronom",
   description:
-    "Sun'iy intellekt bilan ekin kasalliklarini rasm orqali aniqlash, hosildorlikni +35% oshirish, FAO-56 sug'orish va agro-bozor platformasi.",
+    "Sun'iy intellekt bilan ekin kasalliklarini rasm orqali aniqlash, hosildorlikni +35% oshirish, FAO-56 sug'orish, Carbon kredit va agro-bozor platformasi.",
   manifest: '/manifest.json',
+  alternates: { canonical: '/' },
 }
 
 export const viewport: Viewport = {

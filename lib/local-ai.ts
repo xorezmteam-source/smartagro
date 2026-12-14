@@ -27,6 +27,7 @@ export function getOllamaConfig() {
   const visionModel = process.env.OLLAMA_VISION_MODEL || 'smartagro-vision'
   const openAiCompatBase = (process.env.LLM_API_BASE || '').replace(/\/$/, '')
   const openAiCompatModel = process.env.LLM_MODEL || 'Qwen/Qwen2.5-32B-Instruct'
+  const openAiCompatVisionModel = process.env.LLM_VISION_MODEL || ''
   const openAiCompatKey = process.env.LLM_API_KEY || ''
   return {
     baseUrl,
@@ -36,8 +37,60 @@ export function getOllamaConfig() {
     visionModel,
     openAiCompatBase,
     openAiCompatModel,
+    openAiCompatVisionModel,
     openAiCompatKey,
   }
+}
+
+export interface OpenWeightEndpoint {
+  name: string
+  baseUrl: string
+  apiKey: string
+  chatModel: string
+  visionModel?: string
+}
+
+/** Noutbuk kuchsiz bo'lganda $0 evaziga bulutdagi ochiq-vaznli (open-weight) GPU serverlarga ulanish navbati */
+export function resolveCloudOpenWeightEndpoints(): OpenWeightEndpoint[] {
+  const cfg = getOllamaConfig()
+  const list: OpenWeightEndpoint[] = []
+
+  if (cfg.openAiCompatBase) {
+    list.push({
+      name: 'custom-gpu-llm',
+      baseUrl: cfg.openAiCompatBase,
+      apiKey: cfg.openAiCompatKey,
+      chatModel: cfg.openAiCompatModel,
+      visionModel: cfg.openAiCompatVisionModel || undefined,
+    })
+  }
+  if (process.env.GROQ_API_KEY) {
+    list.push({
+      name: 'groq-open-weight',
+      baseUrl: 'https://api.groq.com/openai/v1',
+      apiKey: process.env.GROQ_API_KEY,
+      chatModel: process.env.GROQ_CHAT_MODEL || 'llama-3.3-70b-versatile',
+      visionModel: process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
+    })
+  }
+  if (process.env.HF_TOKEN) {
+    list.push({
+      name: 'hf-router',
+      baseUrl: 'https://router.huggingface.co/v1',
+      apiKey: process.env.HF_TOKEN,
+      chatModel: process.env.HF_CHAT_MODEL || 'Qwen/Qwen2.5-72B-Instruct',
+      visionModel: process.env.HF_VISION_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct',
+    })
+  }
+  if (process.env.OPENROUTER_API_KEY) {
+    list.push({
+      name: 'openrouter-free',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      apiKey: process.env.OPENROUTER_API_KEY,
+      chatModel: process.env.OPENROUTER_CHAT_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
+    })
+  }
+  return list
 }
 
 function cosineSimilarity(a: number[], b: number[]): number {
@@ -84,39 +137,32 @@ export async function chatWithOwnAI(
   messages: { role: 'system' | 'user' | 'assistant'; content: string }[],
   timeoutMs = 55000
 ): Promise<{ text: string; model: string } | null> {
-  const {
-    baseUrl,
-    chatModel,
-    fallbackModel,
-    openAiCompatBase,
-    openAiCompatModel,
-    openAiCompatKey,
-  } = getOllamaConfig()
+  const { baseUrl, chatModel, fallbackModel } = getOllamaConfig()
 
-  // 1. Agar GPU serverda OpenAI-compatible vLLM / RunPod / Together katta open-source model ulangan bo'lsa (90%+ aniqlik)
-  if (openAiCompatBase) {
+  // 1. Bulutdagi ochiq-vaznli (open-weight 32B/70B/72B) GPU endpointlar (vLLM / RunPod / Groq / HF Router / OpenRouter)
+  for (const ep of resolveCloudOpenWeightEndpoints()) {
     try {
-      const res = await fetch(`${openAiCompatBase}/chat/completions`, {
+      const res = await fetch(`${ep.baseUrl}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(openAiCompatKey ? { Authorization: `Bearer ${openAiCompatKey}` } : {}),
+          ...(ep.apiKey ? { Authorization: `Bearer ${ep.apiKey}` } : {}),
         },
         body: JSON.stringify({
-          model: openAiCompatModel,
+          model: ep.chatModel,
           messages,
           temperature: 0.35,
-          max_tokens: 500,
+          max_tokens: 550,
         }),
-        signal: AbortSignal.timeout(35000),
+        signal: AbortSignal.timeout(25000),
       })
       if (res.ok) {
         const data = await res.json()
         const text = data?.choices?.[0]?.message?.content?.trim()
-        if (text) return { text, model: openAiCompatModel }
+        if (text) return { text, model: `${ep.name}:${ep.chatModel}` }
       }
     } catch {
-      // Fall through to Ollama
+      // Keyingi cloud yoki Ollama manbasiga o'tish
     }
   }
 
