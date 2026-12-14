@@ -17,6 +17,26 @@ const DEMO_SCRIPT = [
   },
 ]
 
+function playSoftChime(freq = 528) {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+    if (!AudioCtx) return
+    const ctx = new AudioCtx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(freq, ctx.currentTime)
+    gain.gain.setValueAtTime(0.06, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.35)
+  } catch {
+    // ignore if audio context blocked
+  }
+}
+
 export default function VoiceDemoBar({ compact = false }: { compact?: boolean }) {
   const [playing, setPlaying] = useState(false)
   const [stepIdx, setStepIdx] = useState(0)
@@ -43,30 +63,49 @@ export default function VoiceDemoBar({ compact = false }: { compact?: boolean })
       return
     }
     setStepIdx(idx)
+    playSoftChime(440 + idx * 88)
     const item = DEMO_SCRIPT[idx]
+    const startedAt = Date.now()
+
+    const scheduleNext = (minWaitMs = 5200) => {
+      const elapsed = Date.now() - startedAt
+      const delay = Math.max(400, minWaitMs - elapsed)
+      clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => {
+        if (activeRef.current) speakStep(idx + 1)
+      }, delay)
+    }
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-      const utter = new SpeechSynthesisUtterance(item.text)
-      utter.lang = 'uz-UZ'
-      utter.rate = 1.0
-      utter.onend = () => {
-        if (activeRef.current) speakStep(idx + 1)
-      }
-      utter.onerror = () => {
+      try {
+        window.speechSynthesis.cancel()
+        const utter = new SpeechSynthesisUtterance(item.text)
+        const voices = window.speechSynthesis.getVoices?.() || []
+        const uzOrTrVoice =
+          voices.find((v) => v.lang.toLowerCase().startsWith('uz')) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('tr')) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('ru'))
+        if (uzOrTrVoice) utter.voice = uzOrTrVoice
+        utter.lang = uzOrTrVoice?.lang || 'uz-UZ'
+        utter.rate = 0.98
+        utter.onend = () => {
+          if (!activeRef.current) return
+          // If browser TTS silently ended immediately (<1.5s), still display narration & waveform for 5.2s
+          scheduleNext(Date.now() - startedAt < 1500 ? 5200 : 350)
+        }
+        utter.onerror = () => {
+          if (activeRef.current) scheduleNext(5200)
+        }
+        window.speechSynthesis.speak(utter)
+        // Safety max advance timer
         timerRef.current = setTimeout(() => {
           if (activeRef.current) speakStep(idx + 1)
-        }, 4200)
+        }, 12000)
+      } catch {
+        scheduleNext(5200)
       }
-      window.speechSynthesis.speak(utter)
-      // Fallback timer in case browser TTS silently hangs without onend
-      timerRef.current = setTimeout(() => {
-        if (activeRef.current && !window.speechSynthesis.speaking) {
-          speakStep(idx + 1)
-        }
-      }, 9500)
     } else {
-      timerRef.current = setTimeout(() => speakStep(idx + 1), 4500)
+      scheduleNext(5200)
     }
   }
 
@@ -90,7 +129,8 @@ export default function VoiceDemoBar({ compact = false }: { compact?: boolean })
     if (typeof window === 'undefined') return
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
     if (!SR) {
-      setVoiceReply("Brauzeringizda mikrofon (Web Speech API) yoqilmagan — lekin AI ovozli taqdimotni yuqoridan eshitishingiz mumkin!")
+      playSoftChime(587)
+      setVoiceReply("Brauzeringizda jonli mikrofon (Web Speech API) yoqilmagan — lekin AI ovozli taqdimotni ▶ tugmasi orqali tinglashingiz mumkin!")
       return
     }
     const rec = new SR()
@@ -126,7 +166,7 @@ export default function VoiceDemoBar({ compact = false }: { compact?: boolean })
             type="button"
             onClick={togglePlay}
             className={`voice-play-btn ${playing ? 'playing' : ''}`}
-            aria-label="Ovozli demo"
+            aria-label={playing ? "Ovozli demoni to'xtatish" : 'Ovozli demoni boshlash'}
           >
             {playing ? '⏹' : '▶'}
           </button>
