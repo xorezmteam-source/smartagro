@@ -126,6 +126,7 @@ export default function CinematicShowcase() {
           <a href="#vision-3d">{t.showcase.navVision}</a>
           <a href="#yield-sim">{t.showcase.navYield}</a>
           <a href="#regions">{t.showcase.navRegions}</a>
+          <Link href="/pitch" style={{ color: '#86efac', fontWeight: 700 }}>2026 Pitch</Link>
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -176,6 +177,9 @@ export default function CinematicShowcase() {
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 26 }}>
               <Link href="/signup" className="btn btn-primary btn-lg" style={{ textDecoration: 'none', padding: '15px 26px', fontSize: 15 }}>
                 🚀 {t.showcase.startFree}
+              </Link>
+              <Link href="/pitch" className="btn btn-lg" style={{ background: 'rgba(134,239,172,0.16)', backdropFilter: 'blur(12px)', color: '#86efac', border: '1px solid rgba(134,239,172,0.35)', textDecoration: 'none' }}>
+                📊 2026 Pitch &amp; Strategiya
               </Link>
               <Link href="/login" className="btn btn-lg" style={{ background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(12px)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', textDecoration: 'none' }}>
                 🔑 {t.showcase.signIn}

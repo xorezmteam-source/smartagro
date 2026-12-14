@@ -37,12 +37,14 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(cbUrl)
   }
 
-  // Public & recovery routes (/ showcases Visit-Bali-style cinematic experience when logged out)
+  // Public & recovery routes (/ showcases Visit-Bali-style cinematic experience, /pitch shows 2026 Startup Deck)
   const isPublic =
     path === '/' ||
+    path === '/pitch' ||
     path === '/login' ||
     path === '/signup' ||
     path === '/reset-password' ||
+    path === '/api/health' ||
     path.startsWith('/auth/')
 
   if (!isPublic && !user) {

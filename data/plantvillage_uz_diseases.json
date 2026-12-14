@@ -1,0 +1,408 @@
+{
+  "Apple___Apple_scab": {
+    "crop_uz": "Olma",
+    "name_uz": "Olma kalmarazi (Parsha)",
+    "name_sci": "Venturia inaequalis",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Skor 250 EC (Difenokonazol)", "dose": "2 ml / 10 L suv", "frequency": "Har 10-14 kunda 2 marta" },
+      { "name": "Bordo suyuqligi (1%)", "dose": "100 g / 10 L suv", "frequency": "Kurtak yozishidan oldin" }
+    ],
+    "prevention_uz": "To'kilgan barglarni kuzda yig'ib yo'q qiling va shoxlarni shamollatish uchun butang."
+  },
+  "Apple___Black_rot": {
+    "crop_uz": "Olma",
+    "name_uz": "Olma qora chirishi",
+    "name_sci": "Botryosphaeria obtusa",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Mis oksixlorid (Xom)", "dose": "40 g / 10 L suv", "frequency": "7-10 kun oraliqda" },
+      { "name": "Topsin-M", "dose": "15 g / 10 L suv", "frequency": "Gullashdan keyin" }
+    ],
+    "prevention_uz": "Qurigan shox va mumiyolangan mevalarni darhol kesib olib tashlang."
+  },
+  "Apple___Cedar_apple_rust": {
+    "crop_uz": "Olma",
+    "name_uz": "Olma zang kasalligi",
+    "name_sci": "Gymnosporangium juniperi-virginianae",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Tilt 250 EC", "dose": "3 ml / 10 L suv", "frequency": "Erta bahorda 2 marta" }
+    ],
+    "prevention_uz": "Bog' atrofidagi archa butalarini nazorat qiling va chidamli navlar eking."
+  },
+  "Apple___healthy": {
+    "crop_uz": "Olma",
+    "name_uz": "Sog'lom olma bargi",
+    "name_sci": "Malus domestica",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Tonggi sug'orish va kaliy-kalsiy balansini saqlang."
+  },
+  "Blueberry___healthy": {
+    "crop_uz": "Chernika",
+    "name_uz": "Sog'lom chernika",
+    "name_sci": "Vaccinium corymbosum",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Tuproq kislotaliligini pH 4.5-5.5 da ushlang."
+  },
+  "Cherry_(including_sour)___Powdery_mildew": {
+    "crop_uz": "Gilos / Olcha",
+    "name_uz": "Gilos un-shudring kasalligi",
+    "name_sci": "Podosphaera clandestina",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Tiovit Jet (Kolloid oltingugurt)", "dose": "30-40 g / 10 L suv", "frequency": "10 kun oraliqda" },
+      { "name": "Topaz 100 EC", "dose": "3 ml / 10 L suv", "frequency": "Dastlabki belgilarda" }
+    ],
+    "prevention_uz": "Shoxlarni siyraklashtiring va kechki ustki sug'orishdan saqlaning."
+  },
+  "Cherry_(including_sour)___healthy": {
+    "crop_uz": "Gilos / Olcha",
+    "name_uz": "Sog'lom gilos bargi",
+    "name_sci": "Prunus avium",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Haftalik profilaktik ko'rikni davom ettiring."
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+    "crop_uz": "Makkajo'xori",
+    "name_uz": "Makkajo'xori kulrang dog'lanishi (Serkosporoz)",
+    "name_sci": "Cercospora zeae-maydis",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Amistar Extra", "dose": "0.7 L / ga", "frequency": "Boshoqlanishdan oldin 1-2 marta" }
+    ],
+    "prevention_uz": "Dukkakli ekinlar bilan almashlab ekishni yo'lga qo'ying."
+  },
+  "Corn_(maize)___Common_rust_": {
+    "crop_uz": "Makkajo'xori",
+    "name_uz": "Makkajo'xori oddiy zang kasalligi",
+    "name_sci": "Puccinia sorghi",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Rex Duo / Propikonazol", "dose": "0.5 L / ga", "frequency": "Ilk dog'lar ko'ringanda" }
+    ],
+    "prevention_uz": "Zangga chidamli gibrid urug'lardan foydalaning."
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+    "crop_uz": "Makkajo'xori",
+    "name_uz": "Makkajo'xori shimoliy gelmintosporiozi",
+    "name_sci": "Exserohilum turcicum",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Azoksistrobin + Tebukonazol", "dose": "0.8 L / ga", "frequency": "14 kunda 1 marta" }
+    ],
+    "prevention_uz": "Kuzgi chuqur shudgor va o'simlik qoldiqlarini ko'mib yuborish."
+  },
+  "Corn_(maize)___healthy": {
+    "crop_uz": "Makkajo'xori",
+    "name_uz": "Sog'lom makkajo'xori",
+    "name_sci": "Zea mays",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Karbamid va rux bilan bargdan oziqlantiring."
+  },
+  "Grape___Black_rot": {
+    "crop_uz": "Uzum",
+    "name_uz": "Uzum qora chirishi",
+    "name_sci": "Guignardia bidwellii",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Ridomil Gold MZ", "dose": "25 g / 10 L suv", "frequency": "Gullashdan oldin va keyin" },
+      { "name": "Kvadris", "dose": "8 ml / 10 L suv", "frequency": "10-12 kun oraliqda" }
+    ],
+    "prevention_uz": "Shingillar orasida havo aylanishini yaxshilang va qoraygan donalarni terib tashlang."
+  },
+  "Grape___Esca_(Black_Measles)": {
+    "crop_uz": "Uzum",
+    "name_uz": "Uzum Eska (yo'lbars barg) kasalligi",
+    "name_sci": "Phaeomoniella chlamydospora",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Trichoderma biologik preparati", "dose": "20 g / 10 L ildizga", "frequency": "Bahor va kuzda" }
+    ],
+    "prevention_uz": "Kesish asboblarini spirt bilan dezinfeksiya qiling va yaralarga bog' malhami surting."
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+    "crop_uz": "Uzum",
+    "name_uz": "Uzum barg kuyishi (Izariopsis)",
+    "name_sci": "Pseudocercospora vitis",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Mankotseb (Ditan M-45)", "dose": "20 g / 10 L suv", "frequency": "10 kun oraliqda" }
+    ],
+    "prevention_uz": "Yashil xomtok qilish va ortiqcha namlikni kamaytirish."
+  },
+  "Grape___healthy": {
+    "crop_uz": "Uzum",
+    "name_uz": "Sog'lom uzum bargi",
+    "name_sci": "Vitis vinifera",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Mavsumiy oltingugurt profilaktikasini davom ettiring."
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+    "crop_uz": "Sitrus (Limon / Apelsin)",
+    "name_uz": "Sitrus ko'karish kasalligi (HLB)",
+    "name_sci": "Candidatus Liberibacter asiaticus",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Aktara / Imidakloprid (tashuvchi burgani yo'qotish)", "dose": "4 g / 10 L suv", "frequency": "Vektor hasharotga qarshi" }
+    ],
+    "prevention_uz": "Issiqxona eshiklariga hasharot to'ri o'rnating va kasal ko'chatni zudlik bilan izolyatsiya qiling."
+  },
+  "Peach___Bacterial_spot": {
+    "crop_uz": "Shaftoli",
+    "name_uz": "Shaftoli bakterial dog'lanishi",
+    "name_sci": "Xanthomonas arboricola",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Mis gidroksidi (Kocide 2000)", "dose": "25 g / 10 L suv", "frequency": "Kurtak ochilishida va yomg'irdan so'ng" }
+    ],
+    "prevention_uz": "Shamol to'suvchi ihota daraxtlarini ekish va azot me'yorini oshirmaslik."
+  },
+  "Peach___healthy": {
+    "crop_uz": "Shaftoli",
+    "name_uz": "Sog'lom shaftoli bargi",
+    "name_sci": "Prunus persica",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Bahorgi va kuzgi Bordo ishlovini saqlang."
+  },
+  "Pepper,_bell___Bacterial_spot": {
+    "crop_uz": "Bulg'or qalampiri",
+    "name_uz": "Qalampir bakterial dog'lanishi",
+    "name_sci": "Xanthomonas campestris pv. vesicatoria",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Kuproksat (Mis sulfat)", "dose": "30 ml / 10 L suv", "frequency": "7 kun oraliqda 2 marta" },
+      { "name": "Fitolavin (Biobakteritsid)", "dose": "20 ml / 10 L suv", "frequency": "5-7 kun oraliqda" }
+    ],
+    "prevention_uz": "Urug'larni ekishdan oldin zararsizlantiring va barglarni ho'l qilmasdan tomchilatib sug'oring."
+  },
+  "Pepper,_bell___healthy": {
+    "crop_uz": "Bulg'or qalampiri",
+    "name_uz": "Sog'lom qalampir bargi",
+    "name_sci": "Capsicum annuum",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Kalsiy nitrat bilan meva chirishining oldini oling."
+  },
+  "Potato___Early_blight": {
+    "crop_uz": "Kartoshka",
+    "name_uz": "Kartoshka qo'ng'ir dog'lanishi (Alternarioz)",
+    "name_sci": "Alternaria solani",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Ridomil Gold MZ", "dose": "25 g / 10 L suv", "frequency": "10 kun oraliqda" },
+      { "name": "Kvadris", "dose": "6 ml / 10 L suv", "frequency": "Issiq kunlarda" }
+    ],
+    "prevention_uz": "Kaliy va fosforli o'g'itlarni yetarli bering, almashlab ekishni saqlang."
+  },
+  "Potato___Late_blight": {
+    "crop_uz": "Kartoshka",
+    "name_uz": "Kartoshka fitoftorozi (Kechki chirish)",
+    "name_sci": "Phytophthora infestans",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Infinito 687.5 SC", "dose": "15 ml / 10 L suv", "frequency": "Har 7 kunda" },
+      { "name": "Kurzat R", "dose": "25 g / 10 L suv", "frequency": "Yomg'irdan so'ng zudlik bilan" }
+    ],
+    "prevention_uz": "Tuganaklarni ekishdan oldin Maksim/Prestij bilan dorilang va pushtalarni baland oling."
+  },
+  "Potato___healthy": {
+    "crop_uz": "Kartoshka",
+    "name_uz": "Sog'lom kartoshka bargi",
+    "name_sci": "Solanum tuberosum",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Kolorado qo'ng'iziga qarshi nazorat olib boring."
+  },
+  "Raspberry___healthy": {
+    "crop_uz": "Malina",
+    "name_uz": "Sog'lom malina bargi",
+    "name_sci": "Rubus idaeus",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Qator oralarini mulchalang."
+  },
+  "Soybean___healthy": {
+    "crop_uz": "Soya",
+    "name_uz": "Sog'lom soya bargi",
+    "name_sci": "Glycine max",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Tuganak bakteriyalar faolligini saqlash uchun namlikni me'yorda ushlang."
+  },
+  "Squash___Powdery_mildew": {
+    "crop_uz": "Qovoq / Qovun oilasi",
+    "name_uz": "Poliz ekinlari un-shudringi",
+    "name_sci": "Podosphaera xanthii",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Tiovit Jet", "dose": "30 g / 10 L suv", "frequency": "Tongda yoki kechqurun (25°C past)" },
+      { "name": "Bayleton 25%", "dose": "3 g / 10 L suv", "frequency": "10 kun oraliqda" }
+    ],
+    "prevention_uz": "Begona o'tlarni tozalang va haddan tashqari zich ekmang."
+  },
+  "Strawberry___Leaf_scorch": {
+    "crop_uz": "Qulupnay",
+    "name_uz": "Qulupnay barg kuyishi (Qizil dog')",
+    "name_sci": "Diplocarpon earlianum",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Horus 75 WG", "dose": "6 g / 10 L suv", "frequency": "Gullashdan oldin va terimdan keyin" }
+    ],
+    "prevention_uz": "Tomchilatib sug'orishga o'ting va eski barglarni kesing."
+  },
+  "Strawberry___healthy": {
+    "crop_uz": "Qulupnay",
+    "name_uz": "Sog'lom qulupnay bargi",
+    "name_sci": "Fragaria × ananassa",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Somon yoki agrovolokno bilan mulchalang."
+  },
+  "Tomato___Bacterial_spot": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor bakterial dog'lanishi",
+    "name_sci": "Xanthomonas perforans",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Kuproksat / Kocide", "dose": "25 g / 10 L suv", "frequency": "7 kun oraliqda" },
+      { "name": "Fitolavin", "dose": "20 ml / 10 L suv", "frequency": "5 kunda 1 marta" }
+    ],
+    "prevention_uz": "Issiqxona namligini 75% dan past saqlang va kasal barglarni yo'q qiling."
+  },
+  "Tomato___Early_blight": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor qo'ng'ir dog'lanishi (Makrosporioz)",
+    "name_sci": "Alternaria solani",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Skor 250 EC", "dose": "3 ml / 10 L suv", "frequency": "10 kun oraliqda" },
+      { "name": "Ridomil Gold MZ", "dose": "25 g / 10 L suv", "frequency": "Pastki barglardan boshlab" }
+    ],
+    "prevention_uz": "Pastki 25 sm barglarni olib tashlang va tomchilatib sug'oring."
+  },
+  "Tomato___Late_blight": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor fitoftorozi",
+    "name_sci": "Phytophthora infestans",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Ridomil Gold MZ", "dose": "25 g / 10 L suv", "frequency": "Zudlik bilan, 7 kunda qayta" },
+      { "name": "Revus / Infinito", "dose": "15 ml / 10 L suv", "frequency": "Nam havoda" }
+    ],
+    "prevention_uz": "Kechqurun sug'ormang, issiqxonani shamollating va kaliy berib immunitetni oshiring."
+  },
+  "Tomato___Leaf_Mold": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor kladosporiozi (Barg mog'ori)",
+    "name_sci": "Passalora fulva",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Previkur Energy + Mis oksixlorid", "dose": "15 ml / 10 L", "frequency": "7-10 kun oraliqda" }
+    ],
+    "prevention_uz": "Issiqxona namligini 65-70% ga tushiring va tungi harorat farqini kamaytiring."
+  },
+  "Tomato___Septoria_leaf_spot": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor septoriozi (Oq dog'lanish)",
+    "name_sci": "Septoria lycopersici",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Mankotseb / Skor", "dose": "20 g / 10 L suv", "frequency": "10 kun oraliqda" }
+    ],
+    "prevention_uz": "Tuproqdan sachrashni to'xtatish uchun mulchalang."
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor o'rgimchakkanasi (Kana)",
+    "name_sci": "Tetranychus urticae",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Vertimek / Abamektin", "dose": "10 ml / 10 L suv", "frequency": "Barg ostiga 5 kunda 2 marta" },
+      { "name": "Nissorun + Envidor", "dose": "5 ml / 10 L suv", "frequency": "Tuxum va lichinkalarga" }
+    ],
+    "prevention_uz": "Issiq havoda havo namligini biroz oshiring va begona o'tlarni yo'q qiling."
+  },
+  "Tomato___Target_Spot": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor nishon dog'lanishi (Korinesporoz)",
+    "name_sci": "Corynespora cassiicola",
+    "is_healthy": false,
+    "severity": "moderate",
+    "treatment_uz": [
+      { "name": "Kvadris (Azoksistrobin)", "dose": "6 ml / 10 L suv", "frequency": "10 kun oraliqda" }
+    ],
+    "prevention_uz": "Shamollatishni yaxshilang va azotni me'yoridan oshirmang."
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor sariq barg buralish virusi (TYLCV)",
+    "name_sci": "Begomovirus (TYLCV)",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Aktara / Teppeki (Oq qanotli pashshaga qarshi)", "dose": "4 g / 10 L suv", "frequency": "Vektor oq pashshani to'xtatish shart" }
+    ],
+    "prevention_uz": "Virusga dori yo'q — oq pashshaga sariq yopishqoq tuzoq qo'ying va kasal tupni daladan chiqaring."
+  },
+  "Tomato___Tomato_mosaic_virus": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Pomidor mozaika virusi (ToMV)",
+    "name_sci": "Tobamovirus",
+    "is_healthy": false,
+    "severity": "high",
+    "treatment_uz": [
+      { "name": "Farmayod (Asbob va qo'l dezinfeksiyasi)", "dose": "10 ml / 1 L suv", "frequency": "Har ishdan oldin" }
+    ],
+    "prevention_uz": "Kasal o'simlikni qo'l bilan ushlab sog'lomiga tegmang, urug'ni kaliy permanganatda dorilang."
+  },
+  "Tomato___healthy": {
+    "crop_uz": "Pomidor",
+    "name_uz": "Sog'lom pomidor bargi",
+    "name_sci": "Solanum lycopersicum",
+    "is_healthy": true,
+    "severity": "low",
+    "treatment_uz": [],
+    "prevention_uz": "Kalsiy nitrat va kaliy bilan muvozanatli oziqlantirishni davom ettiring."
+  }
+}

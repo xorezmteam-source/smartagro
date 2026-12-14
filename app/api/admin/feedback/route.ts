@@ -4,6 +4,22 @@ import { getSupabaseAdmin } from '@/lib/supabase/admin'
 
 export const runtime = 'nodejs'
 
+async function verifyAgronomOrAdmin(supabase: ReturnType<typeof createClient>, userId: string, email?: string) {
+  const allowlist = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+  if (email && allowlist.includes(email.toLowerCase())) return true
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .maybeSingle()
+
+  return profile?.role === 'admin' || profile?.role === 'agronom'
+}
+
 export async function GET() {
   try {
     const supabase = createClient()
@@ -11,6 +27,11 @@ export async function GET() {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Auth talab qilinadi' }, { status: 401 })
+
+    const allowed = await verifyAgronomOrAdmin(supabase, user.id, user.email)
+    if (!allowed) {
+      return NextResponse.json({ error: "Faqat agronom yoki admin ruxsatiga ega foydalanuvchilar ko'rishi mumkin" }, { status: 403 })
+    }
 
     const admin = getSupabaseAdmin()
     const client = admin || supabase
@@ -36,6 +57,11 @@ export async function PATCH(req: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Auth talab qilinadi' }, { status: 401 })
+
+    const allowed = await verifyAgronomOrAdmin(supabase, user.id, user.email)
+    if (!allowed) {
+      return NextResponse.json({ error: 'Faqat agronom tasdiqlashi mumkin (403)' }, { status: 403 })
+    }
 
     const body = await req.json().catch(() => null)
     const id = body?.id

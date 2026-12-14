@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/components/Toast'
 import { loadLocationCache, distanceKm } from '@/lib/geolocation'
-import { generateQrMatrix } from '@/lib/agro-features'
+import { generateQrMatrix, getConsumerProductTrace } from '@/lib/agro-features'
 import { Modal, PaymentModal } from '@/components/modals'
 
 interface Listing {
@@ -177,26 +177,32 @@ function ProductImage({ emoji, badge, isForward }: { emoji: string; badge?: stri
 function QrPassportModal({ listing, onClose }: { listing: Listing; onClose: () => void }) {
   const batchId = listing.qr_batch_id || `SA-${listing.id.slice(0, 8).toUpperCase()}`
   const matrix = useMemo(() => generateQrMatrix(`${batchId}|${listing.product_name}|${listing.location || 'UZ'}`), [batchId, listing])
+  const trace = useMemo(() => getConsumerProductTrace(listing.product_name, listing.farmer_name, listing.location), [listing])
 
   return (
-    <Modal onClose={onClose} title="📱 QR Izlanuvchanlik Pasporti" sub="Eksport va xaridor ishonchi uchun mahsulot pasporti">
+    <Modal onClose={onClose} title="📱 Iste'molchi QR & Blokcheyn Pasporti" sub="Fermadan dasturxongacha izlanuvchanlik, tarkib va AI retsept">
       <div style={{ textAlign: 'center', marginBottom: 14 }}>
-        <svg viewBox="0 0 21 21" style={{ width: 150, height: 150, background: '#fff', padding: 10, borderRadius: 12, border: '1px solid rgba(26,18,8,0.1)' }}>
+        <svg viewBox="0 0 21 21" style={{ width: 140, height: 140, background: '#fff', padding: 10, borderRadius: 12, border: '1px solid rgba(26,18,8,0.1)' }}>
           {matrix.map((row, r) =>
             row.map((on, c) => (on ? <rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#1a1208" /> : null))
           )}
         </svg>
         <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--leaf)', fontWeight: 700, marginTop: 6 }}>
-          PARTIYA: {batchId}
+          {trace.batchId} · {trace.network}
         </div>
       </div>
 
-      <div style={{ background: 'var(--mist)', borderRadius: 12, padding: 12, fontSize: 12.5, lineHeight: 1.7 }}>
-        <div><b>Mahsulot:</b> {listing.emoji} {listing.product_name}</div>
-        <div><b>Hudud:</b> 📍 {listing.location || "O'zbekiston"}</div>
-        <div><b>Fermer:</b> 👤 {listing.farmer_name || 'Tasdiqlangan fermer'}</div>
-        <div><b>Holat:</b> ✅ {listing.is_forward ? `Oldindan sotuv (${listing.harvest_month || 'Yoz'})` : 'Sotuvga tayyor'}</div>
-        <div><b>Tekshiruv:</b> 🛡️ Smart Agro AI bilan tasdiqlangan</div>
+      <div style={{ background: 'var(--mist)', borderRadius: 12, padding: 12, fontSize: 12.5, lineHeight: 1.7, marginBottom: 10 }}>
+        <div><b>Mahsulot:</b> {listing.emoji} {listing.product_name} ({listing.location || "O'zbekiston"})</div>
+        <div><b>Fermer:</b> 👤 {listing.farmer_name || 'Tasdiqlangan fermer'} · {listing.is_forward ? `📜 Forward (${listing.harvest_month || 'Yoz'})` : '✅ Tayyor'}</div>
+        <div><b>Blokcheyn nazorat:</b> 🛡️ {trace.residueCheck}</div>
+        <div><b>Karbon izi:</b> 🌿 {trace.carbonFootprintKg}</div>
+      </div>
+
+      <div style={{ background: 'rgba(245,158,11,0.09)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 12, padding: 12, fontSize: 12.5, lineHeight: 1.65 }}>
+        <div><b>🥗 Tarkib (100g):</b> {trace.kcal} kkal · {trace.vitaminC} · Kletchatka {trace.fiber}</div>
+        <div><b>⚠️ Allergiya filtri:</b> {trace.allergen}</div>
+        <div style={{ marginTop: 4 }}><b>👨‍🍳 AI Retsept maslahati:</b> {trace.recipeUz}</div>
       </div>
     </Modal>
   )

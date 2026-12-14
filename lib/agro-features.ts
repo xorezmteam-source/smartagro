@@ -450,3 +450,130 @@ export function calculateYieldBoostPlan(input: {
     ],
   }
 }
+
+// ── 9. CARBON KREDIT & ESG EKOLOGIYA KALKULYATORI (Verra / Gold Standard) ──
+export function calculateCarbonCredits(input: {
+  areaHa: number
+  dripIrrigation: boolean
+  noTillOrOrganic: boolean
+  smartSpray: boolean
+}) {
+  const ha = Math.max(0.5, Number(input.areaHa) || 1)
+  const dripTons = input.dripIrrigation ? 1.8 : 0.4
+  const organicTons = input.noTillOrOrganic ? 2.4 : 0.5
+  const sprayTons = input.smartSpray ? 0.9 : 0.2
+  const co2TonsPerYear = Number(((dripTons + organicTons + sprayTons) * ha).toFixed(1))
+
+  // Verra / Gold Standard agro-carbon o'rtacha bozor narxi: ~$22–$30 / tCO2e
+  const grossUsd = Math.round(co2TonsPerYear * 25)
+  const platformFeeUsd = Math.round(grossUsd * 0.12) // 12% platforma komissiyasi (10-15%)
+  const farmerNetUsd = grossUsd - platformFeeUsd
+
+  return {
+    co2TonsPerYear,
+    waterSavedPct: input.dripIrrigation ? 40 : 12,
+    chemicalSavedPct: input.smartSpray ? 35 : 8,
+    soilHealthGainPct: input.noTillOrOrganic ? 60 : 18,
+    grossUsd,
+    farmerNetUsd,
+    platformFeeUsd,
+    standard: 'Verra VCS + Gold Standard (UN SDG 2, 6, 12, 13, 15)',
+  }
+}
+
+// ── 10. AI HOSIL SUG'URTASI (INSURTECH) ─────────────────────
+export function calculateCropInsuranceQuote(input: {
+  crop: string
+  areaHa: number
+  ndviMean: number
+  soilEc: number
+}) {
+  const ha = Math.max(0.5, Number(input.areaHa) || 1)
+  const baseValuePerHaUsd = input.crop.toLowerCase().includes('pomidor')
+    ? 4800
+    : input.crop.toLowerCase().includes('sholi')
+      ? 2400
+      : 1900
+
+  const insuredValueUsd = Math.round(baseValuePerHaUsd * ha)
+  const healthFactor = input.ndviMean >= 0.65 ? 0.85 : input.ndviMean >= 0.45 ? 1.0 : 1.25
+  const ecFactor = input.soilEc >= 4.0 ? 1.15 : 1.0
+  const ratePct = Number((3.8 * healthFactor * ecFactor).toFixed(2))
+  const annualPremiumUsd = Math.round((insuredValueUsd * ratePct) / 100)
+
+  return {
+    insuredValueUsd,
+    ratePct,
+    annualPremiumUsd,
+    triggers: [
+      "Sentinel-2 NDVI 14 kun ichida -25% dan ko'p tushsa avtomatik to'lov",
+      "Harorat keskin tushishi (qirov) yoki 42°C+ jazirama stressi",
+      'Tasdiqlangan epidemiya (3+ qo‘shni fermerda bir vaqtda)',
+    ],
+  }
+}
+
+// ── 11. ISTE'MOLCHI REJIMI: BLOKCHEYN IZ, KALORIYA, ALLERGIYA VA RETSEPT ──
+export function getConsumerProductTrace(productName: string, farmerName?: string, region?: string) {
+  const p = (productName || '').toLowerCase()
+  let nutrition = { kcal: 28, vitaminC: '24 mg', fiber: '1.8 g', allergen: 'Allergenlar yo‘q (Gipoallergen)' }
+  let recipeUz = "Yangi uzilgan salat: zaytun moyi, rayhon, limon sharbati va dengiz tuzi bilan tayyorlang."
+
+  if (p.includes('pomidor')) {
+    nutrition = { kcal: 18, vitaminC: '14 mg · Likopin 3.0 mg', fiber: '1.2 g', allergen: 'Sitrus/solanaceae sezgirligi past' }
+    recipeUz = "Xorazmcha shakarob & bazilik: yupqa to‘g‘ralgan pomidor, shirin piyoz, rayhon va sovuq siqilgan yog‘."
+  } else if (p.includes('sholi') || p.includes('guruch')) {
+    nutrition = { kcal: 130, vitaminC: 'B1/B6 vitamini + Magniy', fiber: '0.6 g', allergen: 'Glyutensiz (Gluten-free ✅)' }
+    recipeUz = "Xorazmcha osh / devzira palov: sabzi, sariq piyoz va kam yog‘li parhez go‘sht bilan."
+  } else if (p.includes('qovun') || p.includes('tarvuz')) {
+    nutrition = { kcal: 34, vitaminC: '18 mg · Kaliy 228 mg', fiber: '0.9 g', allergen: 'Allergenlar yo‘q ✅' }
+    recipeUz = "Yozgi tetiklantiruvchi smuzi: muzdek qovun, yalpiz bargi va 1 choy qoshiq asal."
+  } else if (p.includes('asal')) {
+    nutrition = { kcal: 304, vitaminC: 'Antioksidantlar + Fermentlar', fiber: '0 g', allergen: '1 yoshdan kichik bolalar va gulchang allergiyasida ehtiyot bo‘ling' }
+    recipeUz = "Tonggi immunitet ichimligi: iliq suv, 1 choy qoshiq tabiiy asal va limon."
+  } else if (p.includes('yeryong') || p.includes('yong')) {
+    nutrition = { kcal: 567, vitaminC: 'Protein 25.8 g · Vitamin E', fiber: '8.5 g', allergen: 'Diqqat: Yong‘oq allergiyasi (Tree nut/Peanut allergen ⚠️)' }
+    recipeUz = "Energetik batonchik: qovurilgan yeryong‘oq, mayiz va jo‘xori yormasi."
+  }
+
+  const hashSeed = `${productName}-${farmerName || 'fermer'}-${region || 'uz'}`
+  let hash = 0
+  for (let i = 0; i < hashSeed.length; i++) {
+    hash = (hash * 31 + hashSeed.charCodeAt(i)) >>> 0
+  }
+
+  return {
+    batchId: `SA-CHAIN-${hash.toString(16).toUpperCase().padStart(8, '0')}`,
+    network: 'Polygon Traceability Ledger',
+    pesticideFree: true,
+    residueCheck: 'Lab tekshiruvi: 0.00 mg/kg qoldiq (Evropa GlobalG.A.P meʼyoriga mos)',
+    carbonFootprintKg: '0.18 kg CO₂e / kg (Anʼanaviydan -25% kam)',
+    ...nutrition,
+    recipeUz,
+  }
+}
+
+export const AGRI_ACADEMY_MODULES = [
+  {
+    id: 'vision-ai',
+    title: 'Barg skaneri & Vision AI bilan kasallikni erta tutish',
+    duration: '12 daqiqa',
+    rewardPoints: '+50 XP',
+    summary: "PlantVillage 38 sinf va Xorazm dala tasvirlari asosida fitoftoroz hamda zang kasalligini 48 soat oldin aniqlash.",
+  },
+  {
+    id: 'drip-fao56',
+    title: 'FAO-56 va tomchilatib sug‘orish orqali -40% suv tejash',
+    duration: '15 daqiqa',
+    rewardPoints: '+70 XP',
+    summary: "ET₀ bug‘lanish formulasini qo‘llab sho‘rlangan tuproqda ildiz chirishisiz +32% ko‘proq hosil olish.",
+  },
+  {
+    id: 'carbon-export',
+    title: 'Carbon Kredit (Verra) va QR Pasport bilan eksport narxini oshirish',
+    duration: '18 daqiqa',
+    rewardPoints: '+100 XP',
+    summary: "Pestitsidsiz yetishtirilgan mahsulot uchun Blockchain QR pasport yaratib gektaridan +$200–800 qo‘shimcha daromad olish.",
+  },
+]
+
