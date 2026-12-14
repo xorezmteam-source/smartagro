@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useLanguage } from '@/lib/i18n'
 
 interface ChatMessage {
   role: 'user' | 'assistant'
@@ -36,7 +37,8 @@ const GREETING: ChatMessage = {
 function AgronomChatInner() {
   const searchParams = useSearchParams()
   const supabase = createClient()
-  const [messages, setMessages] = useState<ChatMessage[]>([GREETING])
+  const { lang, t } = useLanguage()
+  const [messages, setMessages] = useState<ChatMessage[]>([{ role: 'assistant', content: t.agronom.greeting }])
   const [input, setInput] = useState('')
   const [crop, setCrop] = useState('')
   const [loading, setLoading] = useState(false)
@@ -122,7 +124,7 @@ function AgronomChatInner() {
       const response = await fetch('/api/agronom', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: newMessages, crop }),
+        body: JSON.stringify({ messages: newMessages, crop, lang }),
       })
 
       const data = await response.json()
@@ -223,7 +225,7 @@ function AgronomChatInner() {
             cursor: 'pointer',
           }}
         >
-          {speakingIdx === i ? "⏹️ To'xtatish" : '🔊 Eshitish'}
+          {speakingIdx === i ? t.agronom.stopListen : t.agronom.listen}
         </button>
       </div>
     )
@@ -232,15 +234,15 @@ function AgronomChatInner() {
   return (
     <div className="page">
       <div style={{
-        background: 'linear-gradient(135deg, var(--soil) 0%, var(--earth) 100%)',
-        borderRadius: 20,
-        padding: '16px 18px',
-        color: 'var(--cream)',
-        marginTop: 16,
+        background: 'linear-gradient(135deg, #061b12 0%, #0f4c3a 100%)',
+        borderRadius: 18,
+        padding: '14px 18px',
+        color: '#fff',
+        marginTop: 4,
         marginBottom: 8,
         position: 'relative',
         overflow: 'hidden',
-        boxShadow: '0 8px 28px rgba(26,18,8,0.15)',
+        boxShadow: '0 8px 24px rgba(6,27,18,0.14)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -248,34 +250,35 @@ function AgronomChatInner() {
         <div>
           <div style={{
             fontFamily: 'var(--serif)',
-            fontSize: 21,
+            fontSize: 20,
             fontWeight: 700,
-            letterSpacing: '-0.5px',
+            letterSpacing: '-0.4px',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
           }}>
-            <span style={{ fontSize: 22 }}>🌱</span>
-            AI <span style={{ fontStyle: 'italic', color: 'var(--sprout)', fontWeight: 500 }}>Agronom</span>
+            <span style={{ fontSize: 21 }}>🌱</span>
+            {t.agronom.titlePrefix} <span style={{ color: 'var(--sprout)' }}>{t.agronom.titleAccent}</span>
           </div>
-          <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 12.5, color: 'rgba(245,240,232,0.7)', marginTop: 2 }}>
-            Ovozli + Xorazm konteksti bilan
+          <div style={{ fontSize: 12, color: 'rgba(248,250,252,0.75)', marginTop: 2 }}>
+            {t.agronom.subtitle}
           </div>
         </div>
         <button
           type="button"
           onClick={clearView}
           style={{
-            background: 'rgba(255,255,255,0.1)',
-            color: 'var(--cream)',
+            background: 'rgba(255,255,255,0.12)',
+            color: '#fff',
             border: 'none',
-            borderRadius: 8,
-            padding: '6px 10px',
-            fontSize: 11,
+            borderRadius: 9,
+            padding: '7px 11px',
+            fontSize: 11.5,
+            fontWeight: 600,
             cursor: 'pointer',
           }}
         >
-          🗑️ Yangilash
+          🗑️ {t.agronom.clear}
         </button>
       </div>
 
@@ -328,7 +331,7 @@ function AgronomChatInner() {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Savolingizni yozing yoki ovozli so'rang..."
+            placeholder={t.agronom.placeholder}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && send()}

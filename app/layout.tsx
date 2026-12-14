@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans, Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { LanguageProvider } from '@/lib/i18n'
 import './globals.css'
 
 const jakarta = Plus_Jakarta_Sans({
@@ -41,7 +42,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="uz" className={`${jakarta.variable} ${spaceGrotesk.variable} ${jetbrains.variable}`}>
-      <body>{children}</body>
+      <body>
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   )
 }

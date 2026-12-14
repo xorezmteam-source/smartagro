@@ -1,21 +1,52 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useLanguage, Lang } from '@/lib/i18n'
 
-const DEMO_SCRIPT = [
-  {
-    title: '1 · SmartAgro Vision AI',
-    text: "Assalomu alaykum! Men Smart Agro AI. Kasallangan barg suratini yuklasangiz, surat 70 kilobaytgacha siqilib, o'zimizning lokal Vision AI modelimiz kasallik va aniq dori dozasini darhol aniqlaydi.",
-  },
-  {
-    title: '2 · Hosildorlikni +35% Oshirish',
-    text: "Har bir tashxisdan so'ng sizga NPK o'g'it normasi, tomchilatib sug'orish jadvali va hosilni 35 foizgacha oshirish bo'yicha shaxsiy agro-reja taqdim etiladi.",
-  },
-  {
-    title: '3 · Sentinel-2 NDVI va Xorazm Rejimi',
-    text: "Copernicus sun'iy yo'ldoshi dalangizning NDVI xaritasini chizadi, Xorazm rejimi esa tuproq sho'rlanishiga qarab kuzgi sho'r yuvish normasini hisoblab beradi.",
-  },
-]
+const DEMO_SCRIPTS: Record<Lang, { title: string; text: string }[]> = {
+  uz: [
+    {
+      title: '1 · SmartAgro Tasvir AI',
+      text: "Assalomu alaykum! Men Smart Agro AI. Kasallangan barg suratini yuklasangiz, mahalliy tasvir tahlili kasallik va aniq dori dozasini darhol aniqlaydi.",
+    },
+    {
+      title: '2 · Hosildorlikni +35% Oshirish',
+      text: "Har bir tashxisdan so'ng sizga o'g'it normasi, tomchilatib sug'orish jadvali va hosilni 35 foizgacha oshirish bo'yicha shaxsiy reja taqdim etiladi.",
+    },
+    {
+      title: "3 · Sun'iy Yo'ldosh va Xorazm Rejimi",
+      text: "Copernicus sun'iy yo'ldoshi dalangizning NDVI xaritasini chizadi, Xorazm rejimi esa tuproq sho'rlanishiga qarab kuzgi sho'r yuvish normasini hisoblab beradi.",
+    },
+  ],
+  ru: [
+    {
+      title: '1 · SmartAgro Vision ИИ',
+      text: 'Здравствуйте! Я Smart Agro AI. Загрузите фото больного листа — локальный ИИ определит болезнь и подберёт точную дозировку препарата.',
+    },
+    {
+      title: '2 · Рост урожайности на +35%',
+      text: 'После анализа вы получаете норму удобрений NPK, график капельного орошения и пошаговый план повышения урожая.',
+    },
+    {
+      title: '3 · Спутник NDVI и режим Хорезма',
+      text: 'Спутник Copernicus строит карту здоровья поля, а калькулятор Хорезма рассчитывает промывку засоленных почв.',
+    },
+  ],
+  en: [
+    {
+      title: '1 · SmartAgro Vision AI',
+      text: 'Hello! I am Smart Agro AI. Upload a leaf photo and our local Vision AI detects the disease and prescribes verified dosages immediately.',
+    },
+    {
+      title: '2 · +35% Harvest Optimization',
+      text: 'Every diagnosis includes exact NPK fertilization, FAO-56 drip irrigation scheduling, and a step-by-step yield boost plan.',
+    },
+    {
+      title: '3 · Satellite NDVI & Regional Mode',
+      text: 'Copernicus Sentinel-2 maps field health while our salinity engine calculates soil leaching norms.',
+    },
+  ],
+}
 
 function playSoftChime(freq = 528) {
   try {
@@ -38,6 +69,8 @@ function playSoftChime(freq = 528) {
 }
 
 export default function VoiceDemoBar({ compact = false }: { compact?: boolean }) {
+  const { lang, t } = useLanguage()
+  const DEMO_SCRIPT = DEMO_SCRIPTS[lang]
   const [playing, setPlaying] = useState(false)
   const [stepIdx, setStepIdx] = useState(0)
   const [listening, setListening] = useState(false)
@@ -82,11 +115,11 @@ export default function VoiceDemoBar({ compact = false }: { compact?: boolean })
         const utter = new SpeechSynthesisUtterance(item.text)
         const voices = window.speechSynthesis.getVoices?.() || []
         const uzOrTrVoice =
-          voices.find((v) => v.lang.toLowerCase().startsWith('uz')) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
           voices.find((v) => v.lang.toLowerCase().startsWith('tr')) ||
           voices.find((v) => v.lang.toLowerCase().startsWith('ru'))
         if (uzOrTrVoice) utter.voice = uzOrTrVoice
-        utter.lang = uzOrTrVoice?.lang || 'uz-UZ'
+        utter.lang = uzOrTrVoice?.lang || (lang === 'ru' ? 'ru-RU' : lang === 'en' ? 'en-US' : 'uz-UZ')
         utter.rate = 0.98
         utter.onend = () => {
           if (!activeRef.current) return
@@ -173,11 +206,11 @@ export default function VoiceDemoBar({ compact = false }: { compact?: boolean })
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontFamily: 'var(--mono)', fontSize: 10, fontWeight: 700, color: '#6ee7b7', letterSpacing: 1 }}>
-                {playing ? `JONLI OVOZ · ${DEMO_SCRIPT[stepIdx].title}` : 'AI OVOZLI TAQDIMOT (DEMO)'}
+                {playing ? `${t.voice.livePrefix} · ${DEMO_SCRIPT[stepIdx]?.title || ''}` : t.voice.idleTitle}
               </span>
             </div>
             <div style={{ fontSize: 12.5, color: 'rgba(248,250,252,0.86)', marginTop: 3, lineHeight: 1.4 }}>
-              {voiceReply || (playing ? DEMO_SCRIPT[stepIdx].text : "SmartAgro AI imkoniyatlarini o'zbekcha ovozda eshiting yoki savol bering")}
+              {voiceReply || (playing ? DEMO_SCRIPT[stepIdx]?.text : t.voice.idleSub)}
             </div>
           </div>
         </div>
@@ -200,7 +233,7 @@ export default function VoiceDemoBar({ compact = false }: { compact?: boolean })
               whiteSpace: 'nowrap',
             }}
           >
-            {listening ? '🎙️ Eshitilmoqda...' : '🎙️ Ovozli Savol'}
+            {listening ? `🎙️ ${t.voice.listening}` : `🎙️ ${t.voice.askVoice}`}
           </button>
         </div>
       </div>

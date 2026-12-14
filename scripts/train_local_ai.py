@@ -95,10 +95,14 @@ def export_chatml_dataset(samples: list[dict]):
 
 def build_modelfile(samples: list[dict]):
     base = MODELFILE_BASE.read_text(encoding="utf-8").strip()
-    # Eng muhim 5 ta turli mavzudagi namunani (tashxis, Xorazm sho'rlanish, doza, feedback) singdirish
+    # Eng muhim 5 ta turli mavzudagi (ayniqsa SmartAgro_Uzbek_Expert va feedback) namunani singdirish
+    prioritized = sorted(
+        samples,
+        key=lambda s: 0 if s.get("source") in ("SmartAgro_Uzbek_Expert", "supabase_feedback_double_train") else 1,
+    )
     selected = []
     seen_topics = set()
-    for s in samples:
+    for s in prioritized:
         t = s.get("topic", "")
         if t not in seen_topics:
             selected.append(s)

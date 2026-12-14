@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { DISEASES_BY_CROP } from '@/lib/diseases-db'
 import { compressImageToWebP } from '@/lib/image-compress'
 import { showToast } from '@/components/Toast'
+import { useLanguage } from '@/lib/i18n'
 
 interface DiagnosisResult {
   diagnosis_id?: string | null
@@ -53,6 +54,7 @@ const SAMPLES = [
 
 export default function DiagnosePage() {
   const router = useRouter()
+  const { t } = useLanguage()
   const supabase = createClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
@@ -259,13 +261,13 @@ export default function DiagnosePage() {
       {!image && (
         <>
           <div className="diag-hero">
-            <h2>Bargni surat <em>oling</em></h2>
-            <p>AI kasallikni aniqlaydi va Epidemiya Radariga qo'shadi</p>
+            <h2>{t.diagnose.heroTitle1} <em>{t.diagnose.heroTitleEm}</em></h2>
+            <p>{t.diagnose.heroDesc}</p>
             <div style={{ display: 'flex', gap: 14, marginTop: 18, position: 'relative' }}>
               {[
-                { val: 'AI', sub: 'VISION + RADAR' },
+                { val: 'AI', sub: 'TASVIR + RADAR' },
                 { val: '20+', sub: 'KASALLIK BAZASI' },
-                { val: "O'Z", sub: 'OFFLINE PWA' },
+                { val: "O'Z", sub: 'OFLAYN REJIM' },
               ].map((item, i) => (
                 <div key={i}>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 700, color: 'var(--sprout)', lineHeight: 1, letterSpacing: '-0.5px' }}>{item.val}</div>
@@ -301,17 +303,17 @@ export default function DiagnosePage() {
           >
             <div className="uz-icon">📸</div>
             <div style={{ fontFamily: 'var(--serif)', fontSize: 19, fontWeight: 600, color: 'var(--soil)', marginBottom: 4 }}>
-              {dragging ? "Suratni qo'yib yuboring" : 'Suratni yuklang'}
+              {dragging ? "Suratni qo'yib yuboring" : t.diagnose.uploadTitle}
             </div>
-            <div style={{ fontSize: 13, color: '#7a6850', marginBottom: 18, fontFamily: 'var(--serif)', fontStyle: 'italic' }}>
-              {selectedCrop ? `Tanlangan ekin: ${selectedCrop}` : 'yoki kameradan oling'}
+            <div style={{ fontSize: 13, color: '#64748b', marginBottom: 18 }}>
+              {selectedCrop ? `Tanlangan ekin: ${selectedCrop}` : t.diagnose.uploadSub}
             </div>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
               <button className="btn btn-primary" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click() }}>
-                📁 Galereyadan
+                {t.diagnose.galleryBtn}
               </button>
               <button className="btn btn-soil" onClick={(e) => { e.stopPropagation(); cameraInputRef.current?.click() }}>
-                📷 Kameradan
+                {t.diagnose.cameraBtn}
               </button>
             </div>
             <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
@@ -435,9 +437,9 @@ export default function DiagnosePage() {
               border: '1px solid rgba(134, 239, 172, 0.2)',
             }}>
               <div className="spinner-lg" style={{ margin: '0 auto 12px', borderTopColor: 'var(--sprout)' }}></div>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>Vision AI suratni o'qimoqda...</div>
-              <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 12.5, color: 'rgba(245,240,232,0.72)', marginBottom: 12 }}>
-                Barg belgilari, kasallik va hosildorlik rejasi hisoblanmoqda
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 18, fontWeight: 600, marginBottom: 4 }}>{t.diagnose.scanningTitle}</div>
+              <div style={{ fontSize: 12.5, color: 'rgba(248,250,252,0.75)', marginBottom: 12 }}>
+                {t.diagnose.scanningSub}
               </div>
               <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
                 {['1. Vision Scan', '2. Tuproq & Ob-havo', '3. Davo + Hosil'].map((step) => (
@@ -524,14 +526,14 @@ export default function DiagnosePage() {
 
                   {result.description && (
                     <div className="dr-section">
-                      <div className="dr-section-title">📋 Tavsif</div>
+                      <div className="dr-section-title">{t.diagnose.descTitle}</div>
                       <div className="dr-section-body">{cleanText(result.description)}</div>
                     </div>
                   )}
 
                   {result.treatment && result.treatment.length > 0 && (
                     <div className="dr-section">
-                      <div className="dr-section-title">💊 Davolash</div>
+                      <div className="dr-section-title">{t.diagnose.treatTitle}</div>
                       {result.treatment.map((t, i) => (
                         <div key={i} className="dr-treat-item">
                           <b>{cleanText(t.name)}</b> {cleanText(t.method)}
@@ -585,7 +587,7 @@ export default function DiagnosePage() {
                   {/* "Tashxis to'g'rimi?" feedback tugmasi */}
                   <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: 'rgba(26,18,8,0.04)' }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--soil)', marginBottom: 8 }}>
-                      📊 Tashxis to'g'rimi? (Benchmark dataseti uchun)
+                      {t.diagnose.feedbackTitle}
                     </div>
                     {feedbackSent ? (
                       <div style={{ fontSize: 12, color: 'var(--leaf)', fontWeight: 600 }}>
@@ -597,10 +599,10 @@ export default function DiagnosePage() {
                       <>
                         <div style={{ display: 'flex', gap: 8 }}>
                           <button type="button" className="btn btn-primary btn-sm" style={{ flex: 1 }} onClick={() => sendFeedback(true)}>
-                            👍 Ha, to'g'ri
+                            {t.diagnose.yesRight}
                           </button>
                           <button type="button" className="btn btn-ghost btn-sm" style={{ flex: 1 }} onClick={() => setShowCorrection(true)}>
-                            👎 Yo'q, xato
+                            {t.diagnose.noWrong}
                           </button>
                         </div>
                         {showCorrection && (
@@ -621,8 +623,8 @@ export default function DiagnosePage() {
                   </div>
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                    <button className="btn btn-ghost" style={{ flex: 1 }} onClick={reset}>🔄 Yangi tahlil</button>
-                    <button className="btn btn-primary" style={{ flex: 1 }} onClick={askAgronom}>💬 AI dan so'rash</button>
+                    <button className="btn btn-ghost" style={{ flex: 1 }} onClick={reset}>{t.diagnose.newScan}</button>
+                    <button className="btn btn-primary" style={{ flex: 1 }} onClick={askAgronom}>{t.diagnose.askAi}</button>
                   </div>
                 </div>
               )}

@@ -1,18 +1,20 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-
-const items = [
-  { id: 'home', icon: '🏠', label: 'Bosh', href: '/' },
-  { id: 'diagnose', icon: '🔬', label: 'Tashxis', href: '/diagnose' },
-  { id: 'agronom', icon: '🌱', label: 'Agronom', href: '/agronom' },
-  { id: 'community', icon: '👥', label: 'Radar', href: '/community' },
-  { id: 'market', icon: '🛒', label: 'Bozor', href: '/market' },
-]
+import { useLanguage } from '@/lib/i18n'
 
 export default function BotNav() {
   const pathname = usePathname()
   const router = useRouter()
+  const { t } = useLanguage()
+
+  const items = [
+    { id: 'home', icon: '🏠', label: t.nav.home.split(' ')[0], href: '/' },
+    { id: 'diagnose', icon: '🔬', label: t.nav.diagnose.split(' ').slice(-1)[0], href: '/diagnose' },
+    { id: 'agronom', icon: '🌱', label: t.nav.agronom, href: '/agronom' },
+    { id: 'community', icon: '👥', label: t.nav.community, href: '/community' },
+    { id: 'market', icon: '🛒', label: t.nav.market, href: '/market' },
+  ]
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/'

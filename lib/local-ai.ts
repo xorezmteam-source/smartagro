@@ -1,8 +1,10 @@
 import ragEmbeddings from '@/data/rag_ollama_embeddings.json'
 
 // ============================================================
-// SMART AGRO AI — SELF-OWNED OLLAMA CORE + LOCAL VECTOR RAG
-// Tashqi pullik AI API (Claude/OpenAI/Groq) talab qilmaydi!
+// SMART AGRO AI — SELF-OWNED AI CORE (Open-Source LLM + Ollama + RAG)
+// 1.ixtiyoriy OpenAI-mos self-hosted GPU endpoint (masalan vLLM/RunPod Qwen2.5-32B)
+// 2. O'zimizning Ollama modeli (smartagro-ai -> qwen3:4b-instruct)
+// 3. Semantic Vector Search (nomic-embed-text)
 // ============================================================
 
 export interface EmbeddedChunk {
@@ -23,7 +25,19 @@ export function getOllamaConfig() {
   const fallbackModel = process.env.OLLAMA_FALLBACK_MODEL || 'qwen3:4b-instruct'
   const embedModel = process.env.OLLAMA_EMBED_MODEL || 'nomic-embed-text'
   const visionModel = process.env.OLLAMA_VISION_MODEL || 'smartagro-vision'
-  return { baseUrl, chatModel, fallbackModel, embedModel, visionModel }
+  const openAiCompatBase = (process.env.LLM_API_BASE || '').replace(/\/$/, '')
+  const openAiCompatModel = process.env.LLM_MODEL || 'Qwen/Qwen2.5-32B-Instruct'
+  const openAiCompatKey = process.env.LLM_API_KEY || ''
+  return {
+    baseUrl,
+    chatModel,
+    fallbackModel,
+    embedModel,
+    visionModel,
+    openAiCompatBase,
+    openAiCompatModel,
+    openAiCompatKey,
+  }
 }
 
 function cosineSimilarity(a: number[], b: number[]): number {
@@ -68,10 +82,46 @@ export async function semanticSearchOllama(query: string, topK = 4): Promise<Emb
 
 export async function chatWithOwnAI(
   messages: { role: 'system' | 'user' | 'assistant'; content: string }[],
-  timeoutMs = 60000
+  timeoutMs = 55000
 ): Promise<{ text: string; model: string } | null> {
-  const { baseUrl, chatModel, fallbackModel } = getOllamaConfig()
-  const candidates = chatModel === fallbackModel ? [chatModel] : [chatModel, fallbackModel, 'qwen2.5-coder:3b']
+  const {
+    baseUrl,
+    chatModel,
+    fallbackModel,
+    openAiCompatBase,
+    openAiCompatModel,
+    openAiCompatKey,
+  } = getOllamaConfig()
+
+  // 1. Agar GPU serverda OpenAI-compatible vLLM / RunPod / Together katta open-source model ulangan bo'lsa (90%+ aniqlik)
+  if (openAiCompatBase) {
+    try {
+      const res = await fetch(`${openAiCompatBase}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(openAiCompatKey ? { Authorization: `Bearer ${openAiCompatKey}` } : {}),
+        },
+        body: JSON.stringify({
+          model: openAiCompatModel,
+          messages,
+          temperature: 0.35,
+          max_tokens: 500,
+        }),
+        signal: AbortSignal.timeout(35000),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        const text = data?.choices?.[0]?.message?.content?.trim()
+        if (text) return { text, model: openAiCompatModel }
+      }
+    } catch {
+      // Fall through to Ollama
+    }
+  }
+
+  // 2. O'zimizning Ollama modelimiz (smartagro-ai -> qwen3:4b-instruct)
+  const candidates = chatModel === fallbackModel ? [chatModel] : [chatModel, fallbackModel]
 
   for (const model of candidates) {
     try {
@@ -82,10 +132,10 @@ export async function chatWithOwnAI(
           model,
           stream: false,
           options: {
-            temperature: 0.4,
+            temperature: 0.35,
             repeat_penalty: 1.18,
             repeat_last_n: 128,
-            num_predict: 350,
+            num_predict: 380,
           },
           messages,
         }),

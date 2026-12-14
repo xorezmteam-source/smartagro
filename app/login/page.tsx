@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { translateAuthError } from '@/lib/auth-errors'
+import { useLanguage, LanguageSwitcher } from '@/lib/i18n'
 
 type AuthMode = 'password' | 'otp' | 'sms' | 'forgot'
 
 export default function LoginPage() {
   const router = useRouter()
+  const { t } = useLanguage()
   const supabase = createClient()
 
   const [mode, setMode] = useState<AuthMode>('password')
@@ -344,6 +346,9 @@ export default function LoginPage() {
 
         {/* Right: Clean Glass Auth Card */}
         <div className="auth-card">
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+            <LanguageSwitcher />
+          </div>
           <div className="auth-logo">
             <div className="auth-logo-mark">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -365,16 +370,16 @@ export default function LoginPage() {
           {/* Segmented Mode Switch */}
           <div className="auth-tabs auth-tabs-4" role="tablist">
             <button type="button" className={'auth-tab' + (mode === 'password' ? ' active' : '')} onClick={() => switchMode('password')}>
-              🔑 Parol
+              {t.auth.tabPwd}
             </button>
             <button type="button" className={'auth-tab' + (mode === 'otp' ? ' active' : '')} onClick={() => switchMode('otp')}>
-              ✉️ Email
+              {t.auth.tabEmail}
             </button>
             <button type="button" className={'auth-tab' + (mode === 'sms' ? ' active' : '')} onClick={() => switchMode('sms')}>
-              📱 SMS/TG
+              {t.auth.tabSms}
             </button>
             <button type="button" className={'auth-tab' + (mode === 'forgot' ? ' active' : '')} onClick={() => switchMode('forgot')}>
-              🔄 Tiklash
+              {t.auth.tabReset}
             </button>
           </div>
 
@@ -672,7 +677,7 @@ export default function LoginPage() {
           <div className="auth-divider">YOKI</div>
 
           <Link href="/signup" className="btn btn-soil btn-block btn-lg" style={{ textDecoration: 'none' }}>
-            Yangi hisob ochish (Bepul)
+            {t.auth.createAccount}
           </Link>
         </div>
       </div>

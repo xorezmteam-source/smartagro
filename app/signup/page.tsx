@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { translateAuthError } from '@/lib/auth-errors'
+import { useLanguage, LanguageSwitcher } from '@/lib/i18n'
 
 export default function SignupPage() {
   const router = useRouter()
+  const { t } = useLanguage()
   const supabase = createClient()
 
   const [fullName, setFullName] = useState('')
@@ -145,6 +147,9 @@ export default function SignupPage() {
         </div>
 
         <div className="auth-card">
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+            <LanguageSwitcher />
+          </div>
           <div className="auth-logo">
             <div className="auth-logo-mark">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -299,14 +304,14 @@ export default function SignupPage() {
                   className="btn btn-primary btn-block btn-lg"
                   disabled={loading || !email || !password || password.length < 6}
                 >
-                  {loading ? <div className="spinner" /> : 'Hisob ochish →'}
+                  {loading ? <div className="spinner" /> : t.auth.signupBtn}
                 </button>
               </form>
 
-              <div className="auth-divider">ALLAQACHON BOR</div>
+              <div className="auth-divider">{t.auth.alreadyHave}</div>
 
               <Link href="/login" className="btn btn-ghost btn-block btn-lg" style={{ textDecoration: 'none' }}>
-                Tizimga kirish
+                {t.auth.loginBtn.replace(' →', '')}
               </Link>
             </>
           )}

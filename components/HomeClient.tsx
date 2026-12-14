@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import WeatherCard from '@/components/WeatherCard'
 import GyroCard3D from '@/components/GyroCard3D'
 import VoiceDemoBar from '@/components/VoiceDemoBar'
+import { useLanguage } from '@/lib/i18n'
 import {
   IrrigationModal,
   RotationModal,
@@ -35,6 +36,7 @@ const QUICK_ACTIONS = [
 
 export default function HomeClient({ userName, location }: HomeClientProps) {
   const router = useRouter()
+  const { t } = useLanguage()
   const [activeModal, setActiveModal] = useState<string | null>(null)
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null)
   const [greeting, setGreeting] = useState('Assalomu alaykum')
@@ -145,25 +147,25 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
             <div style={{ position: 'relative', zIndex: 1 }}>
               <div className="live-pill" style={{ marginBottom: 10 }}>
                 <span className="live-dot" />
-                SmartAgro Vision + RAG
+                {t.home.cockpitBadge}
               </div>
               <div style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.4px' }}>
-                Kasallikni rasm orqali <span style={{ color: 'var(--sprout)' }}>aniqlang</span> va hosilni oshiring
+                {t.home.cockpitTitle1} <span style={{ color: 'var(--sprout)' }}>{t.home.cockpitTitleSpan}</span> {t.home.cockpitTitle2}
               </div>
               <div style={{ fontSize: 12.5, color: 'rgba(248,250,252,0.75)', marginTop: 6, lineHeight: 1.5 }}>
-                O&apos;zimizning lokal Vision AI bargni skanerlaydi, tasdiqlangan dori dozasini beradi va +25–45% hosildorlik rejasini tuzadi.
+                {t.home.cockpitDesc}
               </div>
             </div>
             <div className="cockpit-cta-row">
               <button type="button" className="cockpit-btn cockpit-btn-vision" onClick={() => router.push('/diagnose')}>
                 <div style={{ fontSize: 18, marginBottom: 4 }}>🔬</div>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>Bargni Skanerlash</div>
-                <div style={{ fontSize: 10.5, opacity: 0.82, marginTop: 1 }}>Vision AI tashxis</div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{t.home.scanBtnTitle}</div>
+                <div style={{ fontSize: 10.5, opacity: 0.82, marginTop: 1 }}>{t.home.scanBtnSub}</div>
               </button>
               <button type="button" className="cockpit-btn cockpit-btn-yield" onClick={() => setActiveModal('yield')}>
                 <div style={{ fontSize: 18, marginBottom: 4 }}>📈</div>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>Hosildorlik +35%</div>
-                <div style={{ fontSize: 10.5, color: 'var(--sprout)', marginTop: 1 }}>AI reja va foyda</div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{t.home.yieldBtnTitle}</div>
+                <div style={{ fontSize: 10.5, color: 'var(--sprout)', marginTop: 1 }}>{t.home.yieldBtnSub}</div>
               </button>
             </div>
           </div>
@@ -186,7 +188,7 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
 
       {/* Quick actions */}
       <div className="editorial-rule" style={{ animation: 'fadeIn 0.6s 0.3s both' }}>
-        <span className="editorial-rule-text">Tezkor harakatlar</span>
+        <span className="editorial-rule-text">{t.home.quickActions}</span>
       </div>
 
       <div className="qa-grid stagger" style={{ animationDelay: '0.4s' }}>
@@ -202,9 +204,9 @@ export default function HomeClient({ userName, location }: HomeClientProps) {
       <div className="s-title">
         <div>
           <div className="s-eyebrow">Bugun</div>
-          <h2>Vazifalar <em>{3 - Object.values(doneTasks).filter(Boolean).length}</em></h2>
+          <h2>{t.home.tasksTitle} <em>{3 - Object.values(doneTasks).filter(Boolean).length}</em></h2>
         </div>
-        <button className="btn btn-ghost btn-sm" onClick={() => setDoneTasks({})}>Yangilash</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => setDoneTasks({})}>{t.home.refresh}</button>
       </div>
 
       <div className="stagger">

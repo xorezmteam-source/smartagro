@@ -3,19 +3,21 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useState } from 'react'
-
-const NAV_LINKS = [
-  { href: '/', label: 'Bosh sahifa', icon: '🏠' },
-  { href: '/diagnose', label: 'Vision Tashxis', icon: '🔬' },
-  { href: '/agronom', label: 'AI Agronom', icon: '🌱' },
-  { href: '/community', label: 'Hamjamiyat', icon: '👥' },
-  { href: '/market', label: 'Bozor', icon: '🛒' },
-]
+import { useLanguage, LanguageSwitcher } from '@/lib/i18n'
 
 export default function TopBar({ userName }: { userName?: string }) {
   const router = useRouter()
   const pathname = usePathname()
+  const { t } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
+
+  const navLinks = [
+    { href: '/', label: t.nav.home, icon: '🏠' },
+    { href: '/diagnose', label: t.nav.diagnose, icon: '🔬' },
+    { href: '/agronom', label: t.nav.agronom, icon: '🌱' },
+    { href: '/community', label: t.nav.community, icon: '👥' },
+    { href: '/market', label: t.nav.market, icon: '🛒' },
+  ]
 
   const handleSignOut = async () => {
     const supabase = createClient()
@@ -47,13 +49,13 @@ export default function TopBar({ userName }: { userName?: string }) {
           </div>
           <div>
             <div className="tb-name">Smart<span>Agro</span></div>
-            <div className="tb-tagline">VISION · AI</div>
+            <div className="tb-tagline">{t.nav.tagline}</div>
           </div>
         </div>
 
         {/* Desktop horizontal nav */}
         <nav className="tb-nav" aria-label="Asosiy menyu">
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <button
               key={item.href}
               type="button"
@@ -67,9 +69,10 @@ export default function TopBar({ userName }: { userName?: string }) {
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div className="live-pill">
+          <LanguageSwitcher dark />
+          <div className="live-pill" style={{ display: 'none' }}>
             <span className="live-dot" />
-            AI FAOL
+            {t.nav.aiActive}
           </div>
           <button className="tb-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menyu">
             👤
@@ -91,13 +94,13 @@ export default function TopBar({ userName }: { userName?: string }) {
           <div
             style={{
               position: 'absolute',
-              top: 72,
+              top: 66,
               right: 20,
               background: '#fff',
               borderRadius: 16,
               boxShadow: '0 20px 60px rgba(4,13,10,0.22)',
               padding: 8,
-              minWidth: 220,
+              minWidth: 230,
               animation: 'scaleIn 0.2s ease-out',
             }}
             onClick={(e) => e.stopPropagation()}
@@ -108,7 +111,7 @@ export default function TopBar({ userName }: { userName?: string }) {
                   {userName}
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--leaf)', fontFamily: 'var(--mono)', fontWeight: 700, marginTop: 2 }}>
-                  FAOL HISOB
+                  {t.nav.aiActive}
                 </div>
               </div>
             )}
@@ -119,7 +122,7 @@ export default function TopBar({ userName }: { userName?: string }) {
               style={{ justifyContent: 'flex-start', marginBottom: 4 }}
               onClick={() => { setMenuOpen(false); router.push('/profile') }}
             >
-              👤 Profil va Kredit Skoring
+              👤 {t.nav.profile}
             </button>
             <button
               type="button"
@@ -127,7 +130,7 @@ export default function TopBar({ userName }: { userName?: string }) {
               style={{ justifyContent: 'flex-start', marginBottom: 4 }}
               onClick={() => { setMenuOpen(false); router.push('/admin') }}
             >
-              🩺 Agronom Tasdiqlash (/admin)
+              🩺 {t.nav.admin}
             </button>
             <button
               type="button"
@@ -135,7 +138,7 @@ export default function TopBar({ userName }: { userName?: string }) {
               style={{ justifyContent: 'flex-start', color: 'var(--danger)' }}
               onClick={handleSignOut}
             >
-              🚪 Chiqish
+              🚪 {t.nav.logout}
             </button>
           </div>
         </div>

@@ -62,6 +62,7 @@ export async function POST(req: NextRequest) {
 
     const userLocation = sanitizeText(body.region || profile?.location || '', 120)
     const cropHint = sanitizeText(body.crop || '', 50)
+    const uiLang: 'uz' | 'ru' | 'en' = body.lang === 'ru' ? 'ru' : body.lang === 'en' ? 'en' : 'uz'
     const isXorazm = userLocation.toLowerCase().includes('xorazm') || userLocation.toLowerCase().includes('qoraqalpog')
     const rawUserText = trimmed[trimmed.length - 1]?.content || ''
 
@@ -87,9 +88,14 @@ export async function POST(req: NextRequest) {
       ? `\n\nFoydalanuvchi joylashuvi: ${userLocation}.${profile?.lat ? ` (GPS: ${profile.lat.toFixed(2)}, ${profile.lng?.toFixed(2)})` : ''}${isXorazm ? " Hudud sho'rlangan tuproqli (Xorazm/Orolbo'yi) — sholi, paxta, qovun va sho'r yuvish xususiyatlarini hisobga oling." : ''}`
       : ''
 
-    const scriptInstruction = wasCyrillic
-      ? "\nMUHIM: Foydalanuvchi kirill yozuvida yozdi — javobni O'ZBEK KIRILL yozuvida bering."
-      : ''
+    const scriptInstruction =
+      uiLang === 'ru'
+        ? '\nMUHIM: Foydalanuvchi rus tilini tanladi — javobni TOZA RUS TILIDA (Русский) bering.'
+        : uiLang === 'en'
+        ? '\nIMPORTANT: User selected English — reply clearly in ENGLISH.'
+        : wasCyrillic
+        ? "\nMUHIM: Foydalanuvchi kirill yozuvida yozdi — javobni O'ZBEK KIRILL yozuvida bering."
+        : "\nMUHIM: Javobni TOZA O'ZBEK TILIDA (lotin), chuqur agronomik va amaliy yechimlar bilan bering."
     const ragSection = ragFacts
       ? `\n\n══════ O'ZIMIZNING RAG BILIM BAZASI ══════\n${ragFacts}\nFaqat shu hujjatlar va tasdiqlangan preparatlar doirasida aniq doza ayting.`
       : ''
@@ -98,10 +104,10 @@ export async function POST(req: NextRequest) {
 
     // 2. Redis / AI Response Cache (bir xil savollarda yuklamani 50%+ kamaytiradi)
     const cacheKey =
-      'agro:chat:' +
+      'agro:chat:v2:' +
       crypto
         .createHash('sha256')
-        .update(`${normalizedQuery.toLowerCase()}|${cropHint.toLowerCase()}|${userLocation.toLowerCase()}|${wasCyrillic ? 'cyr' : 'lat'}`)
+        .update(`${normalizedQuery.toLowerCase()}|${cropHint.toLowerCase()}|${userLocation.toLowerCase()}|${uiLang}|${wasCyrillic ? 'cyr' : 'lat'}`)
         .digest('hex')
         .slice(0, 24)
 
@@ -125,10 +131,18 @@ export async function POST(req: NextRequest) {
     }
 
     if (!text) {
-      text = await generateFallbackAgronomReply(normalizedQuery, userLocation, ragFacts)
+      text = await generateFallbackAgronomReply({
+        question: rawUserText,
+        cropHint,
+        location: userLocation,
+        ragEntries: rag.entries,
+        lang: uiLang,
+      })
     }
 
-    text = matchOutputScript(text, wasCyrillic)
+    if (uiLang === 'uz') {
+      text = matchOutputScript(text, wasCyrillic)
+    }
     if (!fromCache && text.length > 20) {
       await cacheSet(cacheKey, { text, model: modelUsed }, 21600)
     }

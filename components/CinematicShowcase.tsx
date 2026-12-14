@@ -6,6 +6,7 @@ import GyroCard3D from '@/components/GyroCard3D'
 import FieldParticles3D from '@/components/FieldParticles3D'
 import VoiceDemoBar from '@/components/VoiceDemoBar'
 import { calculateYieldBoostPlan } from '@/lib/agro-features'
+import { useLanguage, LanguageSwitcher } from '@/lib/i18n'
 
 const HERO_VIDEOS = [
   {
@@ -56,6 +57,7 @@ const REGIONS_SHOWCASE = [
 ]
 
 export default function CinematicShowcase() {
+  const { t } = useLanguage()
   const [sceneIdx, setSceneIdx] = useState(0)
   const [gyroEnabled, setGyroEnabled] = useState(false)
   const [simCrop, setSimCrop] = useState('pomidor')
@@ -116,25 +118,26 @@ export default function CinematicShowcase() {
           </div>
           <div>
             <div className="tb-name">Smart<span>Agro</span></div>
-            <div className="tb-tagline">UZBEKISTAN · AI</div>
+            <div className="tb-tagline">{t.nav.tagline}</div>
           </div>
         </div>
 
         <nav className="bali-nav-links">
-          <a href="#vision-3d">Vision AI</a>
-          <a href="#yield-sim">Hosildorlik</a>
-          <a href="#regions">Hududlar</a>
+          <a href="#vision-3d">{t.showcase.navVision}</a>
+          <a href="#yield-sim">{t.showcase.navYield}</a>
+          <a href="#regions">{t.showcase.navRegions}</a>
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <LanguageSwitcher dark />
           <button type="button" className="btn btn-sm" onClick={enableGyroscope} style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(110,231,183,0.3)' }}>
-            🧭 {gyroEnabled ? '3D Faol' : 'Giraskop'}
+            🧭 {gyroEnabled ? t.showcase.gyroActive : t.showcase.gyroBtn}
           </button>
           <Link href="/login" className="btn btn-sm" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', textDecoration: 'none' }}>
-            Kirish
+            {t.showcase.signIn}
           </Link>
           <Link href="/signup" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
-            Boshlash →
+            {t.showcase.startFree} →
           </Link>
         </div>
       </header>
@@ -158,24 +161,24 @@ export default function CinematicShowcase() {
           <div className="bali-hero-left">
             <div className="live-pill" style={{ marginBottom: 18 }}>
               <span className="live-dot" />
-              EXPLORE SMARTAGRO · {liveTemp !== null ? `XORAZM ${liveTemp}°C` : 'JONLI SUN’IY INTELLEKT'}
+              {t.showcase.badge} · {liveTemp !== null ? `XORAZM ${liveTemp}°C` : 'JONLI AI'}
             </div>
 
             <h1 className="bali-h1">
-              O&apos;zbekiston Dalalari <br />
-              <span>Yangi Avlod</span> AI Qo&apos;lida
+              {t.showcase.heroTitle1} <br />
+              <span>{t.showcase.heroTitleAccent}</span>
             </h1>
 
             <p className="bali-lead">
-              Barg rasmini yuklang — lokal <b>SmartAgro Vision</b> kasallikni aniqlaydi, aniq dori dozasini beradi, sun&apos;iy yo‘ldosh dalangizni skanerlaydi va hosildorlikni <b>+35%</b> gacha oshiradi.
+              {t.showcase.heroLead}
             </p>
 
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 26 }}>
               <Link href="/signup" className="btn btn-primary btn-lg" style={{ textDecoration: 'none', padding: '15px 26px', fontSize: 15 }}>
-                🚀 Bepul Boshlash
+                🚀 {t.showcase.startFree}
               </Link>
               <Link href="/login" className="btn btn-lg" style={{ background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(12px)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', textDecoration: 'none' }}>
-                🔑 Tizimga kirish
+                🔑 {t.showcase.signIn}
               </Link>
             </div>
 
@@ -202,7 +205,7 @@ export default function CinematicShowcase() {
             <GyroCard3D intensity={16} enableAutoFloat={true} className="bali-holo-card">
               <div className="bali-holo-inner">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                  <span className="live-pill">👁️ VISION SCANNER · 6D</span>
+                  <span className="live-pill">👁️ {t.showcase.scanHeader}</span>
                   <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#6ee7b7' }}>WebP · 68 KB</span>
                 </div>
 
@@ -221,9 +224,9 @@ export default function CinematicShowcase() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                   <div>
-                    <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>ANIQLANGAN TASHXIS</div>
+                    <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>{t.showcase.detectedLabel}</div>
                     <div style={{ fontSize: 18, fontWeight: 700, color: '#fff', fontFamily: 'var(--serif)' }}>
-                      Pomidor kech dog&apos;lanishi
+                      {t.showcase.sampleDisease}
                     </div>
                   </div>
                   <div style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid #34d399', borderRadius: 12, padding: '6px 10px', textAlign: 'center' }}>
@@ -232,8 +235,8 @@ export default function CinematicShowcase() {
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: '10px 12px', fontSize: 12.5, color: '#e2e8f0', lineHeight: 1.5 }}>
-                  💊 <b>Ridomil Gold MZ 68 WG:</b> 2.5 g/L suv, 7–10 kun oraliq.<br />
-                  📈 <b>Hosil himoyasi:</b> +28% hosil saqlab qolinadi.
+                  💊 <b>{t.showcase.sampleRx}</b><br />
+                  📈 {t.showcase.sampleYield}
                 </div>
               </div>
             </GyroCard3D>
@@ -249,19 +252,19 @@ export default function CinematicShowcase() {
       {/* INTERACTIVE YIELD +35% SIMULATOR (Bento Story Block) */}
       <section id="yield-sim" className="bali-container" style={{ paddingTop: 56 }}>
         <div className="bali-section-head">
-          <div className="s-eyebrow">INTELLIGENT YIELD ENGINE</div>
-          <h2 className="bali-h2">Dalangiz uchun <span>hosildorlikni</span> hisoblang</h2>
+          <div className="s-eyebrow">{t.showcase.yieldEyebrow}</div>
+          <h2 className="bali-h2">{t.showcase.yieldTitle1} <span>{t.showcase.yieldTitleSpan}</span> {t.showcase.yieldTitle2}</h2>
         </div>
 
         <div className="bali-bento-2">
           <GyroCard3D intensity={10} className="bali-glass-light">
             <div style={{ padding: 26 }}>
               <div style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 700, color: 'var(--soil)', marginBottom: 14 }}>
-                🌾 Dala parametrlarini tanlang
+                🌾 {t.showcase.selectParams}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
-                  <label className="input-label">Ekin turi</label>
+                  <label className="input-label">{t.showcase.cropLabel}</label>
                   <select className="input" value={simCrop} onChange={(e) => setSimCrop(e.target.value)}>
                     <option value="pomidor">🍅 Pomidor</option>
                     <option value="paxta">☁️ Paxta</option>
@@ -271,12 +274,12 @@ export default function CinematicShowcase() {
                   </select>
                 </div>
                 <div>
-                  <label className="input-label">Maydon (gektar)</label>
+                  <label className="input-label">{t.showcase.areaLabel}</label>
                   <input type="number" className="input" min="0.5" step="0.5" value={simArea} onChange={(e) => setSimArea(parseFloat(e.target.value) || 1)} />
                 </div>
               </div>
 
-              <label className="input-label">Tuproq sho&apos;rlanishi EC: {simEc.toFixed(1)} dS/m</label>
+              <label className="input-label">{t.showcase.salinityLabel}: {simEc.toFixed(1)} dS/m</label>
               <input type="range" min="0.5" max="10" step="0.1" value={simEc} onChange={(e) => setSimEc(parseFloat(e.target.value))} style={{ width: '100%', marginBottom: 16 }} />
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -293,7 +296,7 @@ export default function CinematicShowcase() {
           <GyroCard3D intensity={12} className="bali-yield-dark">
             <div style={{ padding: 28, color: '#fff', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
-                <div className="live-pill" style={{ marginBottom: 12 }}>AI PROGNOZ NATIJASI</div>
+                <div className="live-pill" style={{ marginBottom: 12 }}>{t.showcase.aiForecast}</div>
                 <div style={{ fontFamily: 'var(--serif)', fontSize: 52, fontWeight: 700, lineHeight: 1, color: '#6ee7b7' }}>
                   +{yieldPlan.boostPct}%
                 </div>
@@ -304,13 +307,13 @@ export default function CinematicShowcase() {
 
               <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid rgba(255,255,255,0.14)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                 <div>
-                  <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>QO&apos;SHIMCHA DAROMAD</div>
+                  <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>{t.showcase.extraIncome}</div>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 700, color: '#fde68a' }}>
-                    +{yieldPlan.extraProfitMlnUzs} mln so&apos;m
+                    +{yieldPlan.extraProfitMlnUzs} mln
                   </div>
                 </div>
                 <Link href="/signup" className="btn btn-primary" style={{ textDecoration: 'none' }}>
-                  To&apos;liq rejani ochish →
+                  {t.showcase.openFullPlan}
                 </Link>
               </div>
             </div>
@@ -321,8 +324,8 @@ export default function CinematicShowcase() {
       {/* VISIT BALI STYLE IMMERSIVE 3D GALLERY CARDS */}
       <section id="regions" className="bali-container" style={{ paddingTop: 64, paddingBottom: 72 }}>
         <div className="bali-section-head">
-          <div className="s-eyebrow">O&apos;ZBEKISTON BO&apos;YLAB</div>
-          <h2 className="bali-h2">Har bir hudud uchun <span>maxsus</span> agronomiya</h2>
+          <div className="s-eyebrow">{t.showcase.regionsEyebrow}</div>
+          <h2 className="bali-h2">{t.showcase.regionsTitle1} <span>{t.showcase.regionsTitleSpan}</span> {t.showcase.regionsTitle2}</h2>
         </div>
 
         <div className="bali-gallery-grid">
@@ -353,20 +356,20 @@ export default function CinematicShowcase() {
         {/* Final Luxury CTA Footer */}
         <div className="bali-cta-footer">
           <div>
-            <div className="live-pill" style={{ marginBottom: 10 }}>100% O&apos;ZIMIZNING AI + COPERNICUS + PAYME/CLICK</div>
+            <div className="live-pill" style={{ marginBottom: 10 }}>{t.showcase.footerBadge}</div>
             <h2 style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 700, color: '#fff', marginBottom: 6 }}>
-              Bugun hosildorligingizni oshirishni boshlang
+              {t.showcase.footerTitle}
             </h2>
             <p style={{ fontSize: 14, color: 'rgba(248,250,252,0.75)' }}>
-              Email, SMS (Eskiz) yoki Telegram orqali 1 daqiqada hisob oching.
+              {t.showcase.footerSub}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link href="/signup" className="btn btn-primary btn-lg" style={{ textDecoration: 'none' }}>
-              🚀 Bepul Ro&apos;yxatdan O&apos;tish
+              🚀 {t.showcase.footerBtn}
             </Link>
             <Link href="/login" className="btn btn-lg" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', textDecoration: 'none' }}>
-              Tizimga kirish
+              {t.showcase.signIn}
             </Link>
           </div>
         </div>
