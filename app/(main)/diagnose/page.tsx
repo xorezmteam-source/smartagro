@@ -11,6 +11,7 @@ import { useLanguage } from '@/lib/i18n'
 interface DiagnosisResult {
   diagnosis_id?: string | null
   is_plant?: boolean
+  is_uncertain?: boolean
   plant_type?: string
   is_healthy?: boolean
   disease_name?: string
@@ -476,6 +477,17 @@ export default function DiagnosePage() {
                 </div>
               ) : (
                 <div className="dr-body">
+                  {(result.is_uncertain || (typeof result.confidence === 'number' && result.confidence < 0.7)) && (
+                    <div className="alert alert-warning" style={{ marginBottom: 14, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.35)' }}>
+                      <div className="alert-icon">⚠️</div>
+                      <div style={{ flex: 1 }}>
+                        <div className="alert-title">Ishonch past ({Math.round((result.confidence || 0.65) * 100)}% &lt; 70%) — Aniq emas</div>
+                        <div className="alert-text">
+                          Noto'g'ri dori tavsiya qilmaslik uchun iltimos, bargni kunduzgi yorug'likda va yaqinroqdan qayta suratga oling yoki /agronom dan so'rang.
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   {result.is_healthy ? (
                     <div style={{ background: 'linear-gradient(135deg, rgba(45,106,47,0.1), rgba(45,106,47,0.03))', border: '1px solid rgba(45,106,47,0.2)', borderRadius: 14, padding: 16, textAlign: 'center', marginBottom: 16 }}>
                       <div style={{ fontSize: 40, marginBottom: 8 }}>✅</div>

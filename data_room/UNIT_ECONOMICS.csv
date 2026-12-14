@@ -1,0 +1,11 @@
+metric,value,currency,notes
+Pro_Subscription_ARPU_Monthly,2.30,USD,"29,000 UZS / oy (Payme / Click Pro tarif)"
+Drone_Uber_Avg_Order,10.00,USD,"120,000 UZS / gektar xizmatidan ~10% platforma komissiyasi"
+Cloud_Inference_Cost_Per_User_Month,0.08,USD,"Client WebP siqish + Redis cache + Groq/FastAPI TFLite bilan"
+SMS_OTP_Cost_Per_Signup,0.015,USD,"Eskiz.uz 1 ta OTP (~180 UZS); Telegram Login $0"
+Customer_Acquisition_Cost_CAC,1.50,USD,"Telegram fermer guruhlari + agronom tavsiyasi"
+Gross_Margin_Pct,94,Percent,"(ARPU - Infra) / ARPU"
+Avg_Retention_Months,8,Months,"Mavsumiy faol foydalanish (Mart–Oktyabr)"
+Farmer_LTV,17.20,USD,"ARPU * 8 * Gross_Margin"
+LTV_to_CAC_Ratio,11.5,Ratio,"Target >= 3.0x"
+CAC_Payback_Months,0.7,Months,"Birinchi to'langan oyda qoplanadi"

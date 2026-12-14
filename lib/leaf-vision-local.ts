@@ -106,6 +106,31 @@ export async function runLocalOllamaVision(
       if (res.ok) {
         const pred = await res.json()
         const plantType = String(pred.plant_type || cropHint || "o'simlik")
+        const conf = typeof pred.confidence === 'number' ? pred.confidence : 0.92
+        const isUncertain = Boolean(pred.is_uncertain) || conf < 0.7
+        if (isUncertain) {
+          return {
+            parsed: {
+              is_plant: true,
+              is_uncertain: true,
+              plant_type: plantType,
+              is_healthy: false,
+              disease_name: 'Aniq emas — qayta suratga oling',
+              disease_sci: pred.suspected_name_uz ? `Taxmin: ${pred.suspected_name_uz}` : '',
+              severity: 'low',
+              confidence: conf,
+              description:
+                pred.message_uz ||
+                `Ishonch darajasi ${Math.round(conf * 100)}% (<70%). Noto'g'ri dori tavsiya qilmaslik uchun bargni yorug' joyda, fokus bilan yaqinroqdan qayta suratga oling.`,
+              treatment: [],
+              prevention: [
+                'Bargning old va orqa tomonini kunduzgi yorug‘likda tiniq suratga oling.',
+                'Shubhali holatda AI Agronom chatiga qo‘shimcha alomatlarni yozing.',
+              ],
+            },
+            modelUsed: `fastapi:${pred.engine || 'EfficientNetB0'}`,
+          }
+        }
         return {
           parsed: {
             is_plant: true,

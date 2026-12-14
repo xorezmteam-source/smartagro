@@ -368,12 +368,18 @@ export default function CinematicShowcase() {
               {t.showcase.footerSub}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <Link href="/signup" className="btn btn-primary btn-lg" style={{ textDecoration: 'none' }}>
               🚀 {t.showcase.footerBtn}
             </Link>
             <Link href="/login" className="btn btn-lg" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', textDecoration: 'none' }}>
               {t.showcase.signIn}
+            </Link>
+            <Link href="/privacy" style={{ fontSize: 12, color: 'rgba(248,250,252,0.7)', textDecoration: 'underline' }}>
+              Maxfiylik
+            </Link>
+            <Link href="/terms" style={{ fontSize: 12, color: 'rgba(248,250,252,0.7)', textDecoration: 'underline' }}>
+              Shartlar
             </Link>
           </div>
         </div>

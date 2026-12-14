@@ -41,6 +41,8 @@ export async function updateSession(request: NextRequest) {
   const isPublic =
     path === '/' ||
     path === '/pitch' ||
+    path === '/privacy' ||
+    path === '/terms' ||
     path === '/login' ||
     path === '/signup' ||
     path === '/reset-password' ||
