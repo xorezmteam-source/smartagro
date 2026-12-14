@@ -1,25 +1,22 @@
-# Smart Agro AI — Bepul ($0) va Arzon Bulut Hosting Qo‘llanmasi (7.6 GB RAM Noutbuklar Uchun)
+# Smart Agro AI — 100% O‘zimizniki, API Kalitsiz Multi-Server GPU Qo‘llanma
 
-Noutbukda `32B` model sig‘magani uchun loyihaga **Bulutli Open-Weight Router** qo‘shildi. Quyidagi uchta variantdan birini tanlang:
+Noutbukda `7.6 GB RAM` bo‘lgani va tashqi tijorat API kalitlar ishlatmasligimiz uchun sayt **O‘zimizning Ko‘p Tugunli Ollama Klasteri (AI Kengashi / Mixture-of-Agents)** orqali ishlaydi.
 
-## 1-variant ($0/oy, 2 daqiqada doimiy ishlaydi — ENG TAVSIYA ETILGAN)
-Noutbukni umuman ishlatmasdan, Vercel environment variables ga **bepul ochiq-vaznli (open-weight)** bulut kalitini qo‘ying (`lib/local-ai.ts` va `lib/leaf-vision-local.ts` avtomatik ulanadi):
-- **Groq (bepul tarif, karta shart emas, 200ms javob):**
-  - Sayt: https://console.groq.com
-  - Vercel Env: `GROQ_API_KEY=gsk_...`
-  - Avtomatik ishlaydigan modellar: **Llama-3.3-70B** (chat) + **Llama-4-Scout-17B Vision** (barg rasmi).
-- **Hugging Face Router (bepul oylik kredit, Qwen 72B!):**
-  - Sayt: https://huggingface.co/settings/tokens
-  - Vercel Env: `HF_TOKEN=hf_...`
-  - Avtomatik ishlaydigan modellar: **`Qwen/Qwen2.5-72B-Instruct`** + **`Qwen/Qwen2.5-VL-7B-Instruct`**.
-- **OpenRouter Free Tier:**
-  - Vercel Env: `OPENROUTER_API_KEY=sk-or-...` (`meta-llama/llama-3.3-70b-instruct:free`).
+## 1-variant: Kaggle 2x NVIDIA T4 GPU (`30 GB VRAM`, Haftasiga 30 soat $0, Karta va API kalit shart emas!)
+Kaggle Notebooks bepul **2 ta T4 GPU (jami 30 GB VRAM)** beradi — bunga **`qwen2.5:32b-instruct-q4_K_M` (~19 GB)** YOKI **2–3 ta modeldan iborat AI Kengashi (`qwen2.5:14b` + `deepseek-r1:14b` + `qwen2.5vl:7b`)** bemalol sig‘adi!
 
-## 2-variant ($0/oy Doimiy FastAPI Vision Server — Hugging Face Spaces)
-PlantVillage (38 sinf) EfficientNetB0 / TFLite modelini doimiy 24/7 host qilish:
-1. Hugging Face -> New Space -> **Docker** tanlang.
-2. `ml_pipeline/Dockerfile`, `ml_pipeline/fastapi_predict_server.py`, `ml_pipeline/requirements-ml.txt`, `data/plantvillage_uz_diseases.json` va train qilingan `ml_pipeline/artifacts/` ni yuklang (16 GB RAM CPU Space bepul).
-3. Space URL'ini Vercel'da **`FASTAPI_VISION_URL=https://sizning-space.hf.space`** deb saqlang.
+1. Kaggle'da yangi Notebook oching → **Accelerator: GPU T4 x2** ni tanlang.
+2. [SmartAgro_Colab_GPU_Server.ipynb](./SmartAgro_Colab_GPU_Server.ipynb) kataklarini run qiling (`qwen2.5:32b-instruct-q4_K_M` yoki `14B` + `deepseek-r1:14b` tortiladi).
+3. Chiqqan `https://....trycloudflare.com` manzilini Vercel'da **`OLLAMA_CLUSTER_URLS`** ga yozing!
 
-## 3-variant ($0 Bepul T4 GPU — Google Colab)
-Test va katta trening uchun `ml_pipeline/SmartAgro_Colab_GPU_Server.ipynb` ni Google Colab'da oching (*T4 GPU*), 3 ta katakni run qiling va chiqqan `https://....trycloudflare.com` manzilini Vercel'dagi `OLLAMA_API_BASE` ga qo‘ying.
+## 2-variant: Bir nechta GPU / Kompyuterlarni bitta miyyaga ulash (AI Kengashi)
+Agar sizda **2 ta server** (masalan, 1 ta Kaggle `Node 1` + 1 ta Colab `Node 2` yoki Universitet/VPS GPU) bo‘lsa, ularni vergul bilan ulaysiz:
+```env
+OLLAMA_CLUSTER_URLS=https://node1.trycloudflare.com,https://node2.trycloudflare.com
+ENABLE_AI_COUNCIL=true
+```
+Shunda [lib/local-ai.ts](../lib/local-ai.ts) har bir savolni **Fitopatolog** (1-tugun/model) va **Agro-Stratege** (2-tugun/model) ga parallel beradi, so‘ngra **Bosh Agronom Sintezatori** ikkalasini tekshirib bitta eng kuchli javobni chiqaradi!
+
+## 3-variant: Doimiy 24/7 Self-Hosted Server (Sotuvga chiqqanda)
+- **Vision (EfficientNetB0 38 sinf TFLite):** [Dockerfile](./Dockerfile) orqali **Hugging Face Spaces Free CPU (16 GB RAM)** da 24/7 bepul ishlaydi (`FASTAPI_VISION_URL`).
+- **Chat AI (14B–32B Ollama):** Universitet lab serveri, Hetzner/OVH GPU serveri yoki Ubuntu VPS (masalan `A10G` 24GB VRAM / `A100`) da `ollama serve` + Cloudflare Tunnel orqali 100% o‘z nazoratingizda turadi.
