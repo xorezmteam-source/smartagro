@@ -1,6 +1,6 @@
 {
-  "name": "Smart Agro AI",
-  "short_name": "SmartAgro",
+  "name": "Fermerchi",
+  "short_name": "Fermerchi",
   "description": "O'zbekistondagi birinchi AI agronom platformasi",
   "start_url": "/",
   "display": "standalone",

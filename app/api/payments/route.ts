@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 export const runtime = 'nodejs'
 
 const PLANS: Record<string, { title: string; amountUzs: number }> = {
-  pro_monthly: { title: 'SmartAgro Pro (1 oylik cheksiz AI + Prognoz)', amountUzs: 29000 },
+  pro_monthly: { title: 'Fermerchi Pro (1 oylik cheksiz AI + Prognoz)', amountUzs: 29000 },
   drone_spray: { title: 'Dron Uber purkash xizmati (avto zakaz)', amountUzs: 120000 },
 }
 

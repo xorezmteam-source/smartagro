@@ -56,9 +56,103 @@ const REGIONS_SHOWCASE = [
   },
 ]
 
+const HERO_VISION_SAMPLES = [
+  {
+    id: 'pomidor',
+    icon: '🍅',
+    label: { uz: 'Pomidor', ru: 'Томат', en: 'Tomato' },
+    img: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=800&q=80',
+    disease: { uz: "Pomidor kech dog'lanishi", ru: 'Фитофтороз томата', en: 'Tomato Late Blight' },
+    rx: {
+      uz: 'Ridomil Gold MZ 68 WG: 2.5 g/L suv, 7–10 kun oraliq.',
+      ru: 'Ридомил Голд МЦ: 2.5 г/л воды, каждые 7–10 дней.',
+      en: 'Ridomil Gold MZ 68 WG: 2.5 g/L water, 7–10 day interval.',
+    },
+    yield: {
+      uz: 'Hosil himoyasi: +28% hosil saqlab qolinadi.',
+      ru: 'Защита урожая: сохраняет +28% урожая.',
+      en: 'Yield protection: saves +28% harvest.',
+    },
+    conf: '96%',
+  },
+  {
+    id: 'paxta',
+    icon: '☁️',
+    label: { uz: 'Paxta', ru: 'Хлопок', en: 'Cotton' },
+    img: 'https://images.unsplash.com/photo-1595062584313-47018e0ee5cb?w=800&q=80',
+    disease: { uz: "Paxta ko'sak qurti va shira", ru: 'Хлопковая совка и тля', en: 'Cotton Bollworm & Aphids' },
+    rx: {
+      uz: 'Vertimek 1.8% (10 ml/10L) + trixogramma biohimoyasi.',
+      ru: 'Вертимек 1.8% (10 мл/10л) + биозащита трихограммой.',
+      en: 'Vertimek 1.8% (10 ml/10L) + Trichogramma biocontrol.',
+    },
+    yield: {
+      uz: 'Hosil himoyasi: +32% g‘o‘za hosili saqlanadi.',
+      ru: 'Защита урожая: сохраняет +32% хлопка.',
+      en: 'Yield protection: saves +32% cotton yield.',
+    },
+    conf: '94%',
+  },
+  {
+    id: 'sholi',
+    icon: '🍚',
+    label: { uz: 'Sholi', ru: 'Рис', en: 'Rice' },
+    img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=800&q=80',
+    disease: { uz: 'Sholi pirikulariozi (Xorazm)', ru: 'Пирикуляриоз риса (Хорезм)', en: 'Rice Blast Disease' },
+    rx: {
+      uz: 'Amistar Extra 0.7 L/ga + suv qatlamini 5–8 sm saqlash.',
+      ru: 'Амистар Экстра 0.7 л/га + уровень воды 5–8 см.',
+      en: 'Amistar Extra 0.7 L/ha + maintain 5–8 cm paddy water.',
+    },
+    yield: {
+      uz: 'Hosil himoyasi: +35% gektariga ko‘proq sholi.',
+      ru: 'Защита урожая: +35% к сбору риса с га.',
+      en: 'Yield protection: +35% higher rice output.',
+    },
+    conf: '95%',
+  },
+  {
+    id: 'bugdoy',
+    icon: '🌾',
+    label: { uz: "Bug'doy", ru: 'Пшеница', en: 'Wheat' },
+    img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=800&q=80',
+    disease: { uz: "Bug'doy sariq zang kasalligi", ru: 'Жёлтая ржавчина пшеницы', en: 'Wheat Yellow Stripe Rust' },
+    rx: {
+      uz: 'Tilt 250 EC (0.5 L/ga) + karbamid bilan barg oziqlantirish.',
+      ru: 'Тилт 250 EC (0.5 л/га) + листовая подкормка карбамидом.',
+      en: 'Tilt 250 EC (0.5 L/ha) + foliar urea nutrition.',
+    },
+    yield: {
+      uz: 'Hosil himoyasi: +30% don vazni saqlanadi.',
+      ru: 'Защита урожая: сохраняет +30% веса зерна.',
+      en: 'Yield protection: preserves +30% grain weight.',
+    },
+    conf: '97%',
+  },
+  {
+    id: 'qovun',
+    icon: '🍈',
+    label: { uz: 'Qovun', ru: 'Дыня', en: 'Melon' },
+    img: 'https://images.unsplash.com/photo-1571575173700-afb9492e6a50?w=800&q=80',
+    disease: { uz: 'Poliz un-shudring kasalligi', ru: 'Мучнистая роса бахчевых', en: 'Melon Powdery Mildew' },
+    rx: {
+      uz: 'Tiovit Jet (30 g/10L suv) — faqat tonggi salqinda purkang.',
+      ru: 'Тиовит Джет (30 г/10л воды) — опрыскивание утром.',
+      en: 'Tiovit Jet (30 g/10L water) — spray during cool morning hours.',
+    },
+    yield: {
+      uz: 'Hosil himoyasi: +26% qandlilik va eksport sifati.',
+      ru: 'Защита урожая: +26% сахаристости и товарности.',
+      en: 'Yield protection: +26% brix sugar & export grade.',
+    },
+    conf: '93%',
+  },
+]
+
 export default function CinematicShowcase() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [sceneIdx, setSceneIdx] = useState(0)
+  const [visionCropIdx, setVisionCropIdx] = useState(0)
   const [gyroEnabled, setGyroEnabled] = useState(false)
   const [simCrop, setSimCrop] = useState('pomidor')
   const [simArea, setSimArea] = useState(3)
@@ -66,6 +160,14 @@ export default function CinematicShowcase() {
   const [liveTemp, setLiveTemp] = useState<number | null>(null)
 
   const currentScene = HERO_VIDEOS[sceneIdx]
+  const activeSample = HERO_VISION_SAMPLES[visionCropIdx]
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setVisionCropIdx((prev) => (prev + 1) % HERO_VISION_SAMPLES.length)
+    }, 4500)
+    return () => clearInterval(id)
+  }, [])
   const yieldPlan = calculateYieldBoostPlan({
     crop: simCrop,
     areaHa: simArea,
@@ -117,7 +219,7 @@ export default function CinematicShowcase() {
             </svg>
           </div>
           <div>
-            <div className="tb-name">Smart<span>Agro</span></div>
+            <div className="tb-name">Fermer<span>chi</span></div>
             <div className="tb-tagline">{t.nav.tagline}</div>
           </div>
         </div>
@@ -208,15 +310,38 @@ export default function CinematicShowcase() {
           <div className="bali-hero-right" id="vision-3d">
             <GyroCard3D intensity={16} enableAutoFloat={true} className="bali-holo-card">
               <div className="bali-holo-inner">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                   <span className="live-pill">👁️ {t.showcase.scanHeader}</span>
                   <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#6ee7b7' }}>WebP · 68 KB</span>
                 </div>
 
-                <div className="scanning-stage" style={{ height: 175, marginBottom: 14, border: '1px solid rgba(110,231,183,0.3)' }}>
+                {/* Multi-crop quick switcher */}
+                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 10 }}>
+                  {HERO_VISION_SAMPLES.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setVisionCropIdx(idx)}
+                      style={{
+                        padding: '4px 9px',
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        border: idx === visionCropIdx ? '1px solid #34d399' : '1px solid rgba(255,255,255,0.14)',
+                        background: idx === visionCropIdx ? 'rgba(16,185,129,0.28)' : 'rgba(255,255,255,0.06)',
+                        color: idx === visionCropIdx ? '#ecfdf5' : 'rgba(248,250,252,0.72)',
+                      }}
+                    >
+                      {item.icon} {item.label[lang]}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="scanning-stage" style={{ height: 160, marginBottom: 12, border: '1px solid rgba(110,231,183,0.3)' }}>
                   <img
-                    src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=800&q=80"
-                    alt="SmartAgro Vision AI Leaf Demo"
+                    src={activeSample.img}
+                    alt={`Fermerchi Vision AI — ${activeSample.label[lang]}`}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                   <div className="scan-beam" />
@@ -230,17 +355,17 @@ export default function CinematicShowcase() {
                   <div>
                     <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>{t.showcase.detectedLabel}</div>
                     <div style={{ fontSize: 18, fontWeight: 700, color: '#fff', fontFamily: 'var(--serif)' }}>
-                      {t.showcase.sampleDisease}
+                      {activeSample.disease[lang]}
                     </div>
                   </div>
                   <div style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid #34d399', borderRadius: 12, padding: '6px 10px', textAlign: 'center' }}>
-                    <div style={{ fontFamily: 'var(--mono)', fontSize: 15, fontWeight: 700, color: '#6ee7b7' }}>96%</div>
+                    <div style={{ fontFamily: 'var(--mono)', fontSize: 15, fontWeight: 700, color: '#6ee7b7' }}>{activeSample.conf}</div>
                   </div>
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: '10px 12px', fontSize: 12.5, color: '#e2e8f0', lineHeight: 1.5 }}>
-                  💊 <b>{t.showcase.sampleRx}</b><br />
-                  📈 {t.showcase.sampleYield}
+                  💊 <b>{activeSample.rx[lang]}</b><br />
+                  📈 {activeSample.yield[lang]}
                 </div>
               </div>
             </GyroCard3D>

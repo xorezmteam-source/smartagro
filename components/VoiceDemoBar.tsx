@@ -6,8 +6,8 @@ import { useLanguage, Lang } from '@/lib/i18n'
 const DEMO_SCRIPTS: Record<Lang, { title: string; text: string }[]> = {
   uz: [
     {
-      title: '1 · SmartAgro Tasvir AI',
-      text: "Assalomu alaykum! Men Smart Agro AI. Kasallangan barg suratini yuklasangiz, mahalliy tasvir tahlili kasallik va aniq dori dozasini darhol aniqlaydi.",
+      title: '1 · Fermerchi Tasvir AI',
+      text: "Assalomu alaykum! Men Fermerchi AI. Kasallangan barg suratini yuklasangiz, mahalliy tasvir tahlili kasallik va aniq dori dozasini darhol aniqlaydi.",
     },
     {
       title: '2 · Hosildorlikni +35% Oshirish',
@@ -20,8 +20,8 @@ const DEMO_SCRIPTS: Record<Lang, { title: string; text: string }[]> = {
   ],
   ru: [
     {
-      title: '1 · SmartAgro Vision ИИ',
-      text: 'Здравствуйте! Я Smart Agro AI. Загрузите фото больного листа — локальный ИИ определит болезнь и подберёт точную дозировку препарата.',
+      title: '1 · Fermerchi Vision ИИ',
+      text: 'Здравствуйте! Я Fermerchi AI. Загрузите фото больного листа — локальный ИИ определит болезнь и подберёт точную дозировку препарата.',
     },
     {
       title: '2 · Рост урожайности на +35%',
@@ -34,8 +34,8 @@ const DEMO_SCRIPTS: Record<Lang, { title: string; text: string }[]> = {
   ],
   en: [
     {
-      title: '1 · SmartAgro Vision AI',
-      text: 'Hello! I am Smart Agro AI. Upload a leaf photo and our local Vision AI detects the disease and prescribes verified dosages immediately.',
+      title: '1 · Fermerchi Vision AI',
+      text: 'Hello! I am Fermerchi AI. Upload a leaf photo and our local Vision AI detects the disease and prescribes verified dosages immediately.',
     },
     {
       title: '2 · +35% Harvest Optimization',
@@ -174,7 +174,7 @@ export default function VoiceDemoBar({ compact = false }: { compact?: boolean })
       const heard = e.results?.[0]?.[0]?.transcript || ''
       setListening(false)
       const q = heard.toLowerCase()
-      let ans = `"${heard}" — SmartAgro AI tavsiyasi: Pomidor va paxtada barg dog'lariga qarshi Ridomil Gold 2.5 g/L va tonggi tomchilatib sug'orish hosilni +30% oshiradi.`
+      let ans = `"${heard}" — Fermerchi AI tavsiyasi: Pomidor va paxtada barg dog'lariga qarshi Ridomil Gold 2.5 g/L va tonggi tomchilatib sug'orish hosilni +30% oshiradi.`
       if (q.includes('sholi') || q.includes("sho'r") || q.includes('xorazm')) {
         ans = `"${heard}" — Xorazm sho'r tuprog'ida EC > 4 bo'lsa, kuzgi 3000 m³/ga sho'r yuvish va sholiga Tiovit Jet 4-6 kg/ga qo'llang.`
       }

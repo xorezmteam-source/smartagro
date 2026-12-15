@@ -124,7 +124,7 @@ export default function SignupPage() {
         <div className="auth-showcase">
           <div className="live-pill" style={{ width: 'fit-content', marginBottom: 18 }}>
             <span className="live-dot" />
-            SmartAgro AI Platforma
+            Fermerchi AI Platforma
           </div>
           <h1 className="auth-hero-title">
             1 daqiqada <span>aqlli</span> fermer hisobini oching
@@ -164,7 +164,7 @@ export default function SignupPage() {
               </svg>
             </div>
             <div className="auth-logo-text">
-              Smart<span>Agro</span> AI
+              Fermer<span>chi</span> AI
             </div>
           </div>
 

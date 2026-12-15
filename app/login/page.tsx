@@ -311,7 +311,7 @@ export default function LoginPage() {
         <div className="auth-showcase">
           <div className="live-pill" style={{ width: 'fit-content', marginBottom: 18 }}>
             <span className="live-dot" />
-            SmartAgro Vision AI · 2026
+            Fermerchi Vision AI · 2026
           </div>
           <h1 className="auth-hero-title">
             Dalangiz uchun <span>yangi avlod</span> AI agronom
@@ -363,7 +363,7 @@ export default function LoginPage() {
               </svg>
             </div>
             <div className="auth-logo-text">
-              Smart<span>Agro</span> AI
+              Fermer<span>chi</span> AI
             </div>
           </div>
 

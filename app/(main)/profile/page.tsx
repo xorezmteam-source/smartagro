@@ -193,7 +193,7 @@ export default function ProfilePage() {
       <div className="ai-cockpit" style={{ marginBottom: 14, height: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div>
-            <div className="live-pill" style={{ marginBottom: 8 }}>💎 SMARTAGRO PRO</div>
+            <div className="live-pill" style={{ marginBottom: 8 }}>💎 FERMERCHI PRO</div>
             <div style={{ fontFamily: 'var(--serif)', fontSize: 19, fontWeight: 700 }}>
               Cheksiz Vision AI va Hosil Prognozi
             </div>
@@ -300,7 +300,7 @@ export default function ProfilePage() {
       </button>
 
       <div style={{ textAlign: 'center', fontSize: 11, color: '#a89880', marginTop: 18 }}>
-        Smart Agro AI v2.0 Maximum · INHA University Tashkent
+        Fermerchi AI · fermerchi.uz · O&apos;zbekiston
       </div>
     </div>
   )

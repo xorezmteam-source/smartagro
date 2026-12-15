@@ -222,15 +222,15 @@ export async function generateFallbackAgronomReply(
   if (wantsMarket) {
     if (lang === 'ru') {
       parts.push(
-        `**Повышение спроса и цены сбыта:** 1) калибровка по качеству и фасовка в брендированные мешки 5–25 кг; 2) подтвердите отсутствие остатков пестицидов через **QR-паспорт качества SmartAgro** (+15–25% к цене); 3) разместите предзаказ в разделе Агро-Маркет для прямых контрактов с оптовиками и экспортерами.`
+        `**Повышение спроса и цены сбыта:** 1) калибровка по качеству и фасовка в брендированные мешки 5–25 кг; 2) подтвердите отсутствие остатков пестицидов через **QR-паспорт качества Fermerchi** (+15–25% к цене); 3) разместите предзаказ в разделе Агро-Маркет для прямых контрактов с оптовиками и экспортерами.`
       )
     } else if (lang === 'en') {
       parts.push(
-        `**Increasing Market Demand & Price:** 1) grade by size/quality and pack in 5–25 kg branded bags; 2) attach a **SmartAgro QR Quality Passport** verifying clean pesticide history (+15–25% price premium); 3) list forward contracts in Agro-Market to connect directly with wholesalers and exporters.`
+        `**Increasing Market Demand & Price:** 1) grade by size/quality and pack in 5–25 kg branded bags; 2) attach a **Fermerchi QR Quality Passport** verifying clean pesticide history (+15–25% price premium); 3) list forward contracts in Agro-Market to connect directly with wholesalers and exporters.`
       )
     } else {
       parts.push(
-        `**Talab va sotuv narxini oshirish strategiyasi:** 1) Mahsulotni sifat va o'lcham bo'yicha saralab, 5–25 kg zamonaviy brend qoplarda qadoqlang; 2) SmartAgro **QR Sifat Pasporti** orqali pestitsid qoldig'i yo'qligini tasdiqlab narxni +15–25% yuqori soting; 3) Agro-Bozor bo'limida oldindan sotuv e'loni joylab restoran, ulgurji savdo va eksportyorlar bilan to'g'ridan-to'g'ri shartnoma tuzing.`
+        `**Talab va sotuv narxini oshirish strategiyasi:** 1) Mahsulotni sifat va o'lcham bo'yicha saralab, 5–25 kg zamonaviy brend qoplarda qadoqlang; 2) Fermerchi **QR Sifat Pasporti** orqali pestitsid qoldig'i yo'qligini tasdiqlab narxni +15–25% yuqori soting; 3) Agro-Bozor bo'limida oldindan sotuv e'loni joylab restoran, ulgurji savdo va eksportyorlar bilan to'g'ridan-to'g'ri shartnoma tuzing.`
       )
     }
   }

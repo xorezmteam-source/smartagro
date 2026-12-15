@@ -126,7 +126,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       logout: 'Chiqish',
     },
     showcase: {
-      badge: 'SMART AGRO AI · O‘ZBEKISTON',
+      badge: 'FERMERCHI.UZ · O‘ZBEKISTON',
       heroTitle1: 'O‘zbekiston Dalalari',
       heroTitleAccent: 'Yangi Avlod AI',
       heroLead:
@@ -166,7 +166,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
     voice: {
       livePrefix: 'JONLI OVOZ',
       idleTitle: 'AI OVOZLI TAQDIMOT',
-      idleSub: "SmartAgro AI imkoniyatlarini toza o'zbekcha ovozda eshiting yoki savol bering",
+      idleSub: "Fermerchi AI imkoniyatlarini toza o'zbekcha ovozda eshiting yoki savol bering",
       askVoice: 'Ovozli Savol',
       listening: 'Eshitilmoqda...',
     },
@@ -195,7 +195,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       listen: '🔊 Eshitish',
       stopListen: "⏹️ To'xtatish",
       greeting:
-        "Assalomu alaykum! Men Smart Agro AI — sizning aqlli agronomingizman. Pomidor, sholi, paxta, bug'doy, meva-sabzavot kasalliklari, o'g'itlash, hosildorlikni oshirish yoki bozorga sotish bo'yicha istalgan savolingizni yozing!",
+        "Assalomu alaykum! Men Fermerchi AI — sizning aqlli agronomingizman. Pomidor, sholi, paxta, bug'doy, meva-sabzavot kasalliklari, o'g'itlash, hosildorlikni oshirish yoki bozorga sotish bo'yicha istalgan savolingizni yozing!",
     },
     diagnose: {
       heroTitle1: 'Bargni surat',
@@ -246,7 +246,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       logout: 'Выйти',
     },
     showcase: {
-      badge: 'SMART AGRO AI · УЗБЕКИСТАН',
+      badge: 'FERMERCHI.UZ · УЗБЕКИСТАН',
       heroTitle1: 'Поля Узбекистана',
       heroTitleAccent: 'под защитой ИИ',
       heroLead:
@@ -286,7 +286,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
     voice: {
       livePrefix: 'ЖИВОЙ ГОЛОС',
       idleTitle: 'ГОЛОСОВАЯ ПРЕЗЕНТАЦИЯ ИИ',
-      idleSub: 'Послушайте возможности SmartAgro AI или задайте вопрос голосом',
+      idleSub: 'Послушайте возможности Fermerchi AI или задайте вопрос голосом',
       askVoice: 'Голосовой вопрос',
       listening: 'Слушаю...',
     },
@@ -315,7 +315,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       listen: '🔊 Озвучить',
       stopListen: '⏹️ Стоп',
       greeting:
-        'Здравствуйте! Я Smart Agro AI — ваш цифровой агроном. Спрашивайте о болезнях томата, риса, хлопка, пшеницы, удобрениях, повышении урожайности или сбыте урожая!',
+        'Здравствуйте! Я Fermerchi AI — ваш цифровой агроном. Спрашивайте о болезнях томата, риса, хлопка, пшеницы, удобрениях, повышении урожайности или сбыте урожая!',
     },
     diagnose: {
       heroTitle1: 'Сфотографируйте',
@@ -366,7 +366,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       logout: 'Sign out',
     },
     showcase: {
-      badge: 'SMART AGRO AI · UZBEKISTAN',
+      badge: 'FERMERCHI.UZ · UZBEKISTAN',
       heroTitle1: 'Uzbekistan Farms',
       heroTitleAccent: 'Powered by AI',
       heroLead:
@@ -406,7 +406,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
     voice: {
       livePrefix: 'LIVE VOICE',
       idleTitle: 'AI VOICE DEMONSTRATION',
-      idleSub: 'Listen to the SmartAgro AI tour or ask a farming question by voice',
+      idleSub: 'Listen to the Fermerchi AI tour or ask a farming question by voice',
       askVoice: 'Ask by Voice',
       listening: 'Listening...',
     },
@@ -435,7 +435,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       listen: '🔊 Listen',
       stopListen: '⏹️ Stop',
       greeting:
-        'Hello! I am Smart Agro AI — your digital agronomist. Ask me about tomato, rice, cotton, or wheat diseases, fertilizer plans, boosting yield, or growing market demand!',
+        'Hello! I am Fermerchi AI — your digital agronomist. Ask me about tomato, rice, cotton, or wheat diseases, fertilizer plans, boosting yield, or growing market demand!',
     },
     diagnose: {
       heroTitle1: 'Capture a',

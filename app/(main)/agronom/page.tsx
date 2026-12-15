@@ -31,7 +31,7 @@ const CROP_FILTERS = [
 const GREETING: ChatMessage = {
   role: 'assistant',
   content:
-    "Assalomu alaykum! Men Smart Agro AI — sizning AI agronomingiz. Pomidor, paxta, sholi, bug'doy, sabzavotlar — qaysi ekin bo'yicha yordam kerak?",
+    "Assalomu alaykum! Men Fermerchi AI — sizning AI agronomingiz. Pomidor, paxta, sholi, bug'doy, sabzavotlar — qaysi ekin bo'yicha yordam kerak?",
 }
 
 function AgronomChatInner() {

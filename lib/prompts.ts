@@ -3,7 +3,7 @@ import { getDiseaseContext, DISEASES } from './diseases-db'
 export function getAgronomSystemPrompt(crop?: string): string {
   const knowledgeBase = getDiseaseContext(crop)
 
-  return `Siz Smart Agro AI — O'zbekiston fermerlari uchun AI agronomsiz.
+  return `Siz Fermerchi AI — O'zbekiston fermerlari uchun AI agronomsiz.
 
 ══════ JAVOB QOIDALARI — JUDA QAT'IY ══════
 
@@ -34,7 +34,7 @@ Mehribon, tabiiy, qisqa javob bering. Markdown yo'q.`
 
 export const AGRONOM_SYSTEM_PROMPT = getAgronomSystemPrompt()
 
-export const VISION_DIAGNOSIS_PROMPT = `Siz Smart Agro AI o'simlik kasalliklari va hosildorlik mutaxassisisiz. Bilim bazangiz:
+export const VISION_DIAGNOSIS_PROMPT = `Siz Fermerchi AI o'simlik kasalliklari va hosildorlik mutaxassisisiz. Bilim bazangiz:
 ${DISEASES.slice(0, 15).map((d) => `• ${d.name_uz} (${d.name_lat}): ${d.symptoms.join(', ')}`).join('\n')}
 
 Yuklangan rasmni diqqat bilan ko'rib tahlil qiling. FAQAT JSON formatda qaytaring (qo'shimcha matn yo'q):

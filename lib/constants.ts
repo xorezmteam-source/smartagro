@@ -2,7 +2,7 @@
 // I18N — O'zbek tilidagi matnlar
 // ============================================================
 export const L = {
-  appName: "Smart Agro AI",
+  appName: "Fermerchi",
   appTagline: "O'zbekistonning birinchi AI agronom platformasi",
   home: "Bosh",
   diagnose: "Tashxis",
@@ -64,7 +64,7 @@ export const L = {
   noResultsYet: "Hali tashxislar yo'q",
   
   // Chat
-  chatGreeting: "Assalomu alaykum! Men Smart Agro AI — sizning AI agronomingiz. Pomidor, paxta, bug'doy, sabzavotlar — qaysi ekin bo'yicha yordam kerak?",
+  chatGreeting: "Assalomu alaykum! Men Fermerchi AI — sizning AI agronomingiz. Pomidor, paxta, bug'doy, sabzavotlar — qaysi ekin bo'yicha yordam kerak?",
   chatPlaceholder: "Savolingizni yozing yoki ovozli so'rang...",
   listenStart: "Eshitilmoqda...",
   micUnavail: "Mikrofon ruxsat berilmadi",

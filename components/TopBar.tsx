@@ -48,7 +48,7 @@ export default function TopBar({ userName }: { userName?: string }) {
             </svg>
           </div>
           <div>
-            <div className="tb-name">Smart<span>Agro</span></div>
+            <div className="tb-name">Fermer<span>chi</span></div>
             <div className="tb-tagline">{t.nav.tagline}</div>
           </div>
         </div>

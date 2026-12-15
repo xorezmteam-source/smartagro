@@ -641,7 +641,7 @@ export function TwinModal({ onClose }: { onClose: () => void }) {
 export function PaymentModal({
   onClose,
   plan = 'pro_monthly',
-  title = 'SmartAgro Pro Obuna',
+  title = 'Fermerchi Pro Obuna',
   amountUzs = 29000,
 }: {
   onClose: () => void

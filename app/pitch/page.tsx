@@ -65,7 +65,7 @@ export default function Pitch2026Page() {
         }}
       >
         <Link href="/" style={{ textDecoration: 'none', fontWeight: 800, fontSize: 18, color: '#86efac' }}>
-          Smart <span style={{ color: '#f59e0b', fontStyle: 'italic' }}>Agro</span> AI{' '}
+          Fermer<span style={{ color: '#f59e0b', fontStyle: 'italic' }}>chi</span>{' '}
           <span style={{ fontSize: 11, opacity: 0.65, color: '#fff', fontWeight: 500 }}>· 2026</span>
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -116,7 +116,7 @@ export default function Pitch2026Page() {
               🇺🇿 O‘ZBEKISTON · AGRITECH &amp; FINTECH · 2026
             </div>
             <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(34px, 5vw, 54px)', lineHeight: 1.08, margin: '0 0 16px' }}>
-              Smart <em style={{ color: '#86efac' }}>Agro AI</em> — To‘liq 2026 Startap Strategiyasi
+              Fermer<em style={{ color: '#86efac' }}>chi AI</em> — To‘liq 2026 Startap Strategiyasi
             </h1>
             <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: 15, lineHeight: 1.75, marginBottom: 22 }}>
               PlantVillage (54,306 rasm · 38 sinf) EfficientNetB0 + TFLite offline Vision AI, FastAPI, Sentinel-2

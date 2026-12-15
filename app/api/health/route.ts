@@ -9,7 +9,7 @@ export async function GET() {
 
   return NextResponse.json({
     status: 'ok',
-    service: 'Smart Agro AI',
+    service: 'Fermerchi AI',
     version: '2026.3-self-hosted',
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://fermerchi.uz',
     timestamp: new Date().toISOString(),

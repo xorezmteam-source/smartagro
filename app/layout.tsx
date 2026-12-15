@@ -25,7 +25,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fermerchi.uz'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Fermerchi.uz · Smart Agro AI — O'zbekistondagi zamonaviy AI agronom",
+  title: "Fermerchi — O'zbekistondagi zamonaviy AI agronom platformasi",
   description:
     "Sun'iy intellekt bilan ekin kasalliklarini rasm orqali aniqlash, hosildorlikni +35% oshirish, FAO-56 sug'orish, Carbon kredit va agro-bozor platformasi.",
   manifest: '/manifest.json',
