@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 
@@ -18,11 +19,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Avval tizimga kiring' }, { status: 401 })
     }
 
+    const rl = await checkRateLimit(user.id, 'payments')
+    if (!rl.allowed) {
+      return NextResponse.json({ error: "To'lov so'rovlari limiti oshdi. Birozdan so'ng urining." }, { status: 429 })
+    }
+
     const body = await req.json().catch(() => ({}))
     const provider = body.provider === 'click' ? 'click' : 'payme'
-    const planKey = String(body.plan || 'pro_monthly')
-    const preset = PLANS[planKey] || PLANS.pro_monthly
-    const amountUzs = Math.max(1000, Number(body.amountUzs || preset.amountUzs))
+    const planKey = body.plan === 'drone_spray' ? 'drone_spray' : 'pro_monthly'
+    const preset = PLANS[planKey]
+    // XAVFSIZLIK: Narx hech qachon mijozdan (client body) olinmaydi — faqat serverda hisoblanadi!
+    const areaHa = planKey === 'drone_spray' ? Math.max(1, Math.min(500, Math.round(Number(body.metadata?.areaHa || body.areaHa || 1)))) : 1
+    const amountUzs = planKey === 'drone_spray' ? areaHa * preset.amountUzs : preset.amountUzs
     const orderId = `SA-${Date.now()}-${user.id.slice(0, 6)}`
 
     // Save pending order to Supabase (graceful if table not migrated yet)

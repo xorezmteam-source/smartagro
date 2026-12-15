@@ -6,6 +6,7 @@ import { retrieveAgroKnowledge } from '@/lib/knowledge-rag'
 import { chatWithOwnAI, semanticSearchOllama } from '@/lib/local-ai'
 import { normalizeQueryToLatin, matchOutputScript } from '@/lib/uz-translit'
 import { runVisionDiagnosisPipeline } from '@/lib/vision-diagnose'
+import { checkRateLimit, constantTimeEqual, escapeHtml, getClientIP } from '@/lib/rate-limit'
 
 // ============================================================
 // SMART AGRO AI — 100% SELF-OWNED TELEGRAM BOT (Ollama + RAG + Vision)
@@ -187,6 +188,20 @@ async function handleBuyListing(chatId: number, firstName: string, rawParam: str
 
 export async function POST(req: NextRequest) {
   try {
+    const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET || ''
+    if (webhookSecret) {
+      const provided = req.headers.get('x-telegram-bot-api-secret-token') || ''
+      if (!constantTimeEqual(provided, webhookSecret)) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      }
+    }
+
+    const ip = getClientIP(req)
+    const rl = await checkRateLimit(`tg:${ip}`, 'webhook')
+    if (!rl.allowed) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+    }
+
     const body = await req.json()
     const msg = body.message
     const cb = body.callback_query
@@ -227,7 +242,8 @@ export async function POST(req: NextRequest) {
 
     const chatId: number = msg.chat.id
     const text: string = msg.text || msg.caption || ''
-    const firstName: string = msg.from?.first_name || 'Foydalanuvchi'
+    const firstName: string = escapeHtml(msg.from?.first_name || 'Foydalanuvchi')
+    const safeText: string = escapeHtml(text)
     const session = sessions.get(chatId)
 
     // 1. RASM YUBORILGANDA -> O'zimizning Ollama Vision + RAG pipeline
@@ -310,7 +326,7 @@ export async function POST(req: NextRequest) {
       sessions.set(chatId, { mode: 'ai', chatLog: [] })
       await sendMainMenu(
         chatId,
-        `🌾 <b>Smart Agro AI</b> ga xush kelibsiz, <b>${firstName}</b>!\n\nO'zimizning mustaqil AI agronom (Ollama + RAG) xizmatingizda. Barg rasmini yuboring yoki lotin/kirillda savol bering!`
+        `🌾 <b>Fermerchi AI</b> ga xush kelibsiz, <b>${firstName}</b>!\n\nO'zimizning mustaqil AI agronom (Ollama + RAG) xizmatingizda. Barg rasmini yuboring yoki lotin/kirillda savol bering!`
       )
       return NextResponse.json({ ok: true })
     }
@@ -329,7 +345,7 @@ export async function POST(req: NextRequest) {
     if (text === '🌐 Saytga kirish') {
       await tg('sendMessage', {
         chat_id: chatId,
-        text: '🌐 Smart Agro AI saytiga kiring:',
+        text: '🌐 Fermerchi.uz saytiga kiring:',
         reply_markup: { inline_keyboard: [[{ text: '🌾 Saytga kirish', web_app: { url: SITE_URL } }]] },
       })
       return NextResponse.json({ ok: true })
@@ -359,11 +375,11 @@ export async function POST(req: NextRequest) {
       sessions.set(chatId, { ...session, listingInfo: text })
       await tg('sendMessage', {
         chat_id: chatId,
-        text: `✅ <b>E'lon qabul qilindi!</b>\n\n📦 ${text}\n\n/stop — bekor qilish`,
+        text: `✅ <b>E'lon qabul qilindi!</b>\n\n📦 ${safeText}\n\n/stop — bekor qilish`,
         parse_mode: 'HTML',
         reply_markup: { inline_keyboard: [[{ text: '🌐 Bozorga kirish', web_app: { url: `${SITE_URL}/market` } }]] },
       })
-      await notifyAdmin(`📦 Yangi e'lon\n${firstName}(${chatId}): ${text}`)
+      await notifyAdmin(`📦 Yangi e'lon\n${firstName}(${chatId}): ${safeText}`)
       return NextResponse.json({ ok: true })
     }
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { calculateSalinityLeaching } from '@/lib/agro-features'
+import { checkRateLimit, constantTimeEqual, getClientIP, sanitizeText } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 
@@ -48,14 +49,34 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIP(req)
+  const rl = await checkRateLimit(`sensor:${ip}`, 'general')
+  if (!rl.allowed) {
+    return NextResponse.json({ error: 'Sensor so‘rovlar limiti oshib ketdi' }, { status: 429 })
+  }
+
+  const sensorSecret = process.env.SENSOR_INGEST_KEY || ''
+  const providedKey = req.headers.get('x-sensor-key') || ''
+  const hasValidDeviceKey = Boolean(sensorSecret && providedKey && constantTimeEqual(providedKey, sensorSecret))
+
+  const supabase = createClient()
+  if (!hasValidDeviceKey) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) {
+      return NextResponse.json({ error: 'ESP32 kaliti (x-sensor-key) yoki foydalanuvchi kirishi talab qilinadi' }, { status: 401 })
+    }
+  }
+
   const body = await req.json().catch(() => null)
   if (!body || typeof body.soil_moisture !== 'number') {
     return NextResponse.json({ error: 'soil_moisture talab qilinadi' }, { status: 400 })
   }
 
   const reading: SensorReading = {
-    device_id: String(body.device_id || 'esp32-xorazm-01').slice(0, 64),
-    region: String(body.region || 'Xorazm').slice(0, 64),
+    device_id: sanitizeText(body.device_id || 'esp32-xorazm-01', 64) || 'esp32-xorazm-01',
+    region: sanitizeText(body.region || 'Xorazm', 64) || 'Xorazm',
     soil_moisture: Math.max(0, Math.min(100, Number(body.soil_moisture))),
     soil_temp: Number(body.soil_temp ?? 22),
     ec_salinity: Math.max(0, Math.min(20, Number(body.ec_salinity ?? 2.5))),

@@ -25,6 +25,10 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(self), microphone=(self), geolocation=(self), payment=()',
   },
+  {
+    key: 'X-DNS-Prefetch-Control',
+    value: 'off',
+  },
   // HSTS — HTTPS majburiy
   {
     key: 'Strict-Transport-Security',
@@ -43,8 +47,10 @@ const securityHeaders = [
       "connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://catalogue.dataspace.copernicus.eu wss://*.supabase.co",
       "frame-src 'self' https://oauth.telegram.org",
       "frame-ancestors 'self'",
+      "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      'upgrade-insecure-requests',
     ].join('; '),
   },
 ]
