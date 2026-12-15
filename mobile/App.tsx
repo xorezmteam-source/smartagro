@@ -18,7 +18,7 @@ import axios from 'axios'
 
 // FastAPI Railway/HF manzilingizni shu yerga qo'ying (yoki EXPO_PUBLIC_API_URL dan oladi)
 const PREDICT_API_URL = process.env.EXPO_PUBLIC_FASTAPI_URL || 'http://10.0.2.2:7860/predict'
-const PRIVACY_URL = 'https://smartagro-zeta.vercel.app/privacy'
+const PRIVACY_URL = 'https://fermerchi.uz/privacy'
 const HISTORY_KEY = '@smartagro_scan_history_v1'
 
 interface Treatment {

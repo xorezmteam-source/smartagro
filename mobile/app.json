@@ -10,9 +10,9 @@
       "permissions": ["CAMERA", "READ_MEDIA_IMAGES"]
     },
     "extra": {
-      "visionApiUrl": "https://smartagro-zeta.vercel.app/api/diagnose",
+      "visionApiUrl": "https://fermerchi.uz/api/diagnose",
       "fastApiPredictUrl": "",
-      "privacyPolicyUrl": "https://smartagro-zeta.vercel.app/privacy"
+      "privacyPolicyUrl": "https://fermerchi.uz/privacy"
     }
   }
 }

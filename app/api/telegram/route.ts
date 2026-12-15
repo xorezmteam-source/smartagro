@@ -13,7 +13,7 @@ import { runVisionDiagnosisPipeline } from '@/lib/vision-diagnose'
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || ''
 const ADMIN_ID = process.env.TELEGRAM_ADMIN_ID
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartagro-zeta.vercel.app'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fermerchi.uz'
 const SUPPORT = '@jawauz'
 
 interface Session {

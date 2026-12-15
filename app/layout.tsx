@@ -21,7 +21,7 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 })
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartagro-zeta.vercel.app'
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fermerchi.uz'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

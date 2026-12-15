@@ -11,7 +11,7 @@ export async function GET() {
     status: 'ok',
     service: 'Smart Agro AI',
     version: '2026.3-self-hosted',
-    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://smartagro-zeta.vercel.app',
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://fermerchi.uz',
     timestamp: new Date().toISOString(),
     capabilities: {
       supabase: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
