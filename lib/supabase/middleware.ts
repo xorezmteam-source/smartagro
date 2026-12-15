@@ -59,6 +59,8 @@ export async function updateSession(request: NextRequest) {
         }
       }
     }
+    // API route'lar uchun Edge himoyasidan keyin har bir endpoint o'z auth/HMAC tekshiruvini bajaradi
+    return NextResponse.next({ request })
   }
 
   let supabaseResponse = NextResponse.next({ request })
