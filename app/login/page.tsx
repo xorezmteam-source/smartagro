@@ -21,6 +21,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('+998 ')
   const [smsCode, setSmsCode] = useState('')
   const [smsSent, setSmsSent] = useState(false)
+  const [tgOtpFlow, setTgOtpFlow] = useState(false)
   const [tgConfig, setTgConfig] = useState<{ configured: boolean; botUsername: string } | null>(null)
   const [otpCode, setOtpCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -91,6 +92,7 @@ export default function LoginPage() {
     setInfo(null)
     setOtpSent(false)
     setSmsSent(false)
+    setTgOtpFlow(false)
     setRecoverySent(false)
     setRecoveryVerified(false)
     setNeedsConfirm(false)
@@ -120,15 +122,26 @@ export default function LoginPage() {
     }
   }
 
-  const verifySmsOtp = async (e: React.FormEvent) => {
+  const openTgBotForCode = () => {
+    setError(null)
+    const bot = (tgConfig?.botUsername || 'SmartAgroUzBot').replace(/^@/, '')
+    window.open(`https://t.me/${bot}?start=auth`, '_blank', 'noopener,noreferrer')
+    setTgOtpFlow(true)
+    setSmsSent(true)
+    setInfo(`@${bot} botida «Telefon raqamimni yuborish» tugmasini bosing va berilgan 6 xonali kodni shu yerga kiriting!`)
+  }
+
+  const verifyPhoneCode = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/auth/sms', {
+      const endpoint = tgOtpFlow ? '/api/auth/telegram-otp' : '/api/auth/sms'
+      const payload = tgOtpFlow ? { phone, code: smsCode } : { action: 'verify', phone, code: smsCode }
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'verify', phone, code: smsCode }),
+        body: JSON.stringify(payload),
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || 'Kod xato')
@@ -190,7 +203,7 @@ export default function LoginPage() {
 
     setOtpSent(true)
     setCooldown(60)
-    setInfo(`${email.trim()} manziliga kirish kodi va havola yuborildi. Spam papkasini ham tekshiring.`)
+    setInfo(`${email.trim()} manziliga kirish havolasi/tugmasi va kod yuborildi. Xatdagi tugmani bosing (yoki 6 xonali kodni kiriting). Spam papkasini ham tekshiring.`)
   }
 
   const verifyEmailOtp = async (e: React.FormEvent) => {
@@ -535,11 +548,11 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* MODE 3: SMS OTP (ESKIZ.UZ) & TELEGRAM 1-TAP */}
+          {/* MODE 3: TELEGRAM BOT FREE OTP ($0!) & ESKIZ SMS */}
           {mode === 'sms' && (
             <div>
               <div style={{ marginBottom: 12 }}>
-                <label className="input-label">Telefon raqami (Eskiz SMS OTP)</label>
+                <label className="input-label">Telefon raqami (Telegram Bot orqali bepul)</label>
                 <input
                   type="tel"
                   className="input"
@@ -551,13 +564,20 @@ export default function LoginPage() {
               </div>
 
               {!smsSent ? (
-                <button type="button" className="btn btn-primary btn-block btn-lg" onClick={sendSmsOtp} disabled={loading}>
-                  {loading ? <div className="spinner" /> : '📱 SMS kod yuborish'}
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <button type="button" className="btn btn-primary btn-block btn-lg" onClick={openTgBotForCode} disabled={loading}>
+                    ✈️ @SmartAgroUzBot dan BEPUL kod olish →
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-block btn-sm" onClick={sendSmsOtp} disabled={loading}>
+                    📱 Oddiy SMS kod (Eskiz.uz)
+                  </button>
+                </div>
               ) : (
-                <form onSubmit={verifySmsOtp}>
+                <form onSubmit={verifyPhoneCode}>
                   <div style={{ marginBottom: 12 }}>
-                    <label className="input-label">SMS da kelgan 6 xonali kod</label>
+                    <label className="input-label">
+                      {tgOtpFlow ? 'Telegram botdan kelgan 6 xonali kod' : 'SMS da kelgan 6 xonali kod'}
+                    </label>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -566,20 +586,21 @@ export default function LoginPage() {
                       placeholder="• • • • • •"
                       value={smsCode}
                       onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, ''))}
+                      autoFocus
                       required
                     />
                   </div>
                   <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading || smsCode.length < 6}>
-                    {loading ? <div className="spinner" /> : 'SMS kod bilan kirish →'}
+                    {loading ? <div className="spinner" /> : 'Kodni tasdiqlab kirish →'}
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost btn-block btn-sm"
                     style={{ marginTop: 8 }}
-                    onClick={sendSmsOtp}
-                    disabled={loading || cooldown > 0}
+                    onClick={tgOtpFlow ? openTgBotForCode : sendSmsOtp}
+                    disabled={loading || (!tgOtpFlow && cooldown > 0)}
                   >
-                    {cooldown > 0 ? `Qayta yuborish (${cooldown}s)` : '🔄 SMS kodni qayta yuborish'}
+                    {tgOtpFlow ? '✈️ Botni qayta ochish (@SmartAgroUzBot)' : cooldown > 0 ? `Qayta yuborish (${cooldown}s)` : '🔄 SMS kodni qayta yuborish'}
                   </button>
                 </form>
               )}

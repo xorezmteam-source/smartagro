@@ -7,13 +7,14 @@ import { chatWithOwnAI, semanticSearchOllama } from '@/lib/local-ai'
 import { normalizeQueryToLatin, matchOutputScript } from '@/lib/uz-translit'
 import { runVisionDiagnosisPipeline } from '@/lib/vision-diagnose'
 import { checkRateLimit, constantTimeEqual, escapeHtml, getClientIP } from '@/lib/rate-limit'
+import { deriveTelegramOtp, normalizeUzPhoneDigits } from '@/lib/telegram-otp'
 
 // ============================================================
-// SMART AGRO AI — 100% SELF-OWNED TELEGRAM BOT (Ollama + RAG + Vision)
+// FERMERCHI — 100% SELF-OWNED TELEGRAM BOT (@SmartAgroUzBot)
 // ============================================================
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || ''
-const ADMIN_ID = process.env.TELEGRAM_ADMIN_ID
+const ADMIN_ID = process.env.TELEGRAM_ADMIN_ID || '7865808146'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fermerchi.uz'
 const SUPPORT = '@jawauz'
 
@@ -52,9 +53,10 @@ async function sendMainMenu(chatId: number, text: string) {
   await send(chatId, text, {
     reply_markup: {
       keyboard: [
-        [{ text: '🔬 Barg rasmi yuborish' }, { text: "💧 Sug'orish maslahat" }],
-        [{ text: '💰 Mahsulot sotish' }, { text: '🛒 Mahsulot sotib olish' }],
-        [{ text: '🌐 Saytga kirish' }, { text: '🆘 Yordam' }],
+        [{ text: '🔑 Kirish kodi olish' }, { text: '🔬 Barg rasmi yuborish' }],
+        [{ text: "💧 Sug'orish maslahat" }, { text: '💰 Mahsulot sotish' }],
+        [{ text: '🛒 Mahsulot sotib olish' }, { text: '🌐 Saytga kirish' }],
+        [{ text: '🆘 Yordam' }],
       ],
       resize_keyboard: true,
     },
@@ -246,6 +248,25 @@ export async function POST(req: NextRequest) {
     const safeText: string = escapeHtml(text)
     const session = sessions.get(chatId)
 
+    // 0. TELEFON RAQAM YUBORILGANDA (Bepul 6 xonali kirish / ro'yxatdan o'tish kodi)
+    if (msg.contact) {
+      if (msg.contact.user_id && msg.contact.user_id !== msg.from?.id) {
+        await send(chatId, "❌ Iltimos, faqat o'zingizning Telegram telefon raqamingizni yuboring.")
+        return NextResponse.json({ ok: true })
+      }
+      const phoneDigits = normalizeUzPhoneDigits(String(msg.contact.phone_number || ''))
+      if (!phoneDigits) {
+        await send(chatId, "❌ Telefon raqami formati noto'g'ri. Qaytadan urinib ko'ring.")
+        return NextResponse.json({ ok: true })
+      }
+      const otp = deriveTelegramOtp(phoneDigits)
+      await sendMainMenu(
+        chatId,
+        `✅ <b>Raqamingiz (+${phoneDigits}) tasdiqlandi!</b>\n\n🔑 <b>Fermerchi.uz kirish kodingiz:</b> <code>${otp}</code>\n\n⏳ Kod 10–20 daqiqa amal qiladi. Saytga qaytib shu 6 xonali sonni kiriting!`
+      )
+      return NextResponse.json({ ok: true })
+    }
+
     // 1. RASM YUBORILGANDA -> O'zimizning Ollama Vision + RAG pipeline
     if (Array.isArray(msg.photo) && msg.photo.length > 0) {
       await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
@@ -323,10 +344,39 @@ export async function POST(req: NextRequest) {
         await handleBuyListing(chatId, firstName, param)
         return NextResponse.json({ ok: true })
       }
+      if (param === 'auth' || param === 'verify') {
+        await send(
+          chatId,
+          `🔐 <b>Fermerchi.uz saytiga bepul kirish kodi</b>\n\nPastdagi <b>«📱 Telefon raqamimni yuborish»</b> tugmasini bosing — darhol sayt uchun 6 xonali kirish kodingizni beraman!`,
+          {
+            reply_markup: {
+              keyboard: [[{ text: '📱 Telefon raqamimni yuborish (Kod olish)', request_contact: true }]],
+              resize_keyboard: true,
+              one_time_keyboard: true,
+            },
+          }
+        )
+        return NextResponse.json({ ok: true })
+      }
       sessions.set(chatId, { mode: 'ai', chatLog: [] })
       await sendMainMenu(
         chatId,
-        `🌾 <b>Fermerchi AI</b> ga xush kelibsiz, <b>${firstName}</b>!\n\nO'zimizning mustaqil AI agronom (Ollama + RAG) xizmatingizda. Barg rasmini yuboring yoki lotin/kirillda savol bering!`
+        `🌾 <b>Fermerchi AI</b> ga xush kelibsiz, <b>${firstName}</b>!\n\nSaytga kirish kodi olish uchun <b>«🔑 Kirish kodi olish»</b> tugmasini bosing, yoki barg rasmi / savolingizni yuboring!`
+      )
+      return NextResponse.json({ ok: true })
+    }
+
+    if (text === '🔑 Kirish kodi olish' || text === '/code') {
+      await send(
+        chatId,
+        `📱 Saytga bepul kirish kodingizni olish uchun pastdagi tugma orqali telefon raqamingizni ulashing:`,
+        {
+          reply_markup: {
+            keyboard: [[{ text: '📱 Telefon raqamimni yuborish (Kod olish)', request_contact: true }]],
+            resize_keyboard: true,
+            one_time_keyboard: true,
+          },
+        }
       )
       return NextResponse.json({ ok: true })
     }

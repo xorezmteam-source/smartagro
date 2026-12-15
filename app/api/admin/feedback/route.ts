@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from '@/lib/supabase/admin'
 export const runtime = 'nodejs'
 
 async function verifyAgronomOrAdmin(supabase: ReturnType<typeof createClient>, userId: string, email?: string) {
-  const allowlist = (process.env.ADMIN_EMAILS || '')
+  const allowlist = (process.env.ADMIN_EMAILS || 'xorezmteam@gmail.com')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)

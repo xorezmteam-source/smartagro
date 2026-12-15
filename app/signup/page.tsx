@@ -13,7 +13,11 @@ export default function SignupPage() {
   const { t } = useLanguage()
   const supabase = createClient()
 
+  const [signupMethod, setSignupMethod] = useState<'email' | 'telegram'>('telegram')
   const [fullName, setFullName] = useState('')
+  const [phone, setPhone] = useState('+998 ')
+  const [tgSent, setTgSent] = useState(false)
+  const [tgCode, setTgCode] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPwd, setShowPwd] = useState(false)
@@ -70,6 +74,33 @@ export default function SignupPage() {
 
     router.push('/')
     router.refresh()
+  }
+
+  const openTgBotSignup = () => {
+    setError(null)
+    window.open('https://t.me/SmartAgroUzBot?start=auth', '_blank', 'noopener,noreferrer')
+    setTgSent(true)
+    setInfo("@SmartAgroUzBot botiga o'tib «Telefon raqamimni yuborish» tugmasini bosing va kelgan 6 xonali kodni shu yerga kiriting!")
+  }
+
+  const verifyTgSignup = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/auth/telegram-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, code: tgCode, fullName }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error || 'Kod xato')
+      router.push('/')
+      router.refresh()
+    } catch (err: any) {
+      setError(err.message)
+      setLoading(false)
+    }
   }
 
   const verifyOtp = async (e: React.FormEvent) => {
@@ -228,6 +259,92 @@ export default function SignupPage() {
             <>
               <div className="auth-sub">Yangi fermer hisobini yaratish</div>
 
+              <div className="auth-tabs" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 14 }}>
+                <button
+                  type="button"
+                  className={'auth-tab' + (signupMethod === 'telegram' ? ' active' : '')}
+                  onClick={() => { setSignupMethod('telegram'); setError(null); setInfo(null) }}
+                >
+                  ✈️ Telegram Bot (Bepul)
+                </button>
+                <button
+                  type="button"
+                  className={'auth-tab' + (signupMethod === 'email' ? ' active' : '')}
+                  onClick={() => { setSignupMethod('email'); setError(null); setInfo(null) }}
+                >
+                  📧 Email bilan
+                </button>
+              </div>
+
+              {info && (
+                <div className="alert alert-info" style={{ marginBottom: 12 }}>
+                  <div className="alert-icon">💡</div>
+                  <div style={{ flex: 1 }}><div className="alert-text">{info}</div></div>
+                </div>
+              )}
+
+              {signupMethod === 'telegram' ? (
+                <div>
+                  <div style={{ marginBottom: 13 }}>
+                    <label className="input-label">Ismingiz</label>
+                    <input
+                      type="text"
+                      className="input"
+                      placeholder="Javohir aka"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      disabled={loading}
+                    />
+                  </div>
+                  <div style={{ marginBottom: 13 }}>
+                    <label className="input-label">Telefon raqamingiz</label>
+                    <input
+                      type="tel"
+                      className="input"
+                      placeholder="+998 90 123 45 67"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      disabled={loading}
+                    />
+                  </div>
+
+                  {error && (
+                    <div className="alert alert-danger" style={{ marginBottom: 14 }}>
+                      <div className="alert-icon">⚠️</div>
+                      <div style={{ flex: 1 }}><div className="alert-text">{error}</div></div>
+                    </div>
+                  )}
+
+                  {!tgSent ? (
+                    <button type="button" className="btn btn-primary btn-block btn-lg" onClick={openTgBotSignup} disabled={loading}>
+                      ✈️ @SmartAgroUzBot ga o&apos;tib kod olish →
+                    </button>
+                  ) : (
+                    <form onSubmit={verifyTgSignup}>
+                      <div style={{ marginBottom: 12 }}>
+                        <label className="input-label">Telegram bot bergan 6 xonali kod</label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          className="input otp-input"
+                          placeholder="• • • • • •"
+                          value={tgCode}
+                          onChange={(e) => setTgCode(e.target.value.replace(/\D/g, ''))}
+                          autoFocus
+                          required
+                        />
+                      </div>
+                      <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading || tgCode.length < 6}>
+                        {loading ? <div className="spinner" /> : 'Ro‘yxatdan o‘tib kirish →'}
+                      </button>
+                      <button type="button" className="btn btn-ghost btn-block btn-sm" style={{ marginTop: 8 }} onClick={openTgBotSignup}>
+                        ✈️ Botni qayta ochish (@SmartAgroUzBot)
+                      </button>
+                    </form>
+                  )}
+                </div>
+              ) : (
               <form onSubmit={submit}>
                 <div style={{ marginBottom: 13 }}>
                   <label className="input-label">Ismingiz</label>
@@ -299,6 +416,7 @@ export default function SignupPage() {
                   {loading ? <div className="spinner" /> : t.auth.signupBtn}
                 </button>
               </form>
+              )}
 
               <div className="auth-divider">{t.auth.alreadyHave}</div>
 
