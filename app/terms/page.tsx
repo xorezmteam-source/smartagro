@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Foydalanish shartlari (Terms of Service) — Smart Agro AI / Fermerchi.uz',
+  title: 'Foydalanish shartlari (Terms of Service) — Fermerchi (fermerchi.uz)',
 }
 
 export default function TermsPage() {
@@ -14,12 +14,12 @@ export default function TermsPage() {
         Foydalanish Shartlari (Terms of Service)
       </h1>
       <p style={{ fontSize: 13, color: '#6b5a45', marginBottom: 24 }}>
-        Yangilangan sana: 15-dekabr 2026 · Smart Agro AI / Fermerchi.uz
+        Yangilangan sana: 15-dekabr 2026 · Fermerchi (fermerchi.uz)
       </p>
 
       <h2>1. Xizmat mohiyati va mas’uliyat chegarasi</h2>
       <p>
-        Smart Agro AI sun’iy intellekt yordamida dastlabki agronomik maslahat va o‘simlik kasalliklarini taxminiy aniqlash xizmatini ko‘rsatadi. Ishonch darajasi 70% dan past holatlarda tizim «Aniq emas» ogohlantirishini beradi. Kimyoviy pestitsidlarni katta maydonlarga qo‘llashdan oldin mahalliy sertifikatlangan agronom bilan maslahatlashish tavsiya etiladi.
+        Fermerchi sun’iy intellekt yordamida dastlabki agronomik maslahat va o‘simlik kasalliklarini taxminiy aniqlash xizmatini ko‘rsatadi. Ishonch darajasi 70% dan past holatlarda tizim «Aniq emas» ogohlantirishini beradi. Kimyoviy pestitsidlarni katta maydonlarga qo‘llashdan oldin mahalliy sertifikatlangan agronom bilan maslahatlashish tavsiya etiladi.
       </p>
 
       <h2>2. Obuna va To‘lovlar</h2>
@@ -29,7 +29,7 @@ export default function TermsPage() {
 
       <h2>3. Intellektual mulk</h2>
       <p>
-        Ilova kodi, o‘zbekcha bilimlar bazasi, modellar va dizayn Smart Agro AI jamoasiga tegishli. Foydalanuvchi tomonidan tasdiqlangan anonim barg tasvirlari model sifatini yaxshilash uchun ishlatilishi mumkin.
+        Ilova kodi, o‘zbekcha bilimlar bazasi, modellar va dizayn Fermerchi jamoasiga tegishli. Foydalanuvchi tomonidan tasdiqlangan anonim barg tasvirlari model sifatini yaxshilash uchun ishlatilishi mumkin.
       </p>
 
       <div style={{ marginTop: 28, paddingTop: 16, borderTop: '1px solid rgba(26,18,8,0.1)', fontSize: 13 }}>

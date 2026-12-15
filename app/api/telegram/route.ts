@@ -63,7 +63,7 @@ async function sendMainMenu(chatId: number, text: string) {
     chat_id: chatId,
     text: "👇 Yoki veb-ilovani oching (ovozli + karta):",
     reply_markup: {
-      inline_keyboard: [[{ text: '🌾 Smart Agro AI', web_app: { url: SITE_URL } }]],
+      inline_keyboard: [[{ text: '🌾 Fermerchi.uz', web_app: { url: SITE_URL } }]],
     },
   })
 }

@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
 
       const smsForm = new FormData()
       smsForm.append('mobile_phone', phone)
-      smsForm.append('message', `Smart Agro AI tasdiqlash kodingiz: ${otp}`)
+      smsForm.append('message', `Fermerchi.uz tasdiqlash kodingiz: ${otp}`)
       smsForm.append('from', process.env.ESKIZ_FROM || '4546')
 
       const sendRes = await fetch('https://notify.eskiz.uz/api/message/sms/send', {

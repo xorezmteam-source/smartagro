@@ -914,7 +914,7 @@ export function YieldModal({ onClose, onAskAi }: { onClose: () => void; onAskAi?
             )
           }}
         >
-          🤖 Smart Agro AI dan batafsil reja olish
+          🤖 Fermerchi AI dan batafsil reja olish
         </button>
       )}
     </Modal>

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Maxfiylik siyosati (Privacy Policy) — Smart Agro AI / Fermerchi.uz',
+  title: 'Maxfiylik siyosati (Privacy Policy) — Fermerchi (fermerchi.uz)',
 }
 
 export default function PrivacyPolicyPage() {
@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
         Maxfiylik Siyosati (Privacy Policy)
       </h1>
       <p style={{ fontSize: 13, color: '#6b5a45', marginBottom: 24 }}>
-        Kuchga kirish sanasi: 15-dekabr 2026 · Operator: Smart Agro AI / Fermerchi.uz (O‘zbekiston Respublikasi)
+        Kuchga kirish sanasi: 15-dekabr 2026 · Operator: Fermerchi (fermerchi.uz, O‘zbekiston Respublikasi)
       </p>
 
       <h2>1. Qanday ma’lumotlar yig‘iladi?</h2>
@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
 
       <h2>2. Ma’lumotlardan foydalanish maqsadi</h2>
       <p>
-        Yig‘ilgan barg rasmlari va agronomik savollar faqat kasalliklarni aniqlash, sug‘orish/NPK tavsiyasini berish, epidemiya radarini shakllantirish (anonim tarzda) hamda Smart Agro AI modelini qayta o‘qitib sifatini oshirish uchun ishlatiladi.
+        Yig‘ilgan barg rasmlari va agronomik savollar faqat kasalliklarni aniqlash, sug‘orish/NPK tavsiyasini berish, epidemiya radarini shakllantirish (anonim tarzda) hamda Fermerchi AI modelini qayta o‘qitib sifatini oshirish uchun ishlatiladi.
       </p>
 
       <h2>3. Ma’lumotlarni saqlash va uchinchi shaxslar</h2>

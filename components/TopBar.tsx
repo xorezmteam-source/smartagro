@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useState } from 'react'
 import { useLanguage, LanguageSwitcher } from '@/lib/i18n'
+import FermerchiLogo from '@/components/FermerchiLogo'
 
 export default function TopBar({ userName }: { userName?: string }) {
   const router = useRouter()
@@ -33,19 +34,7 @@ export default function TopBar({ userName }: { userName?: string }) {
       <header className="topbar">
         <div className="tb-brand" onClick={() => router.push('/')}>
           <div className="tb-mark">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 3C7.2 3 4 6.7 4 11.2c0 4.4 3.5 7.8 8 9.8 4.5-2 8-5.4 8-9.8C20 6.7 16.8 3 12 3z"
-                fill="url(#leafGradTop)"
-              />
-              <path d="M12 19V9M12 13l-3.5-3M12 15l3.5-3" stroke="#ecfdf5" strokeWidth="1.7" strokeLinecap="round" />
-              <defs>
-                <linearGradient id="leafGradTop" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#6ee7b7" />
-                  <stop offset="1" stopColor="#059669" />
-                </linearGradient>
-              </defs>
-            </svg>
+            <FermerchiLogo size={24} />
           </div>
           <div>
             <div className="tb-name">Fermer<span>chi</span></div>

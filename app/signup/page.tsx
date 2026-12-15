@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { translateAuthError } from '@/lib/auth-errors'
 import { useLanguage, LanguageSwitcher } from '@/lib/i18n'
+import FermerchiLogo from '@/components/FermerchiLogo'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -152,16 +153,7 @@ export default function SignupPage() {
           </div>
           <div className="auth-logo">
             <div className="auth-logo-mark">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M12 3C7.2 3 4 6.7 4 11.2c0 4.4 3.5 7.8 8 9.8 4.5-2 8-5.4 8-9.8C20 6.7 16.8 3 12 3z" fill="url(#lgSign)" />
-                <path d="M12 19V9M12 13l-3.5-3M12 15l3.5-3" stroke="#ecfdf5" strokeWidth="1.7" strokeLinecap="round" />
-                <defs>
-                  <linearGradient id="lgSign" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#34d399" />
-                    <stop offset="1" stopColor="#059669" />
-                  </linearGradient>
-                </defs>
-              </svg>
+              <FermerchiLogo size={28} />
             </div>
             <div className="auth-logo-text">
               Fermer<span>chi</span> AI

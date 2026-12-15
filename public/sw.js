@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartagro-v2'
+const CACHE_NAME = 'fermerchi-v3'
 const STATIC_URLS = ['/', '/diagnose', '/agronom', '/community', '/market', '/manifest.json']
 
 self.addEventListener('install', (event) => {
