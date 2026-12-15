@@ -226,8 +226,35 @@ export function XorazmModal({ onClose }: { onClose: () => void }) {
       </div>
 
       <div style={{ marginBottom: 10 }}>
-        <label className="input-label">Tuproq sho'rlanishi EC (dS/m): {ec.toFixed(1)}</label>
+        <label className="input-label">Tuproq sho&apos;rlanishi EC (dS/m): {ec.toFixed(1)}</label>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginBottom: 8 }}>
+          {[
+            { val: 1.5, label: '🟢 Oq dog‘ yo‘q (1.5)' },
+            { val: 3.5, label: '🟡 Yengil oqish (3.5)' },
+            { val: 6.5, label: '🔴 Qalin tuz (6.5)' },
+          ].map((p) => (
+            <button
+              key={p.val}
+              type="button"
+              onClick={() => setEc(p.val)}
+              style={{
+                padding: '6px 4px',
+                borderRadius: 8,
+                fontSize: 11,
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: Math.abs(ec - p.val) < 0.7 ? '1.5px solid var(--leaf)' : '1px solid #cbd5e1',
+                background: Math.abs(ec - p.val) < 0.7 ? 'var(--mist)' : '#fff',
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
         <input type="range" min="0.5" max="12" step="0.1" value={ec} onChange={(e) => setEc(parseFloat(e.target.value))} style={{ width: '100%' }} />
+        <div style={{ fontSize: 11.5, color: '#5a4a35', marginTop: 4 }}>
+          💡 Asbobsiz bilish: 1 stakan tuproq + 5 stakan suv aralashtirib o‘lchang (Asl sho‘r ≈ EC₅ × 5) yoki tuproq rasmini /diagnose ga yuklang.
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>

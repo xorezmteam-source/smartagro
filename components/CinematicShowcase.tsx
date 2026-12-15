@@ -6,54 +6,114 @@ import GyroCard3D from '@/components/GyroCard3D'
 import FieldParticles3D from '@/components/FieldParticles3D'
 import VoiceDemoBar from '@/components/VoiceDemoBar'
 import { calculateYieldBoostPlan } from '@/lib/agro-features'
-import { useLanguage, LanguageSwitcher } from '@/lib/i18n'
+import { useLanguage, LanguageSwitcher, Lang } from '@/lib/i18n'
 import FermerchiLogo from '@/components/FermerchiLogo'
 
 const HERO_VIDEOS = [
   {
     id: 'valley',
-    label: '01 · Vodiy Dron',
+    label: { uz: '01 · Vodiy Dron', ru: '01 · Дрон в долине', en: '01 · Valley Drone' },
     video: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Beaverhead-River-Drone-Shot.webm',
-    poster: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&q=85',
-    caption: 'Sun’iy yo‘ldosh va dron monitoringi · Sentinel-2 NDVI',
+    poster: '/crops/drone.jpg',
+    caption: {
+      uz: 'Sun’iy yo‘ldosh va dron kuzatuvi (kosmik tahlil)',
+      ru: 'Спутниковый и дрон-мониторинг (Sentinel-2 NDVI)',
+      en: 'Satellite & drone field monitoring (Sentinel-2 NDVI)',
+    },
+    info: {
+      uz: 'Kosmosdan turib dalangizdagi o‘simliklarning yashilligi va sog‘lomligini bepul aniqlaydigan tizim (ilmiy nomi: Sentinel-2 NDVI). Qayerda suv yoki o‘g‘it yetishmayotganini xaritada ko‘rsatadi.',
+      ru: 'Sentinel-2 NDVI — бесплатный спутниковый индекс зелёности растений, показывающий участки стресса или нехватки влаги прямо на карте.',
+      en: 'Sentinel-2 NDVI measures live crop greenness and plant stress directly from space for free.',
+    },
   },
   {
     id: 'rice',
-    label: '02 · Sholi Dalasi',
+    label: { uz: '02 · Sholi Dalasi', ru: '02 · Рисовое поле', en: '02 · Rice Paddy' },
     video: 'https://upload.wikimedia.org/wikipedia/commons/5/56/20200724-NRCS-LSC-0029-Rice_Harvesting.webm',
-    poster: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=1400&q=85',
-    caption: 'Xorazm sholichiligi va sho‘rlanish nazorati (EC)',
+    poster: '/crops/sholi.jpg',
+    caption: {
+      uz: 'Xorazm sholichiligi va sho‘rlanish nazorati',
+      ru: 'Рисоводство Хорезма и контроль засоления',
+      en: 'Khorezm rice cultivation & salinity control',
+    },
+    info: {
+      uz: 'Sho‘rlangan yerlarda sholi suv qatlamini 5–8 sm ushlash va kuzgi sho‘r yuvish suv normasini avtomatik hisoblash moduli.',
+      ru: 'Модуль расчёта промывки засолённых почв и контроля уровня воды (5–8 см) для риса.',
+      en: 'Automated winter soil leaching and water-depth control for saline rice paddies.',
+    },
   },
   {
     id: 'wheat',
-    label: '03 · Bug‘doy Mavsumi',
+    label: { uz: '03 · Bug‘doy Mavsumi', ru: '03 · Сезон пшеницы', en: '03 · Wheat Season' },
     video: 'https://upload.wikimedia.org/wikipedia/commons/a/af/ASMR_field_of_wheat_-_nature.webm',
-    poster: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1400&q=85',
-    caption: 'NPK va FAO-56 jadvali bilan +35% hosildorlik',
+    poster: '/crops/bugdoy.jpg',
+    caption: {
+      uz: 'O‘g‘it va sug‘orish jadvali bilan +35% ko‘proq hosil',
+      ru: 'График удобрений NPK и орошения: до +35% урожая',
+      en: 'NPK & FAO-56 irrigation schedule for up to +35% yield',
+    },
+    info: {
+      uz: 'Gektariga qancha karbamid, ammofos, kaliy va kunlik necha kub metr suv berish kerakligini ob-havoga qarab hisoblab beradi.',
+      ru: 'Точный расчёт норм карбамида, аммофоса, калия и кубометров полива по погоде (FAO-56).',
+      en: 'Weather-driven fertilizer and daily m³ irrigation calculations using FAO-56 evapotranspiration.',
+    },
   },
 ]
 
-const REGIONS_SHOWCASE = [
+const REGIONS_SHOWCASE: {
+  id: string
+  tag: Record<Lang, string>
+  title: Record<Lang, string>
+  desc: Record<Lang, string>
+  img: string
+  stat: Record<Lang, string>
+  tip?: Record<Lang, string>
+}[] = [
   {
-    tag: 'XORAZM · SHOLI & QOVUN',
-    title: 'Sho‘rlangan tuproq melioratsiyasi',
-    desc: 'EC ko‘rsatkichiga qarab kuzgi sho‘r yuvish normasi va sholi kasalliklaridan himoya.',
-    img: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900&q=80',
-    stat: '+32% Hosil',
+    id: 'salinity',
+    tag: { uz: 'XORAZM · SHOLI VA QOVUN', ru: 'ХОРЕЗМ · РИС И ДЫНЯ', en: 'KHOREZM · RICE & MELON' },
+    title: { uz: 'Sho‘rlangan tuproqni yuvish', ru: 'Промывка засолённых почв', en: 'Saline Soil Reclamation' },
+    desc: {
+      uz: 'Tuproq sho‘rligi darajasiga qarab kuzgi sho‘r yuvish normasi va sholi kasalliklaridan himoya.',
+      ru: 'Расчёт осенней промывки по уровню засоления и защита риса от болезней.',
+      en: 'Autumn salt-leaching volumes and rice blast protection tailored to soil salinity.',
+    },
+    img: '/crops/sholi.jpg',
+    stat: { uz: '+32% Hosil', ru: '+32% Урожай', en: '+32% Yield' },
+    tip: {
+      uz: 'Tuproqdagi tuz darajasi (dS/m) yuqori bo‘lsa, ekishdan oldin dalani sho‘r yuvish kerak bo‘ladi. Pastdagi kalkulyatorda uni ko‘z bilan ham tanlash mumkin!',
+      ru: 'При высоком уровне солей (EC > 4 дСм/м) обязательна промывка поля перед посевом.',
+      en: 'High soil EC requires pre-planting leaching to protect seedling germination.',
+    },
   },
   {
-    tag: 'TOSHKENT · ISSIQXONA',
-    title: 'Pomidor Vision AI skaneri',
-    desc: '800px WebP siqish bilan 1 soniyada fitoftora va zararkunandalarni aniqlash.',
-    img: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=900&q=80',
-    stat: '96% Aniqlik',
+    id: 'tomato',
+    tag: { uz: 'TOSHKENT · ISSIQXONA', ru: 'ТАШКЕНТ · ТЕПЛИЦА', en: 'TASHKENT · GREENHOUSE' },
+    title: { uz: 'Pomidor Tasvir Skaneri', ru: 'Сканнер болезней томата', en: 'Tomato Vision Scanner' },
+    desc: {
+      uz: '1 soniyada fitoftora va zararkunandalarni aniqlash.',
+      ru: 'Распознавание фитофтороза и вредителей за 1 секунду.',
+      en: 'Detect late blight and greenhouse pests in 1 second from a photo.',
+    },
+    img: '/crops/pomidor.jpg',
+    stat: { uz: '96% Aniqlik', ru: '96% Точность', en: '96% Accuracy' },
   },
   {
-    tag: 'VODIY · BOG‘DORCHILIK',
-    title: 'Dron Uber & Spray Window',
-    desc: 'Shamol va haroratga qarab dori sepishning ideal soatlari hamda DJI Agras buyurtmasi.',
-    img: 'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=900&q=80',
-    stat: '-40% Suv',
+    id: 'drone',
+    tag: { uz: 'VODIY · BOG‘DORCHILIK', ru: 'ДОЛИНА · САДОВОДСТВО', en: 'VALLEY · ORCHARDS' },
+    title: { uz: 'Dron Xizmati va Purkash Vaqti', ru: 'Услуги дрона и время обработки', en: 'Drone Service & Spray Window' },
+    desc: {
+      uz: 'Shamol va haroratga qarab dori sepishning eng qulay soatlari hamda maxsus agro-dron buyurtmasi.',
+      ru: 'Лучшие часы опрыскивания по ветру и температуре, а также заказ агродрона.',
+      en: 'Optimal spraying hours by wind/temp plus on-demand agricultural drone booking.',
+    },
+    img: '/crops/drone.jpg',
+    stat: { uz: '-40% Suv', ru: '-40% Воды', en: '-40% Water' },
+    tip: {
+      uz: 'Maxsus purkagich agro-dron (masalan, DJI Agras) — katta dalaga odam va traktorsiz havodan tez, tekis va 40% kam dori bilan ishlov beradigan aqlli uchuvchi qurilma.',
+      ru: 'Агродрон (например, DJI Agras) — беспилотник для точного распыления, экономящий до 40% воды и препаратов.',
+      en: 'Agri-drones (like DJI Agras) spray fields evenly from the air while cutting water and chemical waste.',
+    },
   },
 ]
 
@@ -62,7 +122,7 @@ const HERO_VISION_SAMPLES = [
     id: 'pomidor',
     icon: '🍅',
     label: { uz: 'Pomidor', ru: 'Томат', en: 'Tomato' },
-    img: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=800&q=80',
+    img: '/crops/pomidor.jpg',
     disease: { uz: "Pomidor kech dog'lanishi", ru: 'Фитофтороз томата', en: 'Tomato Late Blight' },
     rx: {
       uz: 'Ridomil Gold MZ 68 WG: 2.5 g/L suv, 7–10 kun oraliq.',
@@ -80,7 +140,7 @@ const HERO_VISION_SAMPLES = [
     id: 'paxta',
     icon: '☁️',
     label: { uz: 'Paxta', ru: 'Хлопок', en: 'Cotton' },
-    img: 'https://images.unsplash.com/photo-1595062584313-47018e0ee5cb?w=800&q=80',
+    img: '/crops/paxta.jpg',
     disease: { uz: "Paxta ko'sak qurti va shira", ru: 'Хлопковая совка и тля', en: 'Cotton Bollworm & Aphids' },
     rx: {
       uz: 'Vertimek 1.8% (10 ml/10L) + trixogramma biohimoyasi.',
@@ -98,7 +158,7 @@ const HERO_VISION_SAMPLES = [
     id: 'sholi',
     icon: '🍚',
     label: { uz: 'Sholi', ru: 'Рис', en: 'Rice' },
-    img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=800&q=80',
+    img: '/crops/sholi.jpg',
     disease: { uz: 'Sholi pirikulariozi (Xorazm)', ru: 'Пирикуляриоз риса (Хорезм)', en: 'Rice Blast Disease' },
     rx: {
       uz: 'Amistar Extra 0.7 L/ga + suv qatlamini 5–8 sm saqlash.',
@@ -116,7 +176,7 @@ const HERO_VISION_SAMPLES = [
     id: 'bugdoy',
     icon: '🌾',
     label: { uz: "Bug'doy", ru: 'Пшеница', en: 'Wheat' },
-    img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=800&q=80',
+    img: '/crops/bugdoy.jpg',
     disease: { uz: "Bug'doy sariq zang kasalligi", ru: 'Жёлтая ржавчина пшеницы', en: 'Wheat Yellow Stripe Rust' },
     rx: {
       uz: 'Tilt 250 EC (0.5 L/ga) + karbamid bilan barg oziqlantirish.',
@@ -134,7 +194,7 @@ const HERO_VISION_SAMPLES = [
     id: 'qovun',
     icon: '🍈',
     label: { uz: 'Qovun', ru: 'Дыня', en: 'Melon' },
-    img: 'https://images.unsplash.com/photo-1571575173700-afb9492e6a50?w=800&q=80',
+    img: '/crops/qovun.jpg',
     disease: { uz: 'Poliz un-shudring kasalligi', ru: 'Мучнистая роса бахчевых', en: 'Melon Powdery Mildew' },
     rx: {
       uz: 'Tiovit Jet (30 g/10L suv) — faqat tonggi salqinda purkang.',
@@ -150,6 +210,38 @@ const HERO_VISION_SAMPLES = [
   },
 ]
 
+function InfoTipButton({ onClick, active }: { onClick: () => void; active: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      title="Batafsil ma'lumot"
+      style={{
+        width: 19,
+        height: 19,
+        borderRadius: '50%',
+        border: '1px solid rgba(110,231,183,0.55)',
+        background: active ? '#10b981' : 'rgba(16,185,129,0.2)',
+        color: '#fff',
+        fontSize: 11,
+        fontWeight: 800,
+        lineHeight: '17px',
+        textAlign: 'center',
+        cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      !
+    </button>
+  )
+}
+
 export default function CinematicShowcase() {
   const { lang, t } = useLanguage()
   const [sceneIdx, setSceneIdx] = useState(0)
@@ -159,6 +251,8 @@ export default function CinematicShowcase() {
   const [simArea, setSimArea] = useState(3)
   const [simEc, setSimEc] = useState(3.5)
   const [liveTemp, setLiveTemp] = useState<number | null>(null)
+  const [openTip, setOpenTip] = useState<string | null>(null)
+  const [showSaltHelp, setShowSaltHelp] = useState(false)
 
   const currentScene = HERO_VIDEOS[sceneIdx]
   const activeSample = HERO_VISION_SAMPLES[visionCropIdx]
@@ -169,6 +263,7 @@ export default function CinematicShowcase() {
     }, 4500)
     return () => clearInterval(id)
   }, [])
+
   const yieldPlan = calculateYieldBoostPlan({
     crop: simCrop,
     areaHa: simArea,
@@ -192,19 +287,19 @@ export default function CinematicShowcase() {
     try {
       const devOrient = (window as any).DeviceOrientationEvent
       if (devOrient && typeof devOrient.requestPermission === 'function') {
-        const perm = await devOrient.requestPermission()
-        setGyroEnabled(perm === 'granted')
+        const res = await devOrient.requestPermission()
+        setGyroEnabled(res === 'granted')
       } else {
-        setGyroEnabled((g) => !g)
+        setGyroEnabled((prev) => !prev)
       }
     } catch {
-      setGyroEnabled(true)
+      setGyroEnabled((prev) => !prev)
     }
   }
 
   return (
     <div className="bali-root">
-      {/* Floating Visit-Bali Style Glass Header */}
+      {/* Floating Glass Header */}
       <header className="bali-nav">
         <div className="tb-brand">
           <div className="tb-mark">
@@ -220,7 +315,9 @@ export default function CinematicShowcase() {
           <a href="#vision-3d">{t.showcase.navVision}</a>
           <a href="#yield-sim">{t.showcase.navYield}</a>
           <a href="#regions">{t.showcase.navRegions}</a>
-          <Link href="/pitch" style={{ color: '#86efac', fontWeight: 700 }}>2026 Pitch</Link>
+          <Link href="/pitch" style={{ color: '#86efac', fontWeight: 700 }}>
+            {lang === 'ru' ? 'План 2026' : lang === 'en' ? 'Roadmap 2026' : 'Loyiha 2026'}
+          </Link>
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -237,7 +334,7 @@ export default function CinematicShowcase() {
         </div>
       </header>
 
-      {/* FULL-BLEED CINEMATIC VIDEO HERO (Visit Bali Inspired) */}
+      {/* FULL-BLEED CINEMATIC VIDEO HERO */}
       <section className="bali-hero">
         <video
           key={currentScene.video}
@@ -273,7 +370,7 @@ export default function CinematicShowcase() {
                 🚀 {t.showcase.startFree}
               </Link>
               <Link href="/pitch" className="btn btn-lg" style={{ background: 'rgba(134,239,172,0.16)', backdropFilter: 'blur(12px)', color: '#86efac', border: '1px solid rgba(134,239,172,0.35)', textDecoration: 'none' }}>
-                📊 2026 Pitch &amp; Strategiya
+                📊 {lang === 'ru' ? 'Стратегия 2026' : lang === 'en' ? '2026 Strategy' : 'Loyiha va Reja 2026'}
               </Link>
               <Link href="/login" className="btn btn-lg" style={{ background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(12px)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', textDecoration: 'none' }}>
                 🔑 {t.showcase.signIn}
@@ -289,13 +386,22 @@ export default function CinematicShowcase() {
                   className={'bali-scene-pill' + (sceneIdx === i ? ' active' : '')}
                   onClick={() => setSceneIdx(i)}
                 >
-                  {v.label}
+                  {v.label[lang]}
                 </button>
               ))}
             </div>
-            <div style={{ fontSize: 11.5, color: 'rgba(248,250,252,0.68)', marginTop: 8, fontFamily: 'var(--mono)' }}>
-              🎬 {currentScene.caption}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'rgba(248,250,252,0.82)', marginTop: 8 }}>
+              <span>🎬 {currentScene.caption[lang]}</span>
+              <InfoTipButton
+                active={openTip === `video-${currentScene.id}`}
+                onClick={() => setOpenTip(openTip === `video-${currentScene.id}` ? null : `video-${currentScene.id}`)}
+              />
             </div>
+            {openTip === `video-${currentScene.id}` && (
+              <div style={{ marginTop: 8, background: 'rgba(5,46,22,0.9)', border: '1px solid rgba(110,231,183,0.45)', borderRadius: 12, padding: '10px 12px', fontSize: 12.5, color: '#ecfdf5', lineHeight: 1.5, maxWidth: 460 }}>
+                💡 {currentScene.info[lang]}
+              </div>
+            )}
           </div>
 
           {/* Right: 6DoF Gyroscope 3D Holographic Card */}
@@ -304,7 +410,7 @@ export default function CinematicShowcase() {
               <div className="bali-holo-inner">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                   <span className="live-pill">👁️ {t.showcase.scanHeader}</span>
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#6ee7b7' }}>WebP · 68 KB</span>
+                  <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#6ee7b7' }}>🤖 Fermerchi AI</span>
                 </div>
 
                 {/* Multi-crop quick switcher */}
@@ -330,10 +436,10 @@ export default function CinematicShowcase() {
                   ))}
                 </div>
 
-                <div className="scanning-stage" style={{ height: 160, marginBottom: 12, border: '1px solid rgba(110,231,183,0.3)' }}>
+                <div className="scanning-stage" style={{ height: 170, marginBottom: 12, border: '1px solid rgba(110,231,183,0.3)' }}>
                   <img
                     src={activeSample.img}
-                    alt={`Fermerchi Vision AI — ${activeSample.label[lang]}`}
+                    alt={`Fermerchi Tasvir AI — ${activeSample.label[lang]}`}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                   <div className="scan-beam" />
@@ -370,7 +476,7 @@ export default function CinematicShowcase() {
         <VoiceDemoBar />
       </section>
 
-      {/* INTERACTIVE YIELD +35% SIMULATOR (Bento Story Block) */}
+      {/* INTERACTIVE YIELD +35% SIMULATOR (Oddiy foydalanuvchilar uchun sho'r yordamchisi bilan!) */}
       <section id="yield-sim" className="bali-container" style={{ paddingTop: 56 }}>
         <div className="bali-section-head">
           <div className="s-eyebrow">{t.showcase.yieldEyebrow}</div>
@@ -400,8 +506,65 @@ export default function CinematicShowcase() {
                 </div>
               </div>
 
-              <label className="input-label">{t.showcase.salinityLabel}: {simEc.toFixed(1)} dS/m</label>
-              <input type="range" min="0.5" max="10" step="0.1" value={simEc} onChange={(e) => setSimEc(parseFloat(e.target.value))} style={{ width: '100%', marginBottom: 16 }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <label className="input-label" style={{ margin: 0 }}>
+                  🧂 {t.showcase.salinityLabel}: <b>{simEc.toFixed(1)} dS/m</b>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowSaltHelp(!showSaltHelp)}
+                  style={{
+                    border: '1px solid rgba(5,150,105,0.35)',
+                    background: showSaltHelp ? '#059669' : '#ecfdf5',
+                    color: showSaltHelp ? '#fff' : '#065f46',
+                    borderRadius: 999,
+                    padding: '3px 9px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  ! {lang === 'ru' ? 'Как определить?' : lang === 'en' ? 'How to check?' : 'Sho‘rni qanday bilaman?'}
+                </button>
+              </div>
+
+              {showSaltHelp && (
+                <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 12, padding: 12, fontSize: 12, color: '#064e3b', lineHeight: 1.55, marginBottom: 10 }}>
+                  <b>🧂 Oddiy odam sho‘rlikni bilishning 3 ta oson yo‘li:</b><br />
+                  1. <b>Ko‘z bilan (bepul):</b> Sug‘orishdan keyin yer betida oq tuz dog‘i yo‘q bo‘lsa → <b>1.5</b>, yengil oqish hoshiya ko‘rinsa → <b>3.5</b>, qalin oq qatlam bo‘lsa → <b>6.0</b> tugmasini bosing.<br />
+                  2. <b>Formula (1:5 uy usuli):</b> 1 stakan quruq tuproq + 5 stakan toza suv aralashtirib 30 daqiqa tindiring. Agar oddiy suv o‘lchagich (EC/TDS metr) bilan o‘lchasangiz: <b>Asl sho‘rlik ≈ Chiqqan son × 5</b>.<br />
+                  3. <b>Rasmga olib:</b> Dala tuprog‘i yoki bargni suratga olib <Link href="/diagnose" style={{ color: '#059669', fontWeight: 700 }}>Tasvir AI</Link> ga yuklang — AI oq tuz qatlamini o‘zi tahlil qilib maslahat beradi!
+                </div>
+              )}
+
+              {/* 1-bosishda ko'z bilan tanlash tugmalari */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginBottom: 8 }}>
+                {[
+                  { ec: 1.5, uz: '🟢 Oq dog‘ yo‘q', ru: '🟢 Без соли', en: '🟢 Low (1.5)' },
+                  { ec: 3.5, uz: '🟡 Yengil oqish', ru: '🟡 Средняя', en: '🟡 Medium (3.5)' },
+                  { ec: 6.0, uz: '🔴 Qalin oq tuz', ru: '🔴 Сильная', en: '🔴 High (6.0)' },
+                ].map((preset) => (
+                  <button
+                    key={preset.ec}
+                    type="button"
+                    onClick={() => setSimEc(preset.ec)}
+                    style={{
+                      padding: '6px 4px',
+                      borderRadius: 9,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      border: Math.abs(simEc - preset.ec) < 0.6 ? '1.5px solid #059669' : '1px solid #cbd5e1',
+                      background: Math.abs(simEc - preset.ec) < 0.6 ? '#d1fae5' : '#fff',
+                      color: '#1e293b',
+                    }}
+                  >
+                    {preset[lang]}
+                  </button>
+                ))}
+              </div>
+
+              <input type="range" min="0.5" max="10" step="0.1" value={simEc} onChange={(e) => setSimEc(parseFloat(e.target.value))} style={{ width: '100%', marginBottom: 14 }} />
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 {yieldPlan.steps.slice(0, 2).map((st) => (
@@ -442,7 +605,7 @@ export default function CinematicShowcase() {
         </div>
       </section>
 
-      {/* VISIT BALI STYLE IMMERSIVE 3D GALLERY CARDS */}
+      {/* IMMERSIVE 3D GALLERY CARDS (Toza lokal rasmlar + o'zbekcha + ! info) */}
       <section id="regions" className="bali-container" style={{ paddingTop: 64, paddingBottom: 72 }}>
         <div className="bali-section-head">
           <div className="s-eyebrow">{t.showcase.regionsEyebrow}</div>
@@ -451,22 +614,30 @@ export default function CinematicShowcase() {
 
         <div className="bali-gallery-grid">
           {REGIONS_SHOWCASE.map((item) => (
-            <GyroCard3D key={item.title} intensity={14} className="bali-photo-card">
+            <GyroCard3D key={item.id} intensity={14} className="bali-photo-card">
               <div className="bali-photo-inner">
-                <img src={item.img} alt={item.title} className="bali-photo-img" />
+                <img src={item.img} alt={item.title[lang]} className="bali-photo-img" />
                 <div className="bali-photo-grad" />
                 <div className="bali-photo-content">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span className="live-pill">{item.tag}</span>
-                    <span style={{ background: '#fff', color: '#064e3b', padding: '3px 9px', borderRadius: 8, fontSize: 11, fontWeight: 700 }}>
-                      {item.stat}
-                    </span>
+                    <span className="live-pill">{item.tag[lang]}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ background: '#fff', color: '#064e3b', padding: '3px 9px', borderRadius: 8, fontSize: 11, fontWeight: 700 }}>
+                        {item.stat[lang]}
+                      </span>
+                      {item.tip && (
+                        <InfoTipButton
+                          active={openTip === `reg-${item.id}`}
+                          onClick={() => setOpenTip(openTip === `reg-${item.id}` ? null : `reg-${item.id}`)}
+                        />
+                      )}
+                    </div>
                   </div>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 700, color: '#fff', marginBottom: 4 }}>
-                    {item.title}
+                    {item.title[lang]}
                   </div>
-                  <div style={{ fontSize: 13, color: 'rgba(248,250,252,0.8)', lineHeight: 1.5 }}>
-                    {item.desc}
+                  <div style={{ fontSize: 13, color: 'rgba(248,250,252,0.88)', lineHeight: 1.5 }}>
+                    {openTip === `reg-${item.id}` && item.tip ? `💡 ${item.tip[lang]}` : item.desc[lang]}
                   </div>
                 </div>
               </div>

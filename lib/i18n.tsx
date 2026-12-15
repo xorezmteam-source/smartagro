@@ -150,7 +150,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       selectParams: 'Dala parametrlarini tanlang',
       cropLabel: 'Ekin turi',
       areaLabel: 'Maydon (gektar)',
-      salinityLabel: "Tuproq sho'rlanishi EC",
+      salinityLabel: "Tuproq sho'rlanishi",
       aiForecast: 'AI PROGNOZ NATIJASI',
       extraIncome: "QO'SHIMCHA DAROMAD",
       openFullPlan: "To'liq rejani ochish →",
@@ -160,7 +160,7 @@ export const TRANSLATIONS: Record<Lang, Dict> = {
       regionsTitle2: 'agronomiya',
       footerBadge: "O'ZIMIZNING AI + SUN'IY YO'LDOSH + PAYME / CLICK",
       footerTitle: 'Bugun hosildorligingizni oshirishni boshlang',
-      footerSub: 'Email, SMS yoki Telegram orqali 1 daqiqada hisob oching.',
+      footerSub: 'Telegram, Email yoki telefon orqali 1 daqiqada hisob oching.',
       footerBtn: "Bepul Ro'yxatdan O'tish",
     },
     voice: {
