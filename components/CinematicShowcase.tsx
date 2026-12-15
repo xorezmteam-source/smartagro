@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import GyroCard3D from '@/components/GyroCard3D'
 import FieldParticles3D from '@/components/FieldParticles3D'
@@ -13,7 +13,7 @@ const HERO_VIDEOS = [
   {
     id: 'valley',
     label: { uz: '01 · Vodiy Dron', ru: '01 · Дрон в долине', en: '01 · Valley Drone' },
-    video: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Beaverhead-River-Drone-Shot.webm',
+    video: '/videos/valley.mp4',
     poster: '/crops/drone.jpg',
     caption: {
       uz: 'Sun’iy yo‘ldosh va dron kuzatuvi (kosmik tahlil)',
@@ -29,7 +29,7 @@ const HERO_VIDEOS = [
   {
     id: 'rice',
     label: { uz: '02 · Sholi Dalasi', ru: '02 · Рисовое поле', en: '02 · Rice Paddy' },
-    video: 'https://upload.wikimedia.org/wikipedia/commons/5/56/20200724-NRCS-LSC-0029-Rice_Harvesting.webm',
+    video: '/videos/rice.mp4',
     poster: '/crops/sholi.jpg',
     caption: {
       uz: 'Xorazm sholichiligi va sho‘rlanish nazorati',
@@ -45,7 +45,7 @@ const HERO_VIDEOS = [
   {
     id: 'wheat',
     label: { uz: '03 · Bug‘doy Mavsumi', ru: '03 · Сезон пшеницы', en: '03 · Wheat Season' },
-    video: 'https://upload.wikimedia.org/wikipedia/commons/a/af/ASMR_field_of_wheat_-_nature.webm',
+    video: '/videos/wheat.mp4',
     poster: '/crops/bugdoy.jpg',
     caption: {
       uz: 'O‘g‘it va sug‘orish jadvali bilan +35% ko‘proq hosil',
@@ -253,9 +253,20 @@ export default function CinematicShowcase() {
   const [liveTemp, setLiveTemp] = useState<number | null>(null)
   const [openTip, setOpenTip] = useState<string | null>(null)
   const [showSaltHelp, setShowSaltHelp] = useState(false)
+  const [videoReady, setVideoReady] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
 
   const currentScene = HERO_VIDEOS[sceneIdx]
   const activeSample = HERO_VISION_SAMPLES[visionCropIdx]
+
+  useEffect(() => {
+    setVideoReady(false)
+    const v = videoRef.current
+    if (v) {
+      v.load()
+      v.play().catch(() => {})
+    }
+  }, [sceneIdx])
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -336,7 +347,13 @@ export default function CinematicShowcase() {
 
       {/* FULL-BLEED CINEMATIC VIDEO HERO */}
       <section className="bali-hero">
+        <img
+          src={currentScene.poster}
+          alt={currentScene.caption[lang]}
+          className="bali-hero-backdrop"
+        />
         <video
+          ref={videoRef}
           key={currentScene.video}
           className="bali-hero-video"
           src={currentScene.video}
@@ -345,6 +362,12 @@ export default function CinematicShowcase() {
           muted
           loop
           playsInline
+          preload="auto"
+          style={{ opacity: videoReady ? 1 : 0 }}
+          onCanPlay={() => {
+            setVideoReady(true)
+            videoRef.current?.play().catch(() => {})
+          }}
         />
         <div className="bali-hero-overlay" />
         <FieldParticles3D opacity={0.7} />
