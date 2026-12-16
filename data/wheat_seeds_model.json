@@ -1,0 +1,86 @@
+{
+  "model_name": "Fermerchi-Wheat-Seeds-UCI-236",
+  "dataset": "UCI Seeds Dataset (id=236)",
+  "samples_total": 210,
+  "accuracy_self": 0.9333,
+  "feature_names": [
+    "area_mm2",
+    "perimeter_mm",
+    "compactness",
+    "kernel_length_mm",
+    "kernel_width_mm",
+    "asymmetry_coeff",
+    "kernel_groove_mm"
+  ],
+  "global_mean": [
+    14.847524,
+    14.559286,
+    0.870999,
+    5.628533,
+    3.258605,
+    3.700201,
+    5.408071
+  ],
+  "global_std": [
+    2.902763,
+    1.302846,
+    0.023573,
+    0.442007,
+    0.376814,
+    1.499973,
+    0.490309
+  ],
+  "classes": [
+    {
+      "id": "kama",
+      "label": 1,
+      "count": 70,
+      "name_uz": "Kama (1-nav qattiq bug'doy)",
+      "usage_uz": "Un va non ishlab chiqarish uchun yuqori unumdor nav",
+      "protein_est": "13.2–14.5%",
+      "z_centroid": [
+        -0.176761,
+        -0.203401,
+        0.384821,
+        -0.272566,
+        -0.03709,
+        -0.688544,
+        -0.654398
+      ]
+    },
+    {
+      "id": "rosa",
+      "label": 2,
+      "count": 70,
+      "name_uz": "Rosa (Yirik eksport bug'doy)",
+      "usage_uz": "Yirik donli, yuqori tegirmon chiqishiga ega eksportbop nav",
+      "protein_est": "12.8–14.0%",
+      "z_centroid": [
+        1.201187,
+        1.209989,
+        0.531054,
+        1.175309,
+        1.111449,
+        -0.036935,
+        1.249271
+      ]
+    },
+    {
+      "id": "canadian",
+      "label": 3,
+      "count": 70,
+      "name_uz": "Canadian (Bahorgi intensiv bug'doy)",
+      "usage_uz": "Tezpishar, qurg'oqchilikka chidamli va bir tekis unib chiqadigan urug'lik",
+      "protein_est": "13.8–15.2%",
+      "z_centroid": [
+        -1.024426,
+        -1.006588,
+        -0.915875,
+        -0.902743,
+        -1.074358,
+        0.725479,
+        -0.594873
+      ]
+    }
+  ]
+}

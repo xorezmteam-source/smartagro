@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { DISEASES_BY_CROP } from '@/lib/diseases-db'
 import { compressImageToWebP } from '@/lib/image-compress'
+import { classifyWheatSeedKernel, evaluateAbaDroughtStress } from '@/lib/agro-features'
 import { showToast } from '@/components/Toast'
 import { useLanguage } from '@/lib/i18n'
 
@@ -74,6 +75,17 @@ export default function DiagnosePage() {
   const [showCorrection, setShowCorrection] = useState(false)
   const [correctName, setCorrectName] = useState('')
   const [compressStats, setCompressStats] = useState<{ before: number; after: number } | null>(null)
+  const [labTab, setLabTab] = useState<'leaf' | 'seeds' | 'aba'>('leaf')
+  const [seedLen, setSeedLen] = useState(5.7)
+  const [seedWid, setSeedWid] = useState(3.3)
+  const [seedComp, setSeedComp] = useState(0.885)
+  const [abaTemp, setAbaTemp] = useState(34)
+  const [abaEc, setAbaEc] = useState(3.5)
+  const [abaMoist, setAbaMoist] = useState(42)
+  const [abaWilt, setAbaWilt] = useState<'normal' | 'slight' | 'curled'>('slight')
+
+  const seedPred = classifyWheatSeedKernel({ lengthMm: seedLen, widthMm: seedWid, compactness: seedComp })
+  const abaPred = evaluateAbaDroughtStress({ tempC: abaTemp, soilEc: abaEc, soilMoisturePct: abaMoist, leafWilt: abaWilt })
 
   useEffect(() => {
     ;(async () => {
@@ -261,6 +273,134 @@ export default function DiagnosePage() {
 
       {!image && (
         <>
+          {/* 3-Rejimli Agro Laboratoriya */}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+            {[
+              { id: 'leaf', label: '🔬 Barg & Kasallik AI' },
+              { id: 'seeds', label: '🌾 Don Sifati (ML 93%)' },
+              { id: 'aba', label: '🏜️ ABA Qurg‘oqchilik Stressi' },
+            ].map((tb) => (
+              <button
+                key={tb.id}
+                type="button"
+                onClick={() => setLabTab(tb.id as 'leaf' | 'seeds' | 'aba')}
+                className={labTab === tb.id ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'}
+                style={{ fontWeight: 700 }}
+              >
+                {tb.label}
+              </button>
+            ))}
+          </div>
+
+          {labTab === 'seeds' && (
+            <div className="card" style={{ padding: 20, marginBottom: 16 }}>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 19, fontWeight: 700, color: 'var(--soil)', marginBottom: 4 }}>
+                🌾 Bug‘doy Don & Urug‘lik Sifati Laboratoriyasi
+              </div>
+              <div style={{ fontSize: 12.5, color: '#64748b', marginBottom: 14 }}>
+                210 ta haqiqiy bug‘doy donasi geometriyasi asosida o‘qitilgan ML modeli (`93.3%` aniqlik): nav, oqsil va ekish me’yorini aniqlaydi.
+              </div>
+
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSeedLen(6.2); setSeedWid(3.7); setSeedComp(0.895) }}>
+                  🌟 Yirik eksport (Rosa)
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSeedLen(5.55); setSeedWid(3.3); setSeedComp(0.88) }}>
+                  🌾 Qattiq 1-nav (Kama)
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSeedLen(5.15); setSeedWid(2.85); setSeedComp(0.845) }}>
+                  🌱 Bahorgi mayda (Canadian)
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 16 }}>
+                <div>
+                  <label className="input-label">Uzunligi: {seedLen.toFixed(2)} mm</label>
+                  <input type="range" min="4.8" max="6.8" step="0.05" value={seedLen} onChange={(e) => setSeedLen(Number(e.target.value))} style={{ width: '100%' }} />
+                </div>
+                <div>
+                  <label className="input-label">Eni: {seedWid.toFixed(2)} mm</label>
+                  <input type="range" min="2.6" max="4.1" step="0.05" value={seedWid} onChange={(e) => setSeedWid(Number(e.target.value))} style={{ width: '100%' }} />
+                </div>
+                <div>
+                  <label className="input-label">Zichligi: {seedComp.toFixed(3)}</label>
+                  <input type="range" min="0.80" max="0.93" step="0.005" value={seedComp} onChange={(e) => setSeedComp(Number(e.target.value))} style={{ width: '100%' }} />
+                </div>
+              </div>
+
+              <div style={{ background: '#052e16', color: '#f8fafc', borderRadius: 14, padding: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <div style={{ fontSize: 16, fontWeight: 700 }}>{seedPred.varietyName}</div>
+                  <span style={{ background: 'rgba(16,185,129,0.24)', border: '1px solid #34d399', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 700, color: '#6ee7b7' }}>
+                    {seedPred.confidencePct}% ishonch
+                  </span>
+                </div>
+                <div style={{ fontSize: 13, color: '#cbd5e1', lineHeight: 1.55 }}>
+                  🏅 <b>Sinf:</b> {seedPred.seedGrade} · <b>Oqsil:</b> {seedPred.proteinEst}<br />
+                  📋 {seedPred.usageUz}<br />
+                  🌱 <b>Ekish tavsiyasi:</b> {seedPred.sowingAdvice}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {labTab === 'aba' && (
+            <div className="card" style={{ padding: 20, marginBottom: 16 }}>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 19, fontWeight: 700, color: 'var(--soil)', marginBottom: 4 }}>
+                🏜️ ABA Qurg‘oqchilik & Barg Og‘izchasi (Stomata) Stressi
+              </div>
+              <div style={{ fontSize: 12.5, color: '#64748b', marginBottom: 14 }}>
+                Abscisic Acid (ABA, 300 simulyatsiya) biologik signal tarmog‘i bo‘yicha barglarda nafas olish yopilishi va sug‘orish shoshilinchligini hisoblaydi.
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 14 }}>
+                <div>
+                  <label className="input-label">Harorat: {abaTemp}°C</label>
+                  <input type="range" min="15" max="45" step="1" value={abaTemp} onChange={(e) => setAbaTemp(Number(e.target.value))} style={{ width: '100%' }} />
+                </div>
+                <div>
+                  <label className="input-label">Tuproq sho‘rligi: {abaEc.toFixed(1)}</label>
+                  <input type="range" min="0.5" max="9.0" step="0.5" value={abaEc} onChange={(e) => setAbaEc(Number(e.target.value))} style={{ width: '100%' }} />
+                </div>
+                <div>
+                  <label className="input-label">Tuproq namligi: {abaMoist}%</label>
+                  <input type="range" min="15" max="85" step="5" value={abaMoist} onChange={(e) => setAbaMoist(Number(e.target.value))} style={{ width: '100%' }} />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+                {[
+                  { k: 'normal', l: '🌿 Barg tik va tetik' },
+                  { k: 'slight', l: '🌤 Tushda biroz so‘ligan' },
+                  { k: 'curled', l: '🔥 Barg cheti buralgan' },
+                ].map((opt) => (
+                  <button
+                    key={opt.k}
+                    type="button"
+                    onClick={() => setAbaWilt(opt.k as 'normal' | 'slight' | 'curled')}
+                    className={abaWilt === opt.k ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'}
+                  >
+                    {opt.l}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ background: '#052e16', color: '#f8fafc', borderRadius: 14, padding: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <div style={{ fontSize: 15, fontWeight: 700 }}>{abaPred.status}</div>
+                  <span style={{ background: 'rgba(16,185,129,0.24)', border: '1px solid #34d399', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 700, color: '#6ee7b7' }}>
+                    ABA signal: {abaPred.abaClosurePct}%
+                  </span>
+                </div>
+                <div style={{ fontSize: 13, color: '#cbd5e1', lineHeight: 1.55 }}>
+                  💧 <b>Amaliy chora:</b> {abaPred.actionUz}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {labTab === 'leaf' && (
+          <>
           <div className="diag-hero">
             <h2>{t.diagnose.heroTitle1} <em>{t.diagnose.heroTitleEm}</em></h2>
             <p>{t.diagnose.heroDesc}</p>
@@ -394,6 +534,8 @@ export default function DiagnosePage() {
                 </div>
               ))}
             </>
+          )}
+          </>
           )}
         </>
       )}

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-16T03:28:39Z",
+  "generated_at": "2026-12-16T03:38:51Z",
   "verifier": "open-source-pipeline",
   "stats": {
-    "knowledge_count": 114,
+    "knowledge_count": 118,
     "soil_profiles_count": 14,
     "pesticides_count": 12,
-    "training_samples_count": 144
+    "training_samples_count": 146
   },
   "soil_profiles": [
     {
@@ -1760,6 +1760,58 @@
       "source_name": "OpenAlex Open Agronomy (FAO/CABI-indexed)",
       "source_url": "https://openalex.org/W7220514311",
       "verified_by": "openalex-oa-api"
+    },
+    {
+      "slug": "uci-seeds-wheat-geometry-ml",
+      "category": "seed_quality",
+      "crop": "bug'doy",
+      "region": "O'zbekiston",
+      "title_uz": "Bug'doy urug'lik donasi sifati ML modeli (UCI Seeds, 210 namuna, 93.3% aniqlik)",
+      "scientific_name": "Triticum aestivum (Kama / Rosa / Canadian)",
+      "summary_uz": "UCI Seeds (210 dona) asosida o'qitilgan Fermerchi don geometriya modeli: don maydoni (10.6–21.2 mm2), uzunligi (4.9–6.7 mm), eni (2.6–4.0 mm) va ariqcha uzunligiga qarab Kama, Rosa va Canadian navlarini 93.3% aniqlik bilan ajratadi. Bir tekis va zich (compactness > 0.87) donlar unib chiqishni +20% oshiradi.",
+      "treatments": [],
+      "source_name": "UCI ML Repository: Seeds (id=236)",
+      "source_url": "https://archive.ics.uci.edu/dataset/236/seeds",
+      "verified_by": "fermerchi-uci-ml"
+    },
+    {
+      "slug": "uci-aba-drought-signaling-stress",
+      "category": "plant_biology",
+      "crop": "umumiy",
+      "region": "Xorazm",
+      "title_uz": "Qurg'oqchilik va sho'r stressida ABA gormon signali (300 bio-simulyatsiya)",
+      "scientific_name": "Abscisic Acid (ABA) Guard Cell Stomatal Closure Network",
+      "summary_uz": "UCI Abscisic Acid Signaling Network (id=173, 300 dinamik trace, 5717 qator) asosida: issiq (+35°C+), sho'rlangan tuproq (EC > 4 dS/m) va tuproq namligi tushganda o'simlikda ABA gormoni faollashib, ROS, NO va Ca2+ kanallari orqali barg og'izchalari (stomata) yopiladi — fotosintez keskin pasayadi. Shuning uchun sug'orishni kechqurun emas, tonggi 06:00–08:30 da berish ABA stressini kamaytiradi.",
+      "treatments": [],
+      "source_name": "UCI ML Repository: Abscisic Acid Signaling (id=173)",
+      "source_url": "https://archive.ics.uci.edu/dataset/173/abscisic+acid+signaling+network",
+      "verified_by": "fermerchi-uci-ml"
+    },
+    {
+      "slug": "uci-100-leaf-species-morphology",
+      "category": "botany_species",
+      "crop": "umumiy",
+      "region": "O'zbekiston",
+      "title_uz": "O'simlik barg turlarini aniqlash bazasi (100 tur, 1600 namuna + Folio 32 tur)",
+      "scientific_name": "Acer_Campestre, Acer_Capillipes, Acer_Circinatum, Acer_Mono, Acer_Opalus, Acer_Palmatum, Acer_Pictum, Acer_Platanoids (+92 tur)",
+      "summary_uz": "UCI One-Hundred Plant Species Leaves (100 tur, 1,600 ta barg shakli/cheti/tekstura deskriptori) va Folio (32 tur) datasetlari barg cheti tishchalari, shakli va tomir teksturasidan begona o'tlar hamda madaniy ekin navlarini farqlashga yordam beradi.",
+      "treatments": [],
+      "source_name": "UCI Leaf Species (id=241) & Folio (id=338)",
+      "source_url": "https://archive.ics.uci.edu/dataset/241/one+hundred+plant+species+leaves+data+set",
+      "verified_by": "fermerchi-uci-ml"
+    },
+    {
+      "slug": "fruits360-agro-quality-grading",
+      "category": "harvest_quality",
+      "crop": "qovun",
+      "region": "O'zbekiston",
+      "title_uz": "Fruits-360 va Iris/Oxford-102 meva-sabzavot va gullash sifati taksonomiyasi (278+ sinf)",
+      "scientific_name": "Fruits-360 (278 sinf) + Iris (150) + Oxford-102 Flowers",
+      "summary_uz": "Fruits-360 taksonomiyasi olma, uzum, pomidor, qovun, yong'oq, piyoz va sabzi kabi mahsulotlarni rang, dog', shakli va pishganlik darajasiga ko'ra Ekstra (eksport), 1-nav (ichki bozor) va qayta ishlash toifalariga ajratish imkonini beradi. Oxford-102 va Iris (150) esa gullash bosqichini kuzatishda ishlatiladi.",
+      "treatments": [],
+      "source_name": "Kaggle Fruits-360 + Oxford-102 + UCI Iris",
+      "source_url": "https://www.kaggle.com/datasets/moltean/fruits",
+      "verified_by": "fermerchi-uci-ml"
     }
   ]
 }

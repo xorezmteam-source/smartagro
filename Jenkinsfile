@@ -18,11 +18,11 @@ pipeline {
             }
         }
 
-        stage('Open-Data Refresh & Double Training') {
+        stage('Open-Data, PubMed/arXiv & UCI Biology Double Training') {
             steps {
                 sh '''
                     docker run --rm --volumes-from jenkins -w "$PWD" --add-host=host.docker.internal:host-gateway python:3.12-slim \
-                        sh -c "pip install -q requests numpy && python scripts/collect_open_agro_data.py && python scripts/build_rag_vectors.py && python scripts/train_local_ai.py --skip-ollama"
+                        sh -c "pip install -q requests numpy && python scripts/collect_open_agro_data.py && python scripts/collect_scientific_rag.py && python scripts/collect_uci_biology_data.py && python scripts/build_rag_vectors.py && python scripts/train_local_ai.py --skip-ollama"
                 '''
             }
         }

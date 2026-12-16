@@ -155,6 +155,69 @@ DATASET_CATALOG = {
         "commercial_safe": False,
         "note": "AI Challenger PDR2018 (Xitoy): asl sayt yopilgan, tijorat litsenziyasi aniq emas — ehtiyot bo'ling.",
     },
+    "fruits360": {
+        "source_type": "kaggle",
+        "target": "moltean/fruits",
+        "classes": 278,
+        "est_gb": 2.4,
+        "license": "CC BY-SA 4.0 / Kaggle Open",
+        "commercial_safe": True,
+        "note": "Fruits-360: 278 xil meva, sabzavot, yong'oq va qo'ziqorin rasmlari (bozor sifati uchun).",
+    },
+    "leaf_species_100": {
+        "source_type": "direct_zip",
+        "target": "https://archive.ics.uci.edu/static/public/241/one+hundred+plant+species+leaves+data+set.zip",
+        "classes": 100,
+        "est_gb": 0.04,
+        "license": "CC BY 4.0 (UCI ML Repo #241)",
+        "commercial_safe": True,
+        "note": "100 tur o'simlik bargi (1,600 rasm + shakl/tekstura deskriptorlari).",
+    },
+    "folio": {
+        "source_type": "direct_zip",
+        "target": "https://archive.ics.uci.edu/static/public/338/folio.zip",
+        "classes": 32,
+        "est_gb": 0.25,
+        "license": "CC BY 4.0 (UCI ML Repo #338)",
+        "commercial_safe": True,
+        "note": "32 turdagi o'simlik barglari (har biridan 20 tadan rasm).",
+    },
+    "uci_seeds": {
+        "source_type": "direct_zip",
+        "target": "https://archive.ics.uci.edu/static/public/236/seeds.zip",
+        "classes": 3,
+        "est_gb": 0.01,
+        "license": "CC BY 4.0 (UCI ML Repo #236)",
+        "commercial_safe": True,
+        "note": "Bug'doy donasi o'lchovlari (210 misol: Kama, Rosa, Canadian).",
+    },
+    "uci_aba_signaling": {
+        "source_type": "direct_zip",
+        "target": "https://archive.ics.uci.edu/static/public/173/abscisic+acid+signaling+network.zip",
+        "classes": 2,
+        "est_gb": 0.01,
+        "license": "CC BY 4.0 (UCI ML Repo #173)",
+        "commercial_safe": True,
+        "note": "Abscisic Acid (ABA) qurg'oqchilik va barg og'izchasi signal tarmog'i (300 simulyatsiya).",
+    },
+    "oxford_flowers_102": {
+        "source_type": "huggingface",
+        "target": "dpdl-benchmark/oxford_flowers102",
+        "classes": 102,
+        "est_gb": 0.4,
+        "license": "Open Academic / HuggingFace",
+        "commercial_safe": True,
+        "note": "Oxford 102 Flower dataseti (gullash bosqichi va umumiy CV benchmarki).",
+    },
+    "iris": {
+        "source_type": "direct_zip",
+        "target": "https://archive.ics.uci.edu/static/public/53/iris.zip",
+        "classes": 3,
+        "est_gb": 0.01,
+        "license": "CC BY 4.0 (UCI ML Repo #53)",
+        "commercial_safe": True,
+        "note": "Iris (150 namuna) klassik gul biologiyasi to'plami.",
+    },
 }
 
 FAO = {
@@ -424,6 +487,17 @@ def cmd_images(args):
                 subprocess.run(["huggingface-cli", "download", target, "--repo-type", "dataset", "--local-dir", str(dst)], check=False)
             else:
                 print(f"[warn] {name} (HuggingFace) uchun 'pip install huggingface_hub' kerak -> {target}")
+
+        elif stype == "direct_zip":
+            try:
+                print(f"[uci/zip] {name} yuklanmoqda -> {target} ...")
+                r = get(target, timeout=180, stream=True)
+                dst.mkdir(parents=True, exist_ok=True)
+                with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+                    z.extractall(dst)
+                print(f"[uci/zip] {name} ochildi -> {dst}")
+            except Exception as exc:
+                print(f"[warn] {name} yuklanmadi: {exc}")
 
     print("[images] keyingi qadam: python prepare_images.py --src ... --dst ...")
 
