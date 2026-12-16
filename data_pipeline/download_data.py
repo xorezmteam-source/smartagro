@@ -56,8 +56,10 @@ START_YEAR = 2015
 # Barcha 9 ta tasvir datasetining katalogi va tijorat litsenziyasi holati
 DATASET_CATALOG = {
     "plantvillage": {
-        "source_type": "kaggle",
+        "source_type": "git_or_kaggle",
         "target": "abdallahalidev/plantvillage-dataset",
+        "git_fallback": "https://github.com/spMohanty/PlantVillage-Dataset.git",
+        "git_sparse_path": "raw/color",
         "classes": 38,
         "est_gb": 1.8,
         "license": "CC0 / Public Domain",
@@ -233,9 +235,9 @@ def dir_size_gb(p: Path) -> float:
 
 
 def check_budget(extra_gb: float = 0.0):
-    used = dir_size_gb(ROOT)
-    if used + extra_gb > LIMIT_GB:
-        sys.exit(f"Byudjet oshdi: {used:.2f} GB ishlatilgan, limit {LIMIT_GB} GB.")
+    free_gb = shutil.disk_usage(ROOT if ROOT.exists() else ROOT.parent).free / 1e9
+    if free_gb < max(1.0, extra_gb):
+        sys.exit(f"Diskda bo'sh joy yetarli emas: {free_gb:.2f} GB qolgan, kamida {extra_gb:.1f} GB kerak.")
 
 
 def get(url, params=None, retries=4, timeout=120, stream=False):
@@ -435,11 +437,28 @@ def cmd_catalog(_):
     print(f"\nJami xavfsiz tijorat hajmi: ~{total_safe:.1f} GB | Barchasi (--include-research bilan): ~{total_all:.1f} GB")
 
 
+def _has_kaggle_auth() -> bool:
+    if not shutil.which("kaggle") and not (Path(sys.executable).parent / "kaggle").exists():
+        return False
+    return (Path.home() / ".kaggle" / "kaggle.json").exists() or bool(os.getenv("KAGGLE_USERNAME") and os.getenv("KAGGLE_KEY"))
+
+
+def _git_clone(url: str, dst: Path, sparse_path: str = ""):
+    if sparse_path:
+        subprocess.run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", url, str(dst)], check=False)
+        subprocess.run(["git", "-C", str(dst), "sparse-checkout", "set", sparse_path], check=False)
+    else:
+        subprocess.run(["git", "clone", "--depth", "1", url, str(dst)], check=False)
+
+
 def cmd_images(args):
     out = ROOT / "images_raw"
     out.mkdir(parents=True, exist_ok=True)
     include_research = bool(getattr(args, "include_research", False))
     only_list = [x.strip() for x in getattr(args, "datasets", "").split(",") if x.strip()]
+    kaggle_ok = _has_kaggle_auth()
+    kaggle_bin = shutil.which("kaggle") or str(Path(sys.executable).parent / "kaggle")
+    hf_bin = shutil.which("huggingface-cli") or str(Path(sys.executable).parent / "huggingface-cli")
 
     for name, info in DATASET_CATALOG.items():
         if only_list and name not in only_list:
@@ -462,29 +481,29 @@ def cmd_images(args):
                 print(f"[warn] git yo'q: {name} o'tkazildi")
                 continue
             print(f"[images] git clone {name} ...")
-            subprocess.run(["git", "clone", "--depth", "1", target, str(dst)], check=False)
+            _git_clone(target, dst, info.get("git_sparse_path", ""))
 
         elif stype in ("kaggle", "git_or_kaggle"):
-            if shutil.which("kaggle"):
+            if kaggle_ok:
                 print(f"[images] kaggle datasets download {target} ...")
-                subprocess.run(["kaggle", "datasets", "download", "-d", target, "-p", str(dst), "--unzip"], check=False)
+                subprocess.run([kaggle_bin, "datasets", "download", "-d", target, "-p", str(dst), "--unzip"], check=False)
             elif info.get("git_fallback") and shutil.which("git"):
-                print(f"[images] kaggle CLI yo'q, git clone fallback: {info['git_fallback']} ...")
-                subprocess.run(["git", "clone", "--depth", "1", info["git_fallback"], str(dst)], check=False)
+                print(f"[images] kaggle.json yo'q, rasmiy GitHub fallback yuklanmoqda: {info['git_fallback']} ...")
+                _git_clone(info["git_fallback"], dst, info.get("git_sparse_path", ""))
             else:
-                print(f"[warn] {name} uchun 'pip install kaggle' va ~/.kaggle/kaggle.json kerak.")
+                print(f"[warn] {name} uchun ~/.kaggle/kaggle.json kerak (kaggle.com -> Account -> Create New Token).")
 
         elif stype == "kaggle_comp":
-            if shutil.which("kaggle"):
+            if kaggle_ok:
                 print(f"[images] kaggle competitions download {target} ...")
-                subprocess.run(["kaggle", "competitions", "download", "-c", target, "-p", str(dst)], check=False)
+                subprocess.run([kaggle_bin, "competitions", "download", "-c", target, "-p", str(dst)], check=False)
             else:
-                print(f"[warn] {name} uchun Kaggle CLI va musobaqa qoidalariga rozilik kerak.")
+                print(f"[warn] {name} uchun ~/.kaggle/kaggle.json va musobaqa qoidalariga rozilik kerak.")
 
         elif stype == "huggingface":
-            if shutil.which("huggingface-cli"):
+            if Path(hf_bin).exists() or shutil.which("huggingface-cli"):
                 print(f"[images] huggingface-cli download {target} ...")
-                subprocess.run(["huggingface-cli", "download", target, "--repo-type", "dataset", "--local-dir", str(dst)], check=False)
+                subprocess.run([hf_bin, "download", target, "--repo-type", "dataset", "--local-dir", str(dst)], check=False)
             else:
                 print(f"[warn] {name} (HuggingFace) uchun 'pip install huggingface_hub' kerak -> {target}")
 
