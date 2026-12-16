@@ -13,7 +13,7 @@ import { deriveTelegramOtp, normalizeUzPhoneDigits } from '@/lib/telegram-otp'
 // FERMERCHI — 100% SELF-OWNED TELEGRAM BOT (@SmartAgroUzBot)
 // ============================================================
 
-const TOKEN = process.env.TELEGRAM_BOT_TOKEN || ''
+const TOKEN = process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN || ''
 const ADMIN_ID = process.env.TELEGRAM_ADMIN_ID || '7865808146'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fermerchi.uz'
 const SUPPORT = '@jawauz'

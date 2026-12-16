@@ -20,7 +20,7 @@ export async function GET() {
       aiCouncilMode: clusterUrls.length >= 2 || process.env.ENABLE_AI_COUNCIL === 'true',
       selfHostedVllm: Boolean(openAiCompatBase),
       fastApiEfficientNet: Boolean(fastApiVisionUrl),
-      telegramBot: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+      telegramBot: Boolean(process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN),
       payme: Boolean(process.env.PAYME_MERCHANT_ID),
       click: Boolean(process.env.CLICK_MERCHANT_ID),
       externalThirdPartyApiKeys: false,

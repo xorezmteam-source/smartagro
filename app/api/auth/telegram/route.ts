@@ -5,9 +5,14 @@ import { signInOrCreateSyntheticUser } from '@/lib/supabase/admin'
 export const runtime = 'nodejs'
 
 export async function GET() {
-  const botUsername = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || process.env.TELEGRAM_BOT_USERNAME || ''
-  const configured = Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.SUPABASE_SERVICE_ROLE_KEY)
-  return NextResponse.json({ configured, botUsername })
+  const botUsername =
+    process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ||
+    process.env.TELEGRAM_BOT_USERNAME ||
+    process.env.BOT_USERNAME ||
+    ''
+  const hasToken = Boolean(process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN)
+  const hasSupaKey = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY)
+  return NextResponse.json({ configured: hasToken && hasSupaKey, botUsername })
 }
 
 function verifyTelegramWidgetHash(payload: Record<string, any>, botToken: string): boolean {
@@ -31,7 +36,7 @@ function verifyTelegramWidgetHash(payload: Record<string, any>, botToken: string
 
 export async function POST(req: NextRequest) {
   try {
-    const botToken = process.env.TELEGRAM_BOT_TOKEN
+    const botToken = process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN
     if (!botToken) {
       return NextResponse.json(
         { error: "Telegram login uchun serverda TELEGRAM_BOT_TOKEN sozlanmagan." },

@@ -20,7 +20,9 @@ function getOtpSecret(): string {
   return (
     process.env.TELEGRAM_OTP_SECRET ||
     process.env.TELEGRAM_BOT_TOKEN ||
+    process.env.BOT_TOKEN ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_KEY ||
     ''
   )
 }

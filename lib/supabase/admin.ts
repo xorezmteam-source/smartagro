@@ -3,7 +3,7 @@ import { createClient as createServerSsr } from '@/lib/supabase/server'
 
 export function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY
   if (!url || !serviceKey) return null
   return createSupabaseAdmin(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },

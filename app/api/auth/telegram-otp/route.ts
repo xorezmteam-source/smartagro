@@ -6,12 +6,17 @@ import { verifyTelegramOtpCode } from '@/lib/telegram-otp'
 export const runtime = 'nodejs'
 
 export async function GET() {
-  const botUsername = (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || process.env.TELEGRAM_BOT_USERNAME || 'SmartAgroUzBot').replace(/^@/, '')
-  const configured = Boolean(
-    process.env.SUPABASE_SERVICE_ROLE_KEY &&
-      (process.env.TELEGRAM_OTP_SECRET || process.env.TELEGRAM_BOT_TOKEN)
+  const botUsername = (
+    process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ||
+    process.env.TELEGRAM_BOT_USERNAME ||
+    process.env.BOT_USERNAME ||
+    'SmartAgroUzBot'
+  ).replace(/^@/, '')
+  const hasSupaKey = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY)
+  const hasSecret = Boolean(
+    process.env.TELEGRAM_OTP_SECRET || process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN
   )
-  return NextResponse.json({ configured, botUsername })
+  return NextResponse.json({ configured: hasSupaKey && hasSecret, botUsername })
 }
 
 export async function POST(req: NextRequest) {
