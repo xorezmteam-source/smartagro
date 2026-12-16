@@ -40,7 +40,7 @@ def _default_root() -> Path:
 
 
 ROOT = _default_root()
-LIMIT_GB = 10.0
+LIMIT_GB = 150.0 if ("/mnt/d" in str(ROOT) or "D:" in str(ROOT)) else 25.0
 
 # Xorazm viloyati dala nuqtalari (shahar markazidan tashqari — SoilGrids bo'sh qaytarmasligi uchun)
 POINTS = {
@@ -53,15 +53,108 @@ POINTS = {
 
 START_YEAR = 2015
 
-# Kaggle datasetlari (kaggle.com -> ~/.kaggle/kaggle.json kerak)
-KAGGLE = {
-    "plantvillage": "abdallahalidev/plantvillage-dataset",
-    "cotton": "janmejaybhoi/cotton-disease-dataset",
-    "rice": "vbookshelf/rice-leaf-diseases",
-    "fruits360": "moltean/fruits",
-}
-GIT = {
-    "plantdoc": "https://github.com/pratikkayal/PlantDoc-Dataset.git",
+# Barcha 9 ta tasvir datasetining katalogi va tijorat litsenziyasi holati
+DATASET_CATALOG = {
+    "plantvillage": {
+        "source_type": "kaggle",
+        "target": "abdallahalidev/plantvillage-dataset",
+        "classes": 38,
+        "est_gb": 1.8,
+        "license": "CC0 / Public Domain",
+        "commercial_safe": True,
+        "note": "14 ekin, 38 sinf, laboratoriya foni (~54k rasm).",
+    },
+    "plantdoc": {
+        "source_type": "git",
+        "target": "https://github.com/pratikkayal/PlantDoc-Dataset.git",
+        "classes": 27,
+        "est_gb": 0.9,
+        "license": "CC BY 4.0",
+        "commercial_safe": True,
+        "note": "Real dala sharoitidagi 27 sinf rasmlari.",
+    },
+    "rice_v1": {
+        "source_type": "kaggle",
+        "target": "vbookshelf/rice-leaf-diseases",
+        "classes": 3,
+        "est_gb": 0.1,
+        "license": "CC0 / Open",
+        "commercial_safe": True,
+        "note": "Sholi barg kasalliklari (Bacterial leaf blight, Brown spot, Leaf smut).",
+    },
+    "rice_v2": {
+        "source_type": "kaggle",
+        "target": "minhhuy2810/rice-diseases-image-dataset",
+        "classes": 4,
+        "est_gb": 0.8,
+        "license": "CC BY / Open",
+        "commercial_safe": True,
+        "note": "Sholi barg kasalliklari kengaytirilgan to'plam (LeafBlast, Hispa, BrownSpot).",
+    },
+    "wheat_rust": {
+        "source_type": "kaggle",
+        "target": "kushagra3204/wheat-plant-diseases",
+        "classes": 15,
+        "est_gb": 1.2,
+        "license": "CC BY / Research-Open",
+        "commercial_safe": True,
+        "note": "Bug'doy zang (yellow/brown/stem rust) va boshqa kasalliklar.",
+    },
+    "crop_diseases": {
+        "source_type": "kaggle",
+        "target": "shubhamsharma21/five-crop-diseases-dataset",
+        "classes": 17,
+        "est_gb": 1.5,
+        "license": "Kaggle Open",
+        "commercial_safe": True,
+        "note": "Bug'doy, sholi, makkajo'xori, kartoshka, shakarqamish kasalliklari.",
+    },
+    "cotton": {
+        "source_type": "kaggle",
+        "target": "janmejaybhoi/cotton-disease-dataset",
+        "classes": 4,
+        "est_gb": 0.3,
+        "license": "Kaggle Open",
+        "commercial_safe": True,
+        "note": "Paxta bargi va ko'sak kasalliklari.",
+    },
+    "ip102": {
+        "source_type": "git_or_kaggle",
+        "target": "asyncrobot/ip102-dataset",
+        "git_fallback": "https://github.com/xpwu95/IP102.git",
+        "classes": 102,
+        "est_gb": 4.2,
+        "license": "Academic © Authors (Roboflow subset CC BY 4.0)",
+        "commercial_safe": False,
+        "note": "102 sinf zararkunanda, 75,000+ rasm. Tijorat ilovasi uchun alohida ruxsat yoki CC-BY subset kerak.",
+    },
+    "plantwild": {
+        "source_type": "huggingface",
+        "target": "uqtwei2/PlantWild",
+        "classes": 89,
+        "est_gb": 3.5,
+        "license": "CC-BY-NC-ND-4.0 (FAQAT NO-TIJORAT)",
+        "commercial_safe": False,
+        "note": "Real tabiiy dala rasmlari. Faqat R&D va benchmark uchun — pullik obunada ishlatmang!",
+    },
+    "cassava": {
+        "source_type": "kaggle_comp",
+        "target": "cassava-leaf-disease-classification",
+        "classes": 5,
+        "est_gb": 5.5,
+        "license": "Kaggle Competition (Research / Non-commercial)",
+        "commercial_safe": False,
+        "note": "5 sinf manioka bargi; O'zbekistonda ekilmasa-da pretraining uchun foydali.",
+    },
+    "ai_challenger": {
+        "source_type": "kaggle",
+        "target": "lavaman151/plantifydr-dataset",
+        "classes": 61,
+        "est_gb": 4.5,
+        "license": "Restricted / No clear commercial license (PDR2018)",
+        "commercial_safe": False,
+        "note": "AI Challenger PDR2018 (Xitoy): asl sayt yopilgan, tijorat litsenziyasi aniq emas — ehtiyot bo'ling.",
+    },
 }
 
 FAO = {
@@ -263,33 +356,76 @@ def cmd_fao(_):
     print("[fao] tayyor (faqat O'zbekiston qoldirildi, xom zip o'chirildi)")
 
 
-def cmd_images(_):
+def cmd_catalog(_):
+    print("\nFermerchi AI — 9+ Tasvir Datasetlari Katalogi va Litsenziya Tekshiruvi\n")
+    total_safe = 0.0
+    total_all = 0.0
+    for name, info in DATASET_CATALOG.items():
+        badge = "TIJORAT MUMKIN" if info["commercial_safe"] else "FAQAT R&D / LITSENZIYA XAVFI"
+        print(f"- {name:14s} | {info['classes']:3d} sinf | ~{info['est_gb']:4.1f} GB | {badge}")
+        print(f"    Manba ({info['source_type']}): {info['target']}")
+        print(f"    Litsenziya: {info['license']}")
+        print(f"    Izoh: {info['note']}")
+        total_all += info["est_gb"]
+        if info["commercial_safe"]:
+            total_safe += info["est_gb"]
+    print(f"\nJami xavfsiz tijorat hajmi: ~{total_safe:.1f} GB | Barchasi (--include-research bilan): ~{total_all:.1f} GB")
+
+
+def cmd_images(args):
     out = ROOT / "images_raw"
     out.mkdir(parents=True, exist_ok=True)
-    if shutil.which("git"):
-        for name, url in GIT.items():
-            dst = out / name
-            if dst.exists():
-                print(f"[images] {name} bor, o'tkazildi")
-                continue
-            check_budget(1.0)
-            print(f"[images] git clone {name} ...")
-            subprocess.run(["git", "clone", "--depth", "1", url, str(dst)], check=False)
-    else:
-        print("[images] git topilmadi, PlantDoc o'tkazildi")
+    include_research = bool(getattr(args, "include_research", False))
+    only_list = [x.strip() for x in getattr(args, "datasets", "").split(",") if x.strip()]
 
-    if shutil.which("kaggle"):
-        for name, slug in KAGGLE.items():
-            dst = out / name
-            if dst.exists() and any(dst.iterdir()):
-                print(f"[images] {name} bor, o'tkazildi")
+    for name, info in DATASET_CATALOG.items():
+        if only_list and name not in only_list:
+            continue
+        if not info["commercial_safe"] and not include_research:
+            print(f"[skip-license] {name} ({info['license']}) -> yuklash uchun '--include-research' qo'shing.")
+            continue
+
+        dst = out / name
+        if dst.exists() and any(dst.iterdir()):
+            print(f"[images] {name} mavjud, o'tkazildi")
+            continue
+
+        check_budget(float(info["est_gb"]))
+        stype = info["source_type"]
+        target = info["target"]
+
+        if stype == "git":
+            if not shutil.which("git"):
+                print(f"[warn] git yo'q: {name} o'tkazildi")
                 continue
-            check_budget(2.0)
-            print(f"[images] kaggle {slug} ...")
-            subprocess.run(["kaggle", "datasets", "download", "-d", slug, "-p", str(dst), "--unzip"], check=False)
-    else:
-        print("[images] kaggle CLI yo'q. 'pip install kaggle' va ~/.kaggle/kaggle.json kerak.")
-    print("[images] keyin: python prepare_images.py")
+            print(f"[images] git clone {name} ...")
+            subprocess.run(["git", "clone", "--depth", "1", target, str(dst)], check=False)
+
+        elif stype in ("kaggle", "git_or_kaggle"):
+            if shutil.which("kaggle"):
+                print(f"[images] kaggle datasets download {target} ...")
+                subprocess.run(["kaggle", "datasets", "download", "-d", target, "-p", str(dst), "--unzip"], check=False)
+            elif info.get("git_fallback") and shutil.which("git"):
+                print(f"[images] kaggle CLI yo'q, git clone fallback: {info['git_fallback']} ...")
+                subprocess.run(["git", "clone", "--depth", "1", info["git_fallback"], str(dst)], check=False)
+            else:
+                print(f"[warn] {name} uchun 'pip install kaggle' va ~/.kaggle/kaggle.json kerak.")
+
+        elif stype == "kaggle_comp":
+            if shutil.which("kaggle"):
+                print(f"[images] kaggle competitions download {target} ...")
+                subprocess.run(["kaggle", "competitions", "download", "-c", target, "-p", str(dst)], check=False)
+            else:
+                print(f"[warn] {name} uchun Kaggle CLI va musobaqa qoidalariga rozilik kerak.")
+
+        elif stype == "huggingface":
+            if shutil.which("huggingface-cli"):
+                print(f"[images] huggingface-cli download {target} ...")
+                subprocess.run(["huggingface-cli", "download", target, "--repo-type", "dataset", "--local-dir", str(dst)], check=False)
+            else:
+                print(f"[warn] {name} (HuggingFace) uchun 'pip install huggingface_hub' kerak -> {target}")
+
+    print("[images] keyingi qadam: python prepare_images.py --src ... --dst ...")
 
 
 def cmd_status(_):
@@ -312,17 +448,23 @@ def cmd_all(args):
 
 
 def main():
-    global ROOT
+    global ROOT, LIMIT_GB
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["status", "weather", "nasa", "soil", "fao", "images", "all"])
+    ap.add_argument("cmd", choices=["status", "catalog", "weather", "nasa", "soil", "fao", "images", "all"])
     ap.add_argument("--dir", default="", help="Saqlash papkasi (default: D:/smartagro_data agar D disk bo'lsa)")
+    ap.add_argument("--budget-gb", type=float, default=0.0, help="Maksimal hajm limiti (GB)")
+    ap.add_argument("--include-research", action="store_true", help="PlantWild/IP102/Cassava/AI Challenger kabi R&D datasetlarni ham yuklash")
+    ap.add_argument("--datasets", default="", help="Vergul bilan tanlangan dataset nomlari (masalan: plantvillage,plantdoc,wheat_rust)")
     a = ap.parse_args()
     if a.dir:
         ROOT = Path(a.dir)
-    print(f"[storage] Data papkasi: {ROOT}")
+    if a.budget_gb > 0:
+        LIMIT_GB = a.budget_gb
+    print(f"[storage] Data papkasi: {ROOT} (Limit: {LIMIT_GB} GB)")
     ROOT.mkdir(parents=True, exist_ok=True)
     {
         "status": cmd_status,
+        "catalog": cmd_catalog,
         "weather": cmd_weather,
         "nasa": cmd_nasa,
         "soil": cmd_soil,

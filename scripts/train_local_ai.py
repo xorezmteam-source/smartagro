@@ -15,7 +15,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -178,6 +177,8 @@ def create_ollama_model():
 
 
 def rag_lookup(query: str, top_k: int = 3) -> str:
+    import numpy as np  # type: ignore
+
     if not RAG_EMBED_JSON.exists():
         return ""
     docs = json.loads(RAG_EMBED_JSON.read_text(encoding="utf-8"))
