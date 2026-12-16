@@ -1,0 +1,43 @@
+name: CI Build & Pipeline Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: TypeScript & Next.js production build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder
+        run: npx tsc --noEmit && npm run build
+
+  python-ml-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify ML & RAG Python scripts syntax
+        run: |
+          python -m py_compile \
+            data_pipeline/download_data.py \
+            data_pipeline/prepare_images.py \
+            ml_pipeline/train_unified_vision.py \
+            ml_pipeline/train_efficientnet_plantvillage.py \
+            ml_pipeline/fastapi_predict_server.py \
+            scripts/collect_scientific_rag.py \
+            scripts/collect_uci_biology_data.py \
+            scripts/build_rag_vectors.py \
+            scripts/train_local_ai.py
