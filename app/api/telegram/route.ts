@@ -54,7 +54,8 @@ async function sendMainMenu(chatId: number, text: string) {
     reply_markup: {
       keyboard: [
         [{ text: '🔑 Kirish kodi olish' }, { text: '🔬 Barg rasmi yuborish' }],
-        [{ text: "💧 Sug'orish maslahat" }, { text: '💰 Mahsulot sotish' }],
+        [{ text: "💧 Sug'orish maslahat" }, { text: '📡 Kasallik radari' }],
+        [{ text: '📍 Dala ob-havosi', request_location: true }, { text: '💰 Mahsulot sotish' }],
         [{ text: '🛒 Mahsulot sotib olish' }, { text: '🌐 Saytga kirish' }],
         [{ text: '🆘 Yordam' }],
       ],
@@ -63,11 +64,47 @@ async function sendMainMenu(chatId: number, text: string) {
   })
   return tg('sendMessage', {
     chat_id: chatId,
-    text: "👇 Yoki veb-ilovani oching (ovozli + karta):",
+    text: "👇 Yoki veb-ilovani oching (ovozli + jonli skaner):",
     reply_markup: {
       inline_keyboard: [[{ text: '🌾 Fermerchi.uz', web_app: { url: SITE_URL } }]],
     },
   })
+}
+
+async function fetchLocationAdvice(lat: number, lng: number): Promise<string> {
+  try {
+    const r = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&daily=precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max&forecast_days=3&timezone=auto`,
+      { signal: AbortSignal.timeout(8000) }
+    )
+    if (!r.ok) throw new Error('Open-Meteo unavailable')
+    const j = await r.json()
+    const c = j.current || {}
+    const d = j.daily || {}
+    const rain3d = Array.isArray(d.precipitation_sum)
+      ? d.precipitation_sum.slice(0, 3).reduce((a: number, b: number) => a + Number(b || 0), 0)
+      : 0
+    const et0 = Number(d.et0_fao_evapotranspiration?.[0] || 3.5)
+    const wind = Number(c.wind_speed_10m || 0)
+    const sprayAdvice =
+      wind <= 14 && Number(c.precipitation || 0) === 0
+        ? "✅ Hozir shamol past — ertalab (06:00–09:00) yoki kechqurun (18:30–20:30) dori sepish uchun qulay!"
+        : "⚠️ Shamol yoki yog'in bor — dori purkashni tinch vaqtga qoldiring."
+    const irrAdvice =
+      rain3d >= 8
+        ? "🌧 Yaqin 3 kunda sezilarli yomg'ir kutilmoqda — sug'orishni kechiktiring."
+        : `💧 Yomg'ir kam (${rain3d.toFixed(1)} mm/3 kun), kunlik bug'lanish ${et0.toFixed(1)} mm. Tonggi 06:00–08:30 da tomchilatib yoki egatlab sug'orish tavsiya etiladi.`
+
+    return [
+      `📍 <b>Dalangiz ob-havosi va sug'orish (${lat.toFixed(2)}, ${lng.toFixed(2)})</b>`,
+      `🌡 Harorat: <b>${Math.round(Number(c.temperature_2m || 0))}°C</b> · Namlik: <b>${Math.round(Number(c.relative_humidity_2m || 0))}%</b> · Shamol: <b>${wind.toFixed(1)} km/soat</b>`,
+      '',
+      irrAdvice,
+      sprayAdvice,
+    ].join('\n')
+  } catch {
+    return "⚠️ Ob-havo xizmatiga ulanib bo'lmadi. Keyinroq qayta urinib ko'ring."
+  }
 }
 
 async function askOwnAgronom(rawQuestion: string): Promise<string> {
@@ -236,6 +273,28 @@ export async function POST(req: NextRequest) {
             ? '✅ Rahmat! Fikringiz double-training datasetiga saqlandi.'
             : '🙏 Rahmat! Bu holat agronom tekshiruviga va qayta treningga yuborildi.'
         )
+      } else if (data.startsWith('topic|')) {
+        const topicMap: Record<string, string> = {
+          'topic|irrig_pomidor': "Pomidorni tomchilatib va egatlab sug'orish me'yori hamda fitoftora profilaktikasi",
+          'topic|irrig_sholi': "Xorazm sho'rlangan yerlarida sholi suv qatlami va sho'r yuvish normasi",
+          'topic|pest_paxta': "Paxtada shira, o'rgimchakkana va ko'sak qurtiga qarshi kurash",
+          'topic|salinity_calc': "Oddiy sharoitda tuproq sho'rlanishini 1:5 suv bilan aniqlash va yuvish normasi",
+        }
+        const prompt = topicMap[data] || "O'simlik parvarishi bo'yicha qisqa maslahat"
+        await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
+        const answer = await askOwnAgronom(prompt)
+        await send(chatId, answer.slice(0, 3900))
+      } else if (data.startsWith('regloc|')) {
+        const coords: Record<string, [number, number, string]> = {
+          'regloc|xorazm': [41.55, 60.63, 'Xorazm'],
+          'regloc|toshkent': [41.31, 69.24, 'Toshkent'],
+          'regloc|vodiy': [40.78, 72.34, "Farg'ona vodiysi"],
+          'regloc|samarqand': [39.65, 66.96, 'Samarqand'],
+        }
+        const picked = coords[data] || coords['regloc|xorazm']
+        await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
+        const weatherReport = await fetchLocationAdvice(picked[0], picked[1])
+        await send(chatId, `🌾 <b>${picked[2]}</b>\n${weatherReport}`)
       }
       return NextResponse.json({ ok: true })
     }
@@ -267,11 +326,27 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true })
     }
 
-    // 1. RASM YUBORILGANDA -> O'zimizning Ollama Vision + RAG pipeline
-    if (Array.isArray(msg.photo) && msg.photo.length > 0) {
+    // 0.5 GPS JOYLASHUV YUBORILGANDA -> Jonli Open-Meteo sug'orish + purkash tahlili
+    if (msg.location) {
       await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
-      const largest = msg.photo[msg.photo.length - 1]
-      const fileData = await downloadTelegramFileBase64(largest.file_id)
+      const report = await fetchLocationAdvice(Number(msg.location.latitude), Number(msg.location.longitude))
+      await send(chatId, report)
+      return NextResponse.json({ ok: true })
+    }
+
+    // 1. RASM YUBORILGANDA (Photo yoki Fayl-rasm) -> O'zimizning Vision + RAG pipeline
+    const isPhotoDoc =
+      msg.document &&
+      typeof msg.document.mime_type === 'string' &&
+      msg.document.mime_type.startsWith('image/')
+
+    if ((Array.isArray(msg.photo) && msg.photo.length > 0) || isPhotoDoc) {
+      await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
+      const targetFileId =
+        Array.isArray(msg.photo) && msg.photo.length > 0
+          ? msg.photo[msg.photo.length - 1].file_id
+          : msg.document.file_id
+      const fileData = await downloadTelegramFileBase64(targetFileId)
       if (!fileData) {
         await send(chatId, "❌ Rasmni yuklab bo'lmadi. Qaytadan yuboring.")
         return NextResponse.json({ ok: true })
@@ -282,7 +357,7 @@ export async function POST(req: NextRequest) {
 
       const diag = await runVisionDiagnosisPipeline({
         base64: fileData.base64,
-        mediaType: 'image/jpeg',
+        mediaType: isPhotoDoc ? msg.document.mime_type : 'image/jpeg',
         cropHint: text,
         region: 'Xorazm',
         supabase,
@@ -297,40 +372,63 @@ export async function POST(req: NextRequest) {
       const treats = (diag.treatment || [])
         .map((t: any) => `• <b>${t.name}</b> — ${t.method}`)
         .join('\n')
+      const prevs = Array.isArray(diag.prevention) && diag.prevention.length > 0
+        ? `\n\n🛡 <b>Oldini olish:</b>\n• ${diag.prevention.slice(0, 2).join('\n• ')}`
+        : ''
+      const ctxLine = diag.context_used?.weather
+        ? `\n\n🌤 <i>${diag.context_used.region}: ${diag.context_used.weather}</i>`
+        : ''
+      const radarAlert = diag.outbreak_alert
+        ? `\n\n🚨 <b>Epidemiya radari:</b> ${diag.outbreak_alert.region} hududida bu kasallik ${diag.outbreak_alert.count} marta qayd etildi!`
+        : ''
 
       const replyText = diag.is_healthy
-        ? `✅ <b>O'simlik sog'lom!</b> (${diag.plant_type || 'Ekin'})\n\n${diag.description || ''}`
-        : `🔬 <b>Tashxis:</b> ${diag.disease_name} (${confPct}%)\n🌱 <b>Ekin:</b> ${diag.plant_type || "Noma'lum"}\n\n📋 ${diag.description || ''}${treats ? `\n\n💊 <b>Tavsiya:</b>\n${treats}` : ''}`
+        ? `✅ <b>O'simlik sog'lom!</b> (${diag.plant_type || 'Ekin'})\n\n${diag.description || ''}${prevs}${ctxLine}`
+        : `🔬 <b>Tashxis:</b> ${diag.disease_name} (${confPct}%)\n🌱 <b>Ekin:</b> ${diag.plant_type || "Noma'lum"}\n\n📋 ${diag.description || ''}${treats ? `\n\n💊 <b>Tavsiya va doza:</b>\n${treats}` : ''}${prevs}${ctxLine}${radarAlert}`
 
       const shortCrop = String(diag.plant_type || 'ekin').slice(0, 18)
       const shortDis = String(diag.disease_name || 'tashxis').slice(0, 26)
 
-      await send(chatId, replyText, {
+      await send(chatId, replyText.slice(0, 3950), {
         reply_markup: {
-          inline_keyboard: [[
-            { text: "👍 To'g'ri", callback_data: `fb_ok|${shortCrop}|${shortDis}` },
-            { text: "👎 Noto'g'ri", callback_data: `fb_no|${shortCrop}|${shortDis}` },
-          ]],
+          inline_keyboard: [
+            [
+              { text: "👍 To'g'ri", callback_data: `fb_ok|${shortCrop}|${shortDis}` },
+              { text: "👎 Noto'g'ri", callback_data: `fb_no|${shortCrop}|${shortDis}` },
+            ],
+            [{ text: '🌐 Saytda batafsil ochish', web_app: { url: `${SITE_URL}/diagnose` } }],
+          ],
         },
       })
       return NextResponse.json({ ok: true })
     }
 
-    // 2. OVOZLI XABAR -> O'zimizning lokal STT + smartagro-ai
-    if (msg.voice && !text) {
+    // 2. OVOZLI XABAR -> O'zimizning lokal STT + 1-bosish tez mavzular
+    if ((msg.voice || msg.audio) && !text) {
       await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
-      const voiceFile = await downloadTelegramFileBase64(msg.voice.file_id)
+      const fileId = msg.voice?.file_id || msg.audio?.file_id
+      const voiceFile = fileId ? await downloadTelegramFileBase64(fileId) : null
       const transcript = voiceFile ? await transcribeLocalStt(voiceFile.buffer) : null
       if (transcript) {
         const answer = await askOwnAgronom(transcript)
-        await send(chatId, `🎙️ <i>"${transcript}"</i>\n\n🌱 ${answer}`)
+        await send(chatId, `🎙️ <i>"${escapeHtml(transcript)}"</i>\n\n🌱 ${answer.slice(0, 3800)}`)
       } else {
         await send(
           chatId,
-          `🎙️ Ovozli xabar qabul qilindi! Savolingizni matn qilib yozing yoki veb-ilovadagi ovozli agronomni oching:`,
+          `🎙️ Ovozli xabar qabul qilindi! Hozircha tezkor javob uchun quyidagi mavzudan birini tanlang yoki savolingizni yozing — shuningdek jonli ovozli AI ni ochishingiz mumkin:`,
           {
             reply_markup: {
-              inline_keyboard: [[{ text: '🎙️ Ovozli AI Agronom', web_app: { url: `${SITE_URL}/agronom` } }]],
+              inline_keyboard: [
+                [
+                  { text: '🍅 Pomidor sug‘orish', callback_data: 'topic|irrig_pomidor' },
+                  { text: '🍚 Sholi va sho‘r', callback_data: 'topic|irrig_sholi' },
+                ],
+                [
+                  { text: '☁️ Paxta zararkunandasi', callback_data: 'topic|pest_paxta' },
+                  { text: '🧪 Tuproq sho‘rini aniqlash', callback_data: 'topic|salinity_calc' },
+                ],
+                [{ text: '🎙️ Ovozli AI Agronom (1-bosish)', web_app: { url: `${SITE_URL}/agronom` } }],
+              ],
             },
           }
         )
@@ -401,8 +499,59 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true })
     }
 
+    if (text === "💧 Sug'orish maslahat") {
+      await send(
+        chatId,
+        "💧 <b>Sug'orish va sho'r yuvish maslahatchisi</b>\n\nHududingizni tanlang yoki pastdagi <b>«📍 Dala ob-havosi»</b> tugmasi orqali joylashuvingizni yuboring — jonli ob-havoga qarab bugungi sug'orish va purkash vaqtini hisoblab beraman:",
+        {
+          reply_markup: {
+            inline_keyboard: [
+              [
+                { text: '🌾 Xorazm', callback_data: 'regloc|xorazm' },
+                { text: '🍅 Toshkent', callback_data: 'regloc|toshkent' },
+              ],
+              [
+                { text: '🌳 Farg‘ona vodiysi', callback_data: 'regloc|vodiy' },
+                { text: '🏔 Samarqand', callback_data: 'regloc|samarqand' },
+              ],
+              [{ text: '🧪 Tuproq sho‘rini aniqlash (1:5)', callback_data: 'topic|salinity_calc' }],
+            ],
+          },
+        }
+      )
+      return NextResponse.json({ ok: true })
+    }
+
+    if (text === '📡 Kasallik radari') {
+      await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
+      let radarLines = ''
+      try {
+        const supabase = createClient()
+        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+        const { data: reports } = await supabase
+          .from('pest_reports')
+          .select('region, pest_name, crop')
+          .gte('created_at', weekAgo)
+          .limit(8)
+        if (Array.isArray(reports) && reports.length > 0) {
+          radarLines = reports
+            .map((r: any) => `• <b>${escapeHtml(r.region || 'Hudud')}:</b> ${escapeHtml(r.crop || 'Ekin')} — ${escapeHtml(r.pest_name || '')}`)
+            .join('\n')
+        }
+      } catch {
+        // ignore if anonymous RLS blocks
+      }
+      await send(
+        chatId,
+        radarLines
+          ? `📡 <b>So'nggi 7 kundagi kasallik radari:</b>\n\n${radarLines}\n\n📸 Dalangizdagi barg rasmini yuboring — xaritani birgalikda yangilaymiz!`
+          : `📡 <b>Hududiy Kasallik Radari (Faol)</b>\n\n• <b>Xorazm:</b> Sholi pirikulariozi va sho‘rlanish xavfini kuzatish\n• <b>Toshkent / Issiqxona:</b> Pomidor fitoftorasi (tun salqinlasha boshlaganda)\n• <b>Vodiy:</b> Bog‘ va paxta shira nazorati\n\n📸 Barg rasmini tashlang — darhol tekshirib ogohlantiramiz!`
+      )
+      return NextResponse.json({ ok: true })
+    }
+
     if (text === '🔬 Barg rasmi yuborish') {
-      await send(chatId, "📸 Kasallangan barg yoki o'simlik rasmini shu chatga yuboring — o'zimizning AI darhol tashxis qo'yadi!")
+      await send(chatId, "📸 Kasallangan barg, meva yoki tuproq rasmini shu chatga yuboring — o'zimizning AI darhol tashxis qo'yadi!")
       return NextResponse.json({ ok: true })
     }
 
@@ -435,7 +584,7 @@ export async function POST(req: NextRequest) {
 
     await tg('sendChatAction', { chat_id: chatId, action: 'typing' })
     const answer = await askOwnAgronom(text)
-    await send(chatId, answer)
+    await send(chatId, answer.slice(0, 3900))
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error('Bot error:', err)

@@ -242,6 +242,44 @@ function InfoTipButton({ onClick, active }: { onClick: () => void; active: boole
   )
 }
 
+async function compressImageForDemo(file: File): Promise<{ dataUrl: string; mediaType: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const maxSide = 800
+        let w = img.width
+        let h = img.height
+        if (w > maxSide || h > maxSide) {
+          if (w > h) {
+            h = Math.round((h * maxSide) / w)
+            w = maxSide
+          } else {
+            w = Math.round((w * maxSide) / h)
+            h = maxSide
+          }
+        }
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          resolve({ dataUrl: String(reader.result || ''), mediaType: file.type || 'image/jpeg' })
+          return
+        }
+        ctx.drawImage(img, 0, 0, w, h)
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+        resolve({ dataUrl, mediaType: 'image/jpeg' })
+      }
+      img.onerror = () => reject(new Error("Rasmni o'qib bo'lmadi"))
+      img.src = String(reader.result || '')
+    }
+    reader.onerror = () => reject(new Error("Faylni o'qib bo'lmadi"))
+    reader.readAsDataURL(file)
+  })
+}
+
 export default function CinematicShowcase() {
   const { lang, t } = useLanguage()
   const [sceneIdx, setSceneIdx] = useState(0)
@@ -254,7 +292,12 @@ export default function CinematicShowcase() {
   const [openTip, setOpenTip] = useState<string | null>(null)
   const [showSaltHelp, setShowSaltHelp] = useState(false)
   const [videoReady, setVideoReady] = useState(false)
+  const [demoPreviewUrl, setDemoPreviewUrl] = useState<string | null>(null)
+  const [demoLoading, setDemoLoading] = useState(false)
+  const [demoError, setDemoError] = useState<string | null>(null)
+  const [demoResult, setDemoResult] = useState<any | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const demoInputRef = useRef<HTMLInputElement>(null)
 
   const currentScene = HERO_VIDEOS[sceneIdx]
   const activeSample = HERO_VISION_SAMPLES[visionCropIdx]
@@ -269,11 +312,45 @@ export default function CinematicShowcase() {
   }, [sceneIdx])
 
   useEffect(() => {
+    if (demoPreviewUrl || demoLoading) return
     const id = setInterval(() => {
       setVisionCropIdx((prev) => (prev + 1) % HERO_VISION_SAMPLES.length)
     }, 4500)
     return () => clearInterval(id)
-  }, [])
+  }, [demoPreviewUrl, demoLoading])
+
+  const handleDemoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    e.target.value = ''
+    setDemoError(null)
+    setDemoLoading(true)
+    try {
+      const { dataUrl, mediaType } = await compressImageForDemo(file)
+      setDemoPreviewUrl(dataUrl)
+      setDemoResult(null)
+      const res = await fetch('/api/demo-diagnose', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageBase64: dataUrl,
+          imageMediaType: mediaType,
+          cropHint: activeSample.label.uz,
+          region: 'Xorazm',
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok) {
+        setDemoError(json?.error || "Tahlilda xatolik yuz berdi.")
+      } else {
+        setDemoResult(json)
+      }
+    } catch (err: any) {
+      setDemoError(err?.message || "Rasmni yuklab bo'lmadi.")
+    } finally {
+      setDemoLoading(false)
+    }
+  }
 
   const yieldPlan = calculateYieldBoostPlan({
     crop: simCrop,
@@ -431,9 +508,39 @@ export default function CinematicShowcase() {
           <div className="bali-hero-right" id="vision-3d">
             <GyroCard3D intensity={16} enableAutoFloat={true} className="bali-holo-card">
               <div className="bali-holo-inner">
+                <input
+                  ref={demoInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={handleDemoUpload}
+                />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                   <span className="live-pill">👁️ {t.showcase.scanHeader}</span>
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#6ee7b7' }}>🤖 Fermerchi AI</span>
+                  {demoResult ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDemoPreviewUrl(null)
+                        setDemoResult(null)
+                        setDemoError(null)
+                      }}
+                      style={{
+                        background: 'rgba(255,255,255,0.1)',
+                        border: '1px solid rgba(110,231,183,0.3)',
+                        color: '#6ee7b7',
+                        borderRadius: 999,
+                        padding: '3px 9px',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      🔄 {lang === 'ru' ? 'Примеры' : lang === 'en' ? 'Samples' : 'Namuna'}
+                    </button>
+                  ) : (
+                    <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#6ee7b7' }}>🤖 Fermerchi AI</span>
+                  )}
                 </div>
 
                 {/* Multi-crop quick switcher */}
@@ -442,16 +549,21 @@ export default function CinematicShowcase() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setVisionCropIdx(idx)}
+                      onClick={() => {
+                        setVisionCropIdx(idx)
+                        setDemoPreviewUrl(null)
+                        setDemoResult(null)
+                        setDemoError(null)
+                      }}
                       style={{
                         padding: '4px 9px',
                         borderRadius: 999,
                         fontSize: 11,
                         fontWeight: 700,
                         cursor: 'pointer',
-                        border: idx === visionCropIdx ? '1px solid #34d399' : '1px solid rgba(255,255,255,0.14)',
-                        background: idx === visionCropIdx ? 'rgba(16,185,129,0.28)' : 'rgba(255,255,255,0.06)',
-                        color: idx === visionCropIdx ? '#ecfdf5' : 'rgba(248,250,252,0.72)',
+                        border: idx === visionCropIdx && !demoPreviewUrl ? '1px solid #34d399' : '1px solid rgba(255,255,255,0.14)',
+                        background: idx === visionCropIdx && !demoPreviewUrl ? 'rgba(16,185,129,0.28)' : 'rgba(255,255,255,0.06)',
+                        color: idx === visionCropIdx && !demoPreviewUrl ? '#ecfdf5' : 'rgba(248,250,252,0.72)',
                       }}
                     >
                       {item.icon} {item.label[lang]}
@@ -459,9 +571,9 @@ export default function CinematicShowcase() {
                   ))}
                 </div>
 
-                <div className="scanning-stage" style={{ height: 170, marginBottom: 12, border: '1px solid rgba(110,231,183,0.3)' }}>
+                <div className="scanning-stage" style={{ height: 164, marginBottom: 12, border: '1px solid rgba(110,231,183,0.3)', position: 'relative' }}>
                   <img
-                    src={activeSample.img}
+                    src={demoPreviewUrl || activeSample.img}
                     alt={`Fermerchi Tasvir AI — ${activeSample.label[lang]}`}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
@@ -470,23 +582,105 @@ export default function CinematicShowcase() {
                   <div className="hud-corner hud-tr" />
                   <div className="hud-corner hud-bl" />
                   <div className="hud-corner hud-br" />
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <div>
-                    <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>{t.showcase.detectedLabel}</div>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: '#fff', fontFamily: 'var(--serif)' }}>
-                      {activeSample.disease[lang]}
+                  {demoLoading && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'rgba(4,15,10,0.68)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#6ee7b7',
+                        fontWeight: 700,
+                        fontSize: 13,
+                      }}
+                    >
+                      ⏳ {lang === 'ru' ? 'Анализ AI...' : lang === 'en' ? 'Analyzing leaf...' : 'AI rasmni tekshirmoqda...'}
                     </div>
-                  </div>
-                  <div style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid #34d399', borderRadius: 12, padding: '6px 10px', textAlign: 'center' }}>
-                    <div style={{ fontFamily: 'var(--mono)', fontSize: 15, fontWeight: 700, color: '#6ee7b7' }}>{activeSample.conf}</div>
-                  </div>
+                  )}
                 </div>
 
-                <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: '10px 12px', fontSize: 12.5, color: '#e2e8f0', lineHeight: 1.5 }}>
-                  💊 <b>{activeSample.rx[lang]}</b><br />
-                  📈 {activeSample.yield[lang]}
+                {demoError && (
+                  <div style={{ background: 'rgba(239,68,68,0.16)', border: '1px solid rgba(248,113,113,0.45)', borderRadius: 10, padding: '8px 10px', fontSize: 12, color: '#fecaca', marginBottom: 10 }}>
+                    ⚠️ {demoError}
+                  </div>
+                )}
+
+                {demoResult ? (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                      <div>
+                        <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>
+                          {demoResult.is_plant === false ? 'DIQQAT' : t.showcase.detectedLabel}
+                        </div>
+                        <div style={{ fontSize: 17, fontWeight: 700, color: '#fff', fontFamily: 'var(--serif)' }}>
+                          {demoResult.is_plant === false
+                            ? "O'simlik aniqlanmadi"
+                            : demoResult.is_healthy
+                              ? `✅ Sog'lom (${demoResult.plant_type || activeSample.label[lang]})`
+                              : demoResult.disease_name || activeSample.disease[lang]}
+                        </div>
+                      </div>
+                      {typeof demoResult.confidence === 'number' && (
+                        <div style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid #34d399', borderRadius: 12, padding: '6px 10px', textAlign: 'center' }}>
+                          <div style={{ fontFamily: 'var(--mono)', fontSize: 15, fontWeight: 700, color: '#6ee7b7' }}>
+                            {Math.round(demoResult.confidence * 100)}%
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: '9px 12px', fontSize: 12, color: '#e2e8f0', lineHeight: 1.48, marginBottom: 10 }}>
+                      {demoResult.treatment?.[0] ? (
+                        <>
+                          💊 <b>{demoResult.treatment[0].name}:</b> {demoResult.treatment[0].method}
+                        </>
+                      ) : (
+                        demoResult.description
+                      )}
+                      {demoResult.context_used?.weather && (
+                        <div style={{ marginTop: 5, fontSize: 11, color: '#86efac' }}>
+                          🌤️ {demoResult.context_used.region}: {demoResult.context_used.weather}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                      <div>
+                        <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--mono)' }}>{t.showcase.detectedLabel}</div>
+                        <div style={{ fontSize: 18, fontWeight: 700, color: '#fff', fontFamily: 'var(--serif)' }}>
+                          {activeSample.disease[lang]}
+                        </div>
+                      </div>
+                      <div style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid #34d399', borderRadius: 12, padding: '6px 10px', textAlign: 'center' }}>
+                        <div style={{ fontFamily: 'var(--mono)', fontSize: 15, fontWeight: 700, color: '#6ee7b7' }}>{activeSample.conf}</div>
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: '10px 12px', fontSize: 12.5, color: '#e2e8f0', lineHeight: 1.5, marginBottom: 10 }}>
+                      💊 <b>{activeSample.rx[lang]}</b><br />
+                      📈 {activeSample.yield[lang]}
+                    </div>
+                  </>
+                )}
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    disabled={demoLoading}
+                    onClick={() => demoInputRef.current?.click()}
+                    className="btn btn-primary btn-sm"
+                    style={{ flex: 1, justifyContent: 'center', fontWeight: 700 }}
+                  >
+                    📸 {lang === 'ru' ? 'Проверить своё фото' : lang === 'en' ? 'Try Your Leaf Photo' : 'O‘z rasmingizni sinash (Bepul)'}
+                  </button>
+                  {demoResult && (
+                    <Link href="/signup" className="btn btn-sm" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', textDecoration: 'none' }}>
+                      Saqlash →
+                    </Link>
+                  )}
                 </div>
               </div>
             </GyroCard3D>
